@@ -52,6 +52,23 @@ class RefineHead(nn.Module):
         return self.up(self.body(self.down(x)))
 
 
+class SlimRefineHead(nn.Module):
+    """Efficiency variant (added after the efficiency study, see RESULTS.md): the full head cost 1.98 GFLOPs at
+    448x256, MORE than the two flow blocks we pruned away. This one works at 1/4 resolution with 16 channels and
+    2 residual blocks (~0.3 GFLOPs). Same inputs/outputs; the correction and the uncertainty map become coarser."""
+
+    def __init__(self, c=16):
+        super().__init__()
+        self.down = nn.Sequential(conv(17, c, 3, 2, 1), conv(c, c, 3, 2, 1))
+        self.body = nn.Sequential(ResConv(c), ResConv(c))
+        self.up = nn.ConvTranspose2d(c, 4, 8, 4, 2)                    # x4 upsampling back to full resolution
+        nn.init.zeros_(self.up.weight)
+        nn.init.zeros_(self.up.bias)
+
+    def forward(self, x):
+        return self.up(self.body(self.down(x)))
+
+
 def block_width(i: int, width: float) -> int:
     c = TEACHER_WIDTH[TEACHER_BLOCKS[i]]
     return max(16, int(round(c * width / 8)) * 8)
@@ -60,14 +77,14 @@ def block_width(i: int, width: float) -> int:
 class StudentVFI(nn.Module):
     PAD = 64                               # the 1/16-scale block downsamples 4x more -> H, W divisible by 64
 
-    def __init__(self, width: float = 1.0, uncertainty: bool = True):
+    def __init__(self, width: float = 1.0, uncertainty: bool = True, head: str = "full"):
         super().__init__()
-        self.width, self.uncertainty = width, uncertainty
+        self.width, self.uncertainty, self.head = width, uncertainty, head
         self.encode = Head()
         self.block0 = IFBlock(7 + 8, block_width(0, width))          # I0, I1, f0, f1, timestep
         self.block1 = IFBlock(8 + 4 + 8 + 8, block_width(1, width))  # warped I0/I1 + feats, t, mask, feat (+flow)
         self.block2 = IFBlock(8 + 4 + 8 + 8, block_width(2, width))
-        self.refine = RefineHead(32)
+        self.refine = RefineHead(32) if head == "full" else SlimRefineHead(16)
 
     def forward(self, img0, img1):
         h, w = img0.shape[-2:]
@@ -143,7 +160,8 @@ def init_from_teacher(student: StudentVFI, weights: Path = DEFAULT_WEIGHTS) -> d
 
 
 def build_student(cfg_model: dict) -> StudentVFI:
-    m = StudentVFI(width=cfg_model["width"], uncertainty=cfg_model.get("uncertainty", True))
+    m = StudentVFI(width=cfg_model["width"], uncertainty=cfg_model.get("uncertainty", True),
+                   head=cfg_model.get("head", "full"))
     if cfg_model.get("init", "teacher") == "teacher":
         init_from_teacher(m)
     return m
@@ -152,6 +170,6 @@ def build_student(cfg_model: dict) -> StudentVFI:
 def load_student(ckpt_path, device="cuda") -> StudentVFI:
     state = torch.load(Path(ckpt_path), map_location="cpu", weights_only=False)
     cfg = state["extra"]["cfg"]["model"]
-    m = StudentVFI(width=cfg["width"], uncertainty=cfg.get("uncertainty", True))
+    m = StudentVFI(width=cfg["width"], uncertainty=cfg.get("uncertainty", True), head=cfg.get("head", "full"))
     m.load_state_dict(state["model"])
     return m.to(device).eval()

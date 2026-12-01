@@ -1,0 +1,132 @@
+skip qc_ce_s0 (finished)
+skip qc_focal_s0 (finished)
+skip qc_ce_s1 (finished)
+skip qc_focal_s1 (finished)
+=== qc_ce_s2 (0.0 min into stage)
+[23:37:28] params 1.52M
+[23:38:42] it 100/1500 loss 0.9999
+[23:38:55] it 200/1500 loss 0.2298
+[23:39:08] it 300/1500 loss 0.1358
+Unhandled exception caught in c10/util/AbortHandler.h
+00007FFE46709CB600007FFE466FFE90 torch_python.dll!torch::autograd::THPCppFunction_requires_grad [<unknown file> @ <unknown line number>]
+00007FFF3E39218700007FFF3E392170 ucrtbase.dll!terminate [<unknown file> @ <unknown line number>]
+00007FFF35051AB100007FFF35051150 VCRUNTIME140_1.dll!_NLG_Return2 [<unknown file> @ <unknown line number>]
+00007FFF3505232F00007FFF35051150 VCRUNTIME140_1.dll!_NLG_Return2 [<unknown file> @ <unknown line number>]
+00007FFF3505238900007FFF35051150 VCRUNTIME140_1.dll!_NLG_Return2 [<unknown file> @ <unknown line number>]
+00007FFF3505418900007FFF350540E0 VCRUNTIME140_1.dll!_CxxFrameHandler4 [<unknown file> @ <unknown line number>]
+00007FFF408FAB3F00007FFF408FAAA0 ntdll.dll!_chkstk [<unknown file> @ <unknown line number>]
+00007FFF4085699500007FFF40856340 ntdll.dll!RtlWow64GetCurrentMachine [<unknown file> @ <unknown line number>]
+00007FFF407A9F3D00007FFF407A9DB0 ntdll.dll!RtlRaiseException [<unknown file> @ <unknown line number>]
+00007FFF3DA956CA00007FFF3DA95640 KERNELBASE.dll!RaiseException [<unknown file> @ <unknown line number>]
+00007FFF382F6BA700007FFF382F6B10 VCRUNTIME140.dll!CxxThrowException [<unknown file> @ <unknown line number>]
+00007FFF28BC5D5B00007FFF28BC5BE0 c10_cuda.dll!c10::cuda::c10_cuda_check_implementation [<unknown file> @ <unknown line number>]
+00007FFD18EF3D0000007FFD18EF1DD0 torch_cuda.dll!torch::cuda::CUDAPluggableAllocator::CUDAPluggableAllocator::enable [<unknown file> @ <unknown line number>]
+00007FFD18EF7C4E00007FFD18EF1DD0 torch_cuda.dll!torch::cuda::CUDAPluggableAllocator::CUDAPluggableAllocator::enable [<unknown file> @ <unknown line number>]
+00007FFD18EF835500007FFD18EF1DD0 torch_cuda.dll!torch::cuda::CUDAPluggableAllocator::CUDAPluggableAllocator::enable [<unknown file> @ <unknown line number>]
+00007FFD18EF4E3900007FFD18EF1DD0 torch_cuda.dll!torch::cuda::CUDAPluggableAllocator::CUDAPluggableAllocator::enable [<unknown file> @ <unknown line number>]
+00007FFF28CDB5CD00007FFF28CDB550 c10.dll!c10::StorageImpl::~StorageImpl [<unknown file> @ <unknown line number>]
+00007FFF28CDBC1700007FFF28CDB9B0 c10.dll!c10::VariableVersion::operator= [<unknown file> @ <unknown line number>]
+00007FFF28CFD5E600007FFF28CFD570 c10.dll!c10::TensorImpl::~TensorImpl [<unknown file> @ <unknown line number>]
+00007FFD7147412500007FFD71472B20 torch_cpu.dll!at::DynamicLibrary::sym [<unknown file> @ <unknown line number>]
+00007FFD7140A55800007FFD7140A510 torch_cpu.dll!at::Tensor::operator= [<unknown file> @ <unknown line number>]
+00007FFE467C34BF00007FFE46798750 torch_python.dll!torch::autograd::registerFunctionPreHook [<unknown file> @ <unknown line number>]
+00007FFEF0E4ABC400007FFEF0E4A28C python311.dll!PyUnicodeWriter_Init [<unknown file> @ <unknown line number>]
+00007FFEF0D967B000007FFEF0D90878 python311.dll!PyCode_CheckLineNumber [<unknown file> @ <unknown line number>]
+00007FFEF0D97DF300007FFEF0D96BA0 python311.dll!PyObject_GC_Del [<unknown file> @ <unknown line number>]
+00007FFEF0E6A0E500007FFEF0E6949C python311.dll!PyDict_Items [<unknown file> @ <unknown line number>]
+00007FFEF0DA3C9100007FFEF0D9CC20 python311.dll!PyEval_EvalFrameDefault [<unknown file> @ <unknown line number>]
+00007FFEF0D77FEB00007FFEF0D77EF0 python311.dll!PyType_CalculateMetaclass [<unknown file> @ <unknown line number>]
+00007FFEF0E4253300007FFEF0E4249C python311.dll!PyEval_EvalCode [<unknown file> @ <unknown line number>]
+00007FFEF0E4088800007FFEF0E406A0 python311.dll!PyEval_GetBuiltins [<unknown file> @ <unknown line number>]
+00007FFEF0E4075800007FFEF0E406A0 python311.dll!PyEval_GetBuiltins [<unknown file> @ <unknown line number>]
+00007FFEF0DDD2EC00007FFEF0DDD208 python311.dll!PyArg_UnpackTuple [<unknown file> @ <unknown line number>]
+00007FFEF0D9C13B00007FFEF0D9BB50 python311.dll!PyObject_Vectorcall [<unknown file> @ <unknown line number>]
+00007FFEF0D9D42300007FFEF0D9CC20 python311.dll!PyEval_EvalFrameDefault [<unknown file> @ <unknown line number>]
+00007FFEF0D9AE6400007FFEF0D9ACC0 python311.dll!PyFunction_Vectorcall [<unknown file> @ <unknown line number>]
+00007FFEF0E4507300007FFEF0E45018 python311.dll!PyObject_Call [<unknown file> @ <unknown line number>]
+00007FFEF0D6AA9400007FFEF0D6A938 python311.dll!Py_EndInterpreter [<unknown file> @ <unknown line number>]
+00007FFEF0D6A49F00007FFEF0D6A368 python311.dll!Py_RunMain [<unknown file> @ <unknown line number>]
+00007FFEF0D6A37D00007FFEF0D6A368 python311.dll!Py_RunMain [<unknown file> @ <unknown line number>]
+00007FFEF0D6880D00007FFEF0D687E8 python311.dll!Py_Main [<unknown file> @ <unknown line number>]
+00007FF74A751230 <unknown symbol address> python.exe!<unknown symbol> [<unknown file> @ <unknown line number>]
+00007FFF3ECEDDA700007FFF3ECEDD90 KERNEL32.DLL!BaseThreadInitThunk [<unknown file> @ <unknown line number>]
+00007FFF40859C6C00007FFF40859C40 ntdll.dll!RtlUserThreadStart [<unknown file> @ <unknown line number>]
+
+Fatal Python error: Aborted
+
+Thread 0x00009ac4 (most recent call first):
+  <no Python frame>
+
+Thread 0x00009d30 (most recent call first):
+  File "C:\Users\abdul\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 327 in wait
+  File "C:\Users\abdul\AppData\Local\Programs\Python\Python311\Lib\multiprocessing\queues.py", line 231 in _feed
+  File "C:\Users\abdul\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 982 in run
+  File "C:\Users\abdul\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 1045 in _bootstrap_inner
+  File "C:\Users\abdul\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 1002 in _bootstrap
+
+Thread 0x00009e34 (most recent call first):
+  File "C:\Users\abdul\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 327 in wait
+  File "C:\Users\abdul\AppData\Local\Programs\Python\Python311\Lib\multiprocessing\queues.py", line 231 in _feed
+  File "C:\Users\abdul\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 982 in run
+  File "C:\Users\abdul\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 1045 in _bootstrap_inner
+  File "C:\Users\abdul\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 1002 in _bootstrap
+
+Thread 0x0000ade8 (most recent call first):
+  File "C:\Users\abdul\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 327 in wait
+  File "C:\Users\abdul\AppData\Local\Programs\Python\Python311\Lib\multiprocessing\queues.py", line 231 in _feed
+  File "C:\Users\abdul\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 982 in run
+  File "C:\Users\abdul\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 1045 in _bootstrap_inner
+  File "C:\Users\abdul\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 1002 in _bootstrap
+
+Thread 0x0000b028 (most recent call first):
+  File "C:\Users\abdul\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 327 in wait
+  File "C:\Users\abdul\AppData\Local\Programs\Python\Python311\Lib\multiprocessing\queues.py", line 231 in _feed
+  File "C:\Users\abdul\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 982 in run
+  File "C:\Users\abdul\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 1045 in _bootstrap_inner
+  File "C:\Users\abdul\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 1002 in _bootstrap
+
+Thread 0x00002768 (most recent call first):
+  File "C:\Users\abdul\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 327 in wait
+  File "C:\Users\abdul\AppData\Local\Programs\Python\Python311\Lib\multiprocessing\queues.py", line 231 in _feed
+  File "C:\Users\abdul\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 982 in run
+  File "C:\Users\abdul\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 1045 in _bootstrap_inner
+  File "C:\Users\abdul\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 1002 in _bootstrap
+
+Thread 0x00000cac (most recent call first):
+  File "C:\Users\abdul\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 327 in wait
+  File "C:\Users\abdul\AppData\Local\Programs\Python\Python311\Lib\multiprocessing\queues.py", line 231 in _feed
+  File "C:\Users\abdul\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 982 in run
+  File "C:\Users\abdul\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 1045 in _bootstrap_inner
+  File "C:\Users\abdul\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 1002 in _bootstrap
+
+Thread 0x0000a4d0 (most recent call first):
+  File "C:\Users\abdul\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 327 in wait
+  File "C:\Users\abdul\AppData\Local\Programs\Python\Python311\Lib\multiprocessing\queues.py", line 231 in _feed
+  File "C:\Users\abdul\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 982 in run
+  File "C:\Users\abdul\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 1045 in _bootstrap_inner
+  File "C:\Users\abdul\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 1002 in _bootstrap
+
+Thread 0x00006e00 (most recent call first):
+  File "C:\Users\abdul\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 327 in wait
+  File "C:\Users\abdul\AppData\Local\Programs\Python\Python311\Lib\multiprocessing\queues.py", line 231 in _feed
+  File "C:\Users\abdul\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 982 in run
+  File "C:\Users\abdul\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 1045 in _bootstrap_inner
+  File "C:\Users\abdul\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 1002 in _bootstrap
+
+Thread 0x0000b390 (most recent call first):
+  File "C:\CODES\Projects\DNN-Project\vfi_project\.venv\Lib\site-packages\torch\utils\data\_utils\pin_memory.py", line 57 in pin_memory
+  File "C:\CODES\Projects\DNN-Project\vfi_project\.venv\Lib\site-packages\torch\utils\data\_utils\pin_memory.py", line 100 in pin_memory
+  File "C:\CODES\Projects\DNN-Project\vfi_project\.venv\Lib\site-packages\torch\utils\data\_utils\pin_memory.py", line 34 in do_one_step
+  File "C:\CODES\Projects\DNN-Project\vfi_project\.venv\Lib\site-packages\torch\utils\data\_utils\pin_memory.py", line 52 in _pin_memory_loop
+  File "C:\Users\abdul\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 982 in run
+  File "C:\Users\abdul\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 1045 in _bootstrap_inner
+  File "C:\Users\abdul\AppData\Local\Programs\Python\Python311\Lib\threading.py", line 1002 in _bootstrap
+
+Current thread 0x0000a1d8 (most recent call first):
+  File "C:\CODES\Projects\DNN-Project\vfi_project\src\train_qc.py", line 91 in train
+  File "C:\CODES\Projects\DNN-Project\vfi_project\src\train_qc.py", line 114 in main
+  File "C:\CODES\Projects\DNN-Project\vfi_project\src\train_qc.py", line 118 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 198 in _run_module_as_main
+
+Extension modules: numpy._core._multiarray_umath, numpy.linalg._umath_linalg, torch._C, torch._C._dynamo.autograd_compiler, torch._C._dynamo.eval_frame, torch._C._dynamo.guards, torch._C._dynamo.utils, torch._C._fft, torch._C._linalg, torch._C._nested, torch._C._nn, torch._C._sparse, torch._C._special, yaml._yaml, PIL._imaging, PIL._imagingft, numpy.random._common, numpy.random.bit_generator, numpy.random._bounded_integers, numpy.random._pcg64, numpy.random._generator, numpy.random._mt19937, numpy.random._philox, numpy.random._sfc64, numpy.random.mtrand (total: 25)

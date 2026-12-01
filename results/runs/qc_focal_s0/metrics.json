@@ -1,0 +1,15 @@
+{
+  "train_minutes": 3.723603578408559,
+  "val_acc": 0.991,
+  "val_macro_f1": 0.9909848126807287,
+  "val_high_cost_recall": 0.99,
+  "val_recall_per_class": {
+    "clean": 0.975,
+    "frozen": 1.0,
+    "blur": 1.0,
+    "compression": 1.0,
+    "glitch": 0.98
+  },
+  "val_nll": 0.09225142747163773,
+  "finished": true
+}

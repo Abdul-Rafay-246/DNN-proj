@@ -1,0 +1,30 @@
+name: abl_loss_l1
+seed: 2
+data:
+  train_split: vimeo_train
+  val_split: vimeo_val
+  crop: 256
+  augment: full
+  num_workers: 2
+model:
+  name: student
+  width: 1.0
+  init: teacher
+  uncertainty: true
+train:
+  iters: 1500
+  batch: 12
+  lr: 0.0002
+  lr_min: 2.0e-05
+  weight_decay: 0.0001
+  amp_dtype: bf16
+  grad_clip: 10.0
+  val_every: 500
+  ckpt_every: 500
+loss:
+  recon: l1
+  census: 0.0
+  distill: 0.5
+  distill_flow: 0.1
+  laplace_nll: 0.1
+  lpips: 0.0

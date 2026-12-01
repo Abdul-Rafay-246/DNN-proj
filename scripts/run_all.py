@@ -19,6 +19,9 @@ STAGES = {
     "ablations": [(cfg, s) for s in (0, 1, 2) for cfg in
                   ("student_base", "abl_loss_l1", "abl_no_distill", "abl_crop128", "abl_no_aug")],
     "final": [("student_final", 0)],
+    "widths": [("final_w075", 0), ("final_w05", 0)],     # efficiency study: pruned widths, final schedule
+    "slim": [("final_slim_w10", 0), ("final_slim_w075", 0), ("final_slim_w05", 0)],   # efficiency: slim head
+    "qc": [(c, s) for s in (0, 1, 2) for c in ("qc_ce", "qc_focal")],      # QC classifier: CE vs focal, 3 seeds
 }
 
 
@@ -35,7 +38,8 @@ def main(stage: str):
             print(f"skip {name} (finished)", flush=True)
             continue
         print(f"=== {name} ({(time.time() - t0) / 60:.1f} min into stage)", flush=True)
-        r = subprocess.run([sys.executable, "-m", "src.train_vfi", "--config", cfg_name + ".yaml",
+        module = "src.train_qc" if stage == "qc" else "src.train_vfi"
+        r = subprocess.run([sys.executable, "-m", module, "--config", cfg_name + ".yaml",
                             "--name", name, "--set", f"seed={seed}"], cwd=ROOT)
         if r.returncode != 0:
             sys.exit(f"run {name} failed (exit {r.returncode}); fix and re-run - finished runs are skipped")

@@ -1,0 +1,12 @@
+name: qc_ce
+seed: 0
+train:
+  iters: 1500
+  batch: 64
+  lr: 0.001
+  weight_decay: 0.0001
+  num_workers: 8
+loss:
+  name: ce
+  high_cost_weight: 2.0
+  gamma: 2.0

@@ -1,0 +1,43 @@
+{
+  "short_iters": 300,
+  "ref_iters": 1500,
+  "val_psnr": {
+    "student_base": {
+      "short": 33.95998641440261,
+      "ref": 33.79817835164284
+    },
+    "abl_loss_l1": {
+      "short": 32.05567312790093,
+      "ref": 33.875121977509366
+    },
+    "abl_no_distill": {
+      "short": 32.91752475538266,
+      "ref": 33.55620276027391
+    },
+    "abl_crop128": {
+      "short": 33.93515196591425,
+      "ref": 33.696167429339106
+    },
+    "abl_no_aug": {
+      "short": 33.85698854297438,
+      "ref": 33.6708858577909
+    }
+  },
+  "spearman_rho": 0.0,
+  "best_same": false,
+  "sign_flips_over_0.10dB": [
+    [
+      "abl_loss_l1",
+      "abl_no_distill"
+    ],
+    [
+      "abl_loss_l1",
+      "abl_crop128"
+    ],
+    [
+      "abl_loss_l1",
+      "abl_no_aug"
+    ]
+  ],
+  "verdict": "FAIL"
+}

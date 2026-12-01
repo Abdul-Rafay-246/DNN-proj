@@ -9,8 +9,11 @@ Decision rule, written BEFORE running:
   * PASS if (a) the best config is the same, (b) Spearman rho between the two rankings >= 0.8, and
     (c) every pairwise difference > 0.10 dB at REF has the same sign at SHORT;
   * otherwise FAIL, and we propose a different cut.
-The 300-iteration seed-0 runs are kept and reused as the seed-0 runs of the real ablation (same config, same seed).
 Output: results/schedule_check.json and .md
+
+RESULT (2026-12-01): FAIL (rho 0.00, different best config, 3 sign flips). Ablations therefore stay at 1,500 iterations.
+The run folders were renamed afterwards: the 300-iteration runs became sched300_<cfg>_s0, and the 1,500-iteration runs
+(identical to run_all.py's seed-0 runs) became <name>_s0 and are reused as the seed-0 ablation runs.
 """
 import json
 import subprocess

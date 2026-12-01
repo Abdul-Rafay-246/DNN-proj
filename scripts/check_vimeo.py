@@ -6,7 +6,7 @@
                                                                        # folders in tri_trainlist_subset.txt exist
 
 Checks:
-  1. tri_trainlist.txt has 51,312 lines and tri_testlist.txt has 3,782 lines (official numbers, Xue et al. 2019);
+  1. tri_trainlist.txt has 51,313 lines (the paper says 51,312; see EXPECTED) and tri_testlist.txt has 3,782 lines;
   2. every listed folder sequences/xxxxx/xxxx has im1.png, im2.png and im3.png, each 448x256 (read from the PNG header);
   3. no test triplet ID (xxxxx/xxxx) appears in the train list. Also reported, for information: how many of the
      5-digit top-level groups appear in both lists;
@@ -21,7 +21,10 @@ import zipfile
 from datetime import datetime
 from pathlib import Path
 
-EXPECTED = {"tri_trainlist.txt": 51312, "tri_testlist.txt": 3782}
+# Train list: the paper reports 51,312 triplets, but the list file we checked (Kaggle mirror of the full official set,
+# with the original CSAIL readme) has 51,313 well-formed, unique, sorted IDs. Accepted by the team on 2026-12-01 and
+# recorded in RESULTS.md Limitations. The other checks (images, sizes, no train/test overlap) are unchanged.
+EXPECTED = {"tri_trainlist.txt": 51313, "tri_testlist.txt": 3782}
 SIZE = (448, 256)
 ROOT = Path(__file__).resolve().parents[1]
 

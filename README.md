@@ -25,11 +25,22 @@ Status: *to verify* means the licence or terms are checked when the item is down
 |---|---|---|---|
 | Practical-RIFE / RIFE (hzwer) | frozen teacher + reference | Huang et al., *Real-Time Intermediate Flow Estimation for Video Frame Interpolation*, ECCV 2022 | MIT (to verify for the chosen weights) |
 | IFRNet | design inspiration for the student | Kong et al., *IFRNet: Intermediate Feature Refine Network for Efficient Frame Interpolation*, CVPR 2022 | MIT (to verify) |
-| Vimeo-90K (triplet) | train / val / test_id | Xue et al., *Video Enhancement with Task-Oriented Flow* (TOFlow), IJCV 2019 | research use, to verify |
+| Vimeo-90K (triplet) | train / val / test_id | Xue et al., *Video Enhancement with Task-Oriented Flow* (TOFlow), IJCV 2019 | research use (original dataset terms apply); see the mirror note below |
 | SNU-FILM | locked shifted test set | Choi et al., *Channel Attention Is All You Need for Video Frame Interpolation* (CAIN), AAAI 2020 | research use, to verify |
 | DAVIS 2017 (fallback) | train data if Vimeo fails | Pont-Tuset et al., *The 2017 DAVIS Challenge on Video Object Segmentation*, arXiv 2017 | to verify |
 | torchvision ImageNet weights | QC classifier backbone | Howard et al., *Searching for MobileNetV3*, ICCV 2019 | code BSD-3; weights per torchvision docs |
+| imageio-ffmpeg 0.8.2 (bundles an FFmpeg build with libx264 / libx265) | real H.264/H.265 re-encodes for the QC shift test; video I/O in the app | imageio-ffmpeg (Klein et al.), FFmpeg project | wrapper BSD-2-Clause; the bundled FFmpeg binary includes GPL components (x264/x265). Used as a separate tool, not redistributed with our code |
+| RAFT (torchvision `raft_large`, C_T_SKHT_V2) | motion statistics only (independent of our models) | Teed & Deng, *RAFT: Recurrent All-Pairs Field Transforms for Optical Flow*, ECCV 2020 | BSD-3 (torchvision) |
 | LPIPS | perceptual metric | Zhang et al., *The Unreasonable Effectiveness of Deep Features as a Perceptual Metric*, CVPR 2018 | BSD-2-Clause |
 | Laplace NLL / AUSE | uncertainty | Ilg et al., *Uncertainty Estimates and Multi-Hypotheses Networks for Optical Flow*, ECCV 2018 | paper |
+
+**Vimeo-90K mirror.** The official server (data.csail.mit.edu) returned HTTP 403 to us, so the dataset was taken from
+a third-party Kaggle re-upload of the full official triplet set:
+https://www.kaggle.com/datasets/chenshu123/vimeo-triplet (version 1, `archive.zip`, 34.69 GB).
+Kaggle lists its licence as "Unknown". The data is the original Vimeo-90K by Xue et al. (TOFlow, IJCV 2019), used under
+the original research-use terms. We used the mirror only after it passed our integrity check
+(`scripts/check_vimeo.py` → `results/data_checks/vimeo_integrity.txt`: official list lengths, all images 448×256,
+no test ID in the train list). Training uses 15,000 train triplets sampled with `random.Random(0)` (the IDs are in
+`results/data_checks/vimeo_train_subset_ids.txt`).
 
 An AI coding assistant was used. See `AI_DISCLOSURE.md`.
