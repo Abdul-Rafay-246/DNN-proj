@@ -11,7 +11,29 @@ py -3.11 -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cu128
 .venv\Scripts\python.exe scripts\check_env.py        # writes env_report.md
 ```
-The full pipeline goes in `scripts/run_all.py` (resumable). It gets filled in as each section is built.
+**Results and verdict: see `RESULTS.md`.** Design decisions in plain language: `NOTES_FOR_VIVA.md`.
+
+### Use the trained system
+```powershell
+.venv\Scripts\python.exe app.py                                              # Gradio demo (frame tab + video tab)
+.venv\Scripts\python.exe -m src.pipeline in.mp4 out_2x.mp4 --csv log.csv       # any video: QC + repair + 2x FPS + decision log
+```
+
+### Reproduce everything (order matters; each step writes its results files)
+| Step | Command | Output |
+|---|---|---|
+| Data | `scripts/check_vimeo.py data/raw/vimeo/archive.zip`, `scripts/prepare_vimeo.py data/raw/vimeo/archive.zip`, `scripts/download_data.py`, `scripts/fetch_snufilm_ranges.py`, `scripts/prepare_davis.py`, `scripts/build_skip_set.py`, `scripts/lock_shift.py` | `data/processed/`, `data/LOCKED_SHIFT.txt` |
+| Data analysis | `scripts/analyze_data.py` | `results/motion_table.md`, `results/figures/motion_hist.png` |
+| Baselines + teacher (val) | `python -m src.evaluate --splits vimeo_val vimeo_test` | `results/eval/` |
+| Schedule check | `scripts/check_short_schedule.py` | `results/schedule_check.md` |
+| Ablations (5 configs × 3 seeds) | `scripts/run_all.py ablations`, then `scripts/summarize_ablations.py 1500` | `results/ablations.md` |
+| Final student, widths, slim head | `scripts/run_all.py final`, `... widths`, `... slim` | `checkpoints/final*`, `results/runs/` |
+| Efficiency (incl. magnitude pruning) | `scripts/efficiency.py` (calls `prune_finetune.py` and `plot_pareto.py`) | `results/efficiency.md`, `results/figures/pareto.png` |
+| Uncertainty + decision thresholds (val) | `python -m src.uncertainty_eval` | `results/uncertainty/`, `results/uncertainty_tau.json` |
+| Robustness / OOD (val) | `python -m src.robustness` | `results/robustness_vimeo_val.json` |
+| Explainability + failure cases (val) | `python -m src.explain` | `results/explain/`, `results/failure_cases/` |
+| QC classifier | `scripts/run_all.py qc`, then `python -m src.qc_eval` | `results/qc/` |
+| **Final evaluation (ONCE)** | `scripts/final_eval.py` | everything above on test_id + locked sets, `results/final/DONE.json` |
 
 ## Layout
 See the project plan. `configs/` holds the configs (one YAML per experiment). `src/` holds the code.

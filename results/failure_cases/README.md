@@ -25,4 +25,22 @@ it adds error at edges. Fix: replace `ConvTranspose2d` with resize + conv in the
 statistic (a high percentile of b instead of the mean). We did NOT change the policy after seeing this, because
 the threshold was frozen on val before mining. It is listed as future work.
 
-Locked test sets (SNU-FILM, DAVIS, skip-frame): added after the single `--final` evaluation.
+## Test sets (single `--final` evaluation, 2026-12-02)
+The 8 worst frames per set are saved; 32 panels in total. Facts per frame: `results/explain/<split>.json`. The diagnoses
+below cover the panels we looked at. The rest share the clip and cause noted.
+
+| Set | Panel | PSNR (averaging) | Motion mean / p95 (px) | Decision | What went wrong | Likely cause | Concrete fix |
+|---|---|---|---|---|---|---|---|
+| Vimeo test_id | `vimeo_test/fail_05_idx2476.png` | 25.46 (21.70) | 62.9 / 66.3 | reject | The aeroplane is ghosted (two half-transparent copies). | **Very large motion** (63 px, about 6× the training median) in a camera-tracking shot: the flow never reaches the plane's true displacement. | Large-motion training data, or a 4th coarse flow block (the 1/8 scale we pruned). The policy correctly did not insert it. |
+| Vimeo test_id | `vimeo_test/fail_08_idx3257.png` | 25.76 (20.37) | 1.6 / 9.9 | **insert (miss)** | The performer's fast hand/arm gesture is smeared. | **Fast articulated motion in a small region**. The uncertainty IS high on the arm, but the **frame mean** dilutes it (same mechanism as val #4). | A high-percentile decision statistic (e.g. the 99th percentile of b). |
+| SNU-FILM Extreme | `snu/fail_01_idx372.png` | 14.42 (15.32) | 36.0 / 41.5 | reject | Strong error over the whole frame: fast forward camera motion through trees with dappled sunlight. | **Large camera motion plus high-frequency texture** (leaves, light patches) at 720p, beyond the training motion range. Worse than averaging. | Large-motion, high-resolution training data. The policy correctly refused it. |
+| SNU-FILM Extreme | `snu/fail_03_idx410.png` | 15.66 (16.98) | 17.6 / 27.7 | **insert (miss)** | The prediction looks plausible, but every edge is slightly misplaced, so the error is everywhere. | A **fast global camera pan**: the flow is a few pixels off everywhere. Because both inputs agree locally, the per-pixel uncertainty stays low ("confidently wrong" about the global position). | Add a **flow-consistency check** (forward/backward or cycle consistency) as a second reject signal; the uncertainty head cannot see a global misalignment. |
+| DAVIS test (all 8 worst) | `davis_test/fail_01_idx660.png` … `fail_08_idx642.png` | 11.8–13.6 (11.5–13.3) | 93–133 / 113–186 | all **reject** | The background is ghosted and the rider's helmet is duplicated. | One clip (a **camera tracking a motorbike**) has 100–130 px of background motion, about 10× the DAVIS median. All 8 worst frames come from it. | **Here the compression costs the most:** on the same 8 frames the teacher scores 16.0–21.5 dB against the student's 11.8–13.6 (`results/eval/teacher__davis_test.csv`). The teacher's pruned 1/8- and 1/2-scale flow blocks are what handle this motion range. Fix: keep a 1/8-scale block in the student. All 8 were correctly rejected with very high uncertainty (u 0.11–0.15, about 5× τ_reject). |
+| Skip-frame (all 8 worst) | `skip/fail_03_idx608.png` and the others | 10.1–11.6 (10.6–11.7) | 164–270 / 304–383 | 7 reject, **1 only flagged** | Heavy ghosting of the whole background; the bike is duplicated. | The same motorbike clip at k = 3: **200+ px** motion. On idx 608, u is only 0.018 (below τ_reject): when motion far exceeds anything seen in training, the model can be confidently wrong. | Here the teacher fails as well (10.5–13.6 dB on the same frames), so this motion range is beyond the method itself, not just the compression. Add a **motion-magnitude rule**: refuse to insert when the predicted flow exceeds the training range (e.g. > 3× the 99th percentile on val). This cheap rule would have caught idx 608. |
+
+**Overall:** among the 8 worst frames of each test set, the policy flagged or refused 87.5% (test_id), 87.5% (SNU),
+100% (DAVIS) and 100% (skip). The two misses have clear, different mechanisms:
+1. **Small severe regions diluted by the frame mean**, fixed by a high-percentile statistic.
+2. **Global misalignment the per-pixel uncertainty cannot see**, fixed by a flow-consistency or motion-magnitude rule.
+
+Neither fix was applied, because the thresholds were frozen on val before the test evaluation. Both are listed as future work.

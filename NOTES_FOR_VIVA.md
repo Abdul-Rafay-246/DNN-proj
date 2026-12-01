@@ -207,3 +207,18 @@ For each component: what it is, why we chose it, what the alternative was. Plain
 - **QC rejection threshold:** first rule = "lowest confidence whose accepted frames reach 99% accuracy on val". The
   classifier is already 99.1% accurate on val, so that rule flagged nothing, and the pipeline smoke test showed 2 false
   "glitch" repairs at confidence ~0.89. Tightened to 99.5% on val only, before any test-set evaluation.
+
+## Final results in one minute (single --final evaluation, commit aaf35ff)
+- **Verdict GO.** The student beats frame averaging by +7.79 dB on Vimeo test_id (target +2) and is only 0.07 dB below
+  the RIFE teacher, with 70% of its parameters. It runs at 15.8 ms per 720p frame (target 100 ms) with 3.95M
+  params (target 25M).
+- **Shift.** SNU-FILM costs 6.2 dB (the teacher loses 5.8), and we stay 4–4.6 dB above averaging on SNU-FILM and DAVIS.
+  On the 3×-motion skip set every method fails (about 20 dB), and the policy refuses 57% of frames there.
+- **Uncertainty works.** ρ = 0.92 on test_id, still 0.45–0.77 under shift, and rejecting the most uncertain 20% gains
+  +0.7 to +1.6 dB. The system inserts fewer unflagged frames the less familiar the data (76% → 51% → 43% → 15%).
+- **The one missed target:** QC macro-F1 on unseen corruption types is 73.4% (target 75%). Real H.264/H.265 artefacts
+  were never in training (JPEG only). High-cost recall stays at 99%, so auto-repair triggers are still caught.
+- **Where compression hurts:** very large motion. On a motorbike tracking shot the teacher is 4–8 dB better, because we
+  pruned its 1/8- and 1/2-scale flow blocks.
+- **If asked "what next":** keep a 1/8-scale block; train on large-motion data; real codecs in QC training; decide on a
+  high percentile of b plus a motion-magnitude rule; add an LPIPS loss.
