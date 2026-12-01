@@ -34,7 +34,8 @@ DEFAULT_VFI = ROOT / "checkpoints" / "final_s0" / "best.pt"
 
 class System:
     def __init__(self, vfi_ckpt=DEFAULT_VFI, device="cuda"):
-        self.dev = torch.device(device if torch.cuda.is_available() else "cpu")
+        use_gpu = device == "cuda" and torch.cuda.is_available() and torch.cuda.device_count() > 0
+        self.dev = torch.device("cuda" if use_gpu else "cpu")         # no usable GPU -> CPU (slower, same results)
         self.vfi = load_student(vfi_ckpt, self.dev).half() if self.dev.type == "cuda" else load_student(vfi_ckpt, self.dev)
         self.taus = json.loads((RESULTS / "uncertainty_tau.json").read_text())
         cal_path = RESULTS / "qc" / "calibration.json"
