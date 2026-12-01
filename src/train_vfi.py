@@ -25,7 +25,7 @@ from torch.utils.data import DataLoader, Subset
 from .datasets import CachedTriplets
 from .losses import total_loss
 from .metrics import psnr
-from .models.student import StudentVFI
+from .models.student import build_student
 from .utils import CKPT, ROOT, Run, count_params, get_device, load_ckpt, load_config, save_ckpt, seed_everything, worker_init_fn
 
 AMP = {"bf16": torch.bfloat16, "fp16": torch.float16, "fp32": None}
@@ -48,15 +48,18 @@ def lr_at(step, cfg):
 
 @torch.no_grad()
 def quick_val(model, loader, device, amp_dtype):
+    """PSNR on the fixed val subset + mean flow magnitude (a collapse detector: ~0 px flow = the model only
+    averages the frames, which is what happened in our first runs)."""
     model.eval()
-    vals = []
+    vals, mags = [], []
     for b in loader:
         i0, gt, i1 = (b[k].to(device) for k in ("i0", "gt", "i1"))
         with torch.autocast("cuda", dtype=amp_dtype, enabled=amp_dtype is not None):
-            pred = model(i0, i1)["pred"]
-        vals.append(psnr(pred.float(), gt))
+            out = model(i0, i1)
+        vals.append(psnr(out["pred"].float(), gt))
+        mags.append(out["flow"][:, :2].float().norm(dim=1).mean().item())
     model.train()
-    return float(torch.cat(vals).mean())
+    return float(torch.cat(vals).mean()), float(np.mean(mags))
 
 
 def train(cfg, name, probe=0):
@@ -74,10 +77,10 @@ def train(cfg, name, probe=0):
     val_idx = np.random.default_rng(123).permutation(len(val_ds))[:128]          # fixed subset, same for all runs
     val_loader = DataLoader(Subset(val_ds, val_idx.tolist()), batch_size=4, num_workers=0)
 
-    model = StudentVFI(width=cfg["model"]["width"], uncertainty=cfg["model"]["uncertainty"]).to(device)
+    model = build_student(cfg["model"]).to(device)      # pruned teacher weights unless model.init == "scratch"
     opt = torch.optim.AdamW(model.parameters(), lr=tcfg["lr"], weight_decay=tcfg["weight_decay"])
     teacher = None
-    if cfg["loss"].get("distill", 0):
+    if cfg["loss"].get("distill", 0) or cfg["loss"].get("distill_flow", 0):
         from .models.teacher import RIFETeacher
         teacher = RIFETeacher().to(device)
 
@@ -104,12 +107,12 @@ def train(cfg, name, probe=0):
         for pg in opt.param_groups:
             pg["lr"] = lr_at(step, cfg)
         with torch.autocast("cuda", dtype=amp_dtype, enabled=amp_dtype is not None):
-            t_pred = teacher(i0, i1)["pred"] if teacher is not None else None
+            t_out = teacher(i0, i1) if teacher is not None else None
             out = model(i0, i1)
-            loss, parts = total_loss(out, gt, cfg["loss"], t_pred)
+            loss, parts = total_loss(out, gt, cfg["loss"], t_out)
         opt.zero_grad(set_to_none=True)
         loss.backward()
-        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+        torch.nn.utils.clip_grad_norm_(model.parameters(), tcfg.get("grad_clip", 10.0))
         opt.step()
         hist.append(float(loss.detach()))
 
@@ -118,12 +121,12 @@ def train(cfg, name, probe=0):
         if run and (step + 1) % 50 == 0:
             run.log(f"it {step + 1}/{iters} loss {np.mean(hist[-50:]):.4f} {parts} lr {lr_at(step, cfg):.2e}")
         if run and ((step + 1) % tcfg["val_every"] == 0 or step + 1 == iters):
-            v = quick_val(model, val_loader, device, amp_dtype)
+            v, fmag = quick_val(model, val_loader, device, amp_dtype)
             if v > best:
                 best = v
                 save_ckpt(ck_dir / "best.pt", model, step=step + 1, extra={"cfg": cfg, "val_psnr_subset": v})
-            run.log(f"it {step + 1}: val(128) PSNR {v:.2f} (best {best:.2f})")
-            run.save_metrics({f"val128_psnr@{step + 1}": v})
+            run.log(f"it {step + 1}: val(128) PSNR {v:.2f} (best {best:.2f}), mean flow {fmag:.2f}px")
+            run.save_metrics({f"val128_psnr@{step + 1}": v, f"val128_flowmag@{step + 1}": fmag})
         if run and ((step + 1) % tcfg["ckpt_every"] == 0 or step + 1 == iters):
             save_ckpt(ck_dir / "last.pt", model, opt, step=step + 1, extra={"cfg": cfg, "best": best})
 
