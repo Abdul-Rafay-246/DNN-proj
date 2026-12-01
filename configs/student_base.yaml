@@ -1,0 +1,33 @@
+# Default student VFI config (section 5). Ablation configs inherit from this
+# with `base: student_base.yaml` and change exactly ONE factor.
+# Numbers marked (probe) are provisional until the step-5.0 timing probe.
+seed: 0
+
+data:
+  train_cache: data/processed/train          # uint8 shards built by scripts/prepare_*.py
+  val_cache: data/processed/val
+  crop: 256                                  # 128 for the crop-size ablation
+  augment: full                              # none | full (crop + h/v flip + temporal reversal + rot90)
+  num_workers: 2                             # Windows: start small
+
+model:
+  name: student
+  width: 1.0                                 # 0.5 / 0.75 / 1.0 for the size study
+  uncertainty: true                          # extra output channel: Laplace log-scale
+
+train:
+  iters: 3500                                # (probe)
+  batch: 12                                  # (probe)
+  lr: 2.0e-4
+  lr_min: 2.0e-5                             # cosine decay target
+  weight_decay: 1.0e-4
+  amp_dtype: bf16                            # see env_report.md for why bf16
+  val_every: 500
+  ckpt_every: 500
+
+loss:
+  recon: charbonnier                         # l1 | charbonnier
+  census: 1.0                                # weight; 0 disables
+  distill: 0.5                               # weight of teacher-output distillation; 0 disables
+  laplace_nll: 0.1                           # weight of the uncertainty head loss
+  lpips: 0.0

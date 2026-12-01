@@ -1,0 +1,16 @@
+# Install with the CUDA 12.8 index (required for RTX 50-series / sm_120):
+#   pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cu128
+torch==2.11.0+cu128
+torchvision==0.26.0+cu128
+numpy==2.4.6
+pillow==13.0.0
+opencv-python-headless==5.1.0.95
+scipy==1.17.1
+pandas==3.1.2
+matplotlib==3.11.2
+PyYAML==6.0.4
+tqdm==4.70.1
+lpips==0.1.4
+remotezip==0.12.6
+requests==2.34.2
+gradio==6.32.0

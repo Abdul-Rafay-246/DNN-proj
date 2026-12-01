@@ -1,0 +1,32 @@
+name: test_skip
+description: 'Large-motion shift: (t-k, t, t+k) triplets from test_id sequences only.
+  LOCKED.'
+source_split: test_id
+k: 3
+target_motion_ratio: 3.0
+probe:
+  1:
+    n_triplets: 735
+    median_motion_px: 12.929508209228516
+    mean_motion_px: 28.177645702064037
+    ratio_vs_k1: 1.0
+  2:
+    n_triplets: 711
+    median_motion_px: 24.547327041625977
+    mean_motion_px: 48.29772617906332
+    ratio_vs_k1: 1.8985507139478957
+  3:
+    n_triplets: 687
+    median_motion_px: 36.3690128326416
+    mean_motion_px: 67.54374752998352
+    ratio_vs_k1: 2.8128690004375416
+  4:
+    n_triplets: 663
+    median_motion_px: 45.047048568725586
+    mean_motion_px: 83.40542797327042
+    ratio_vs_k1: 3.4840496513682537
+  5:
+    n_triplets: 639
+    median_motion_px: 53.4745979309082
+    mean_motion_px: 92.05767393946648
+    ratio_vs_k1: 4.135857069392661
