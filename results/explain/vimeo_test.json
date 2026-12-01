@@ -1,0 +1,115 @@
+{
+  "split": "vimeo_test",
+  "n": 300,
+  "git": "aaf35ff",
+  "shortcut_region_psnr": {
+    "student_static": {
+      "mean": 37.85791227768878,
+      "n_frames": 98
+    },
+    "average_static": {
+      "mean": 35.712461101765534,
+      "n_frames": 98
+    },
+    "student_moving": {
+      "mean": 32.264551575978594,
+      "n_frames": 300
+    },
+    "average_moving": {
+      "mean": 23.732377948760988,
+      "n_frames": 300
+    }
+  },
+  "shortcut_verdict": "model beats averaging on MOVING pixels by 8.53 dB (static: +2.15 dB)",
+  "failure_cases": [
+    {
+      "idx": 3715,
+      "psnr": 23.757104873657227,
+      "psnr_average": 21.404945373535156,
+      "motion_mean_px": 4.32327938079834,
+      "motion_p95_px": 7.110090255737305,
+      "u": 0.023005660623311996,
+      "decision": "reject",
+      "mode": "vimeo_test",
+      "panel": "results/failure_cases/vimeo_test/fail_01_idx3715.png"
+    },
+    {
+      "idx": 807,
+      "psnr": 24.64014434814453,
+      "psnr_average": 22.718891143798828,
+      "motion_mean_px": 3.926262617111206,
+      "motion_p95_px": 24.353015899658203,
+      "u": 0.01877117156982422,
+      "decision": "flag",
+      "mode": "vimeo_test",
+      "panel": "results/failure_cases/vimeo_test/fail_02_idx807.png"
+    },
+    {
+      "idx": 3647,
+      "psnr": 24.91197395324707,
+      "psnr_average": 20.408477783203125,
+      "motion_mean_px": 3.0819551944732666,
+      "motion_p95_px": 13.809813499450684,
+      "u": 0.025077689439058304,
+      "decision": "reject",
+      "mode": "vimeo_test",
+      "panel": "results/failure_cases/vimeo_test/fail_03_idx3647.png"
+    },
+    {
+      "idx": 3574,
+      "psnr": 25.451993942260742,
+      "psnr_average": 18.34463882446289,
+      "motion_mean_px": 9.982717514038086,
+      "motion_p95_px": 24.165266036987305,
+      "u": 0.025689683854579926,
+      "decision": "reject",
+      "mode": "vimeo_test",
+      "panel": "results/failure_cases/vimeo_test/fail_04_idx3574.png"
+    },
+    {
+      "idx": 2476,
+      "psnr": 25.461580276489258,
+      "psnr_average": 21.70444107055664,
+      "motion_mean_px": 62.87782669067383,
+      "motion_p95_px": 66.2813491821289,
+      "u": 0.027913086116313934,
+      "decision": "reject",
+      "mode": "vimeo_test",
+      "panel": "results/failure_cases/vimeo_test/fail_05_idx2476.png"
+    },
+    {
+      "idx": 12,
+      "psnr": 25.514833450317383,
+      "psnr_average": 19.129283905029297,
+      "motion_mean_px": 5.16912841796875,
+      "motion_p95_px": 8.06755256652832,
+      "u": 0.023824626579880714,
+      "decision": "reject",
+      "mode": "vimeo_test",
+      "panel": "results/failure_cases/vimeo_test/fail_06_idx12.png"
+    },
+    {
+      "idx": 1500,
+      "psnr": 25.61346435546875,
+      "psnr_average": 20.44432830810547,
+      "motion_mean_px": 4.594430446624756,
+      "motion_p95_px": 26.1942195892334,
+      "u": 0.021866099908947945,
+      "decision": "flag",
+      "mode": "vimeo_test",
+      "panel": "results/failure_cases/vimeo_test/fail_07_idx1500.png"
+    },
+    {
+      "idx": 3257,
+      "psnr": 25.761106491088867,
+      "psnr_average": 20.37350845336914,
+      "motion_mean_px": 1.5812937021255493,
+      "motion_p95_px": 9.8876371383667,
+      "u": 0.01037283893674612,
+      "decision": "insert",
+      "mode": "vimeo_test",
+      "panel": "results/failure_cases/vimeo_test/fail_08_idx3257.png"
+    }
+  ],
+  "frames_caught_by_policy_among_worst": 0.875
+}

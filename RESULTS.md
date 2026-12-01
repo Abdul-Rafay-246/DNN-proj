@@ -1,6 +1,156 @@
-# Results (draft, filled in as sections finish)
+# Results
 
 Every number here is copied from a results file written by a script. The source file is named next to each table.
+All development decisions used Vimeo **val** only. Test sets were evaluated **once**, by `scripts/final_eval.py`
+at commit `aaf35ff` on 2026-12-02 (`results/final/DONE.json`; locked-set accesses are listed in
+`results/final_eval_log.txt`).
+
+## Verdict: **GO**, with two documented weaknesses
+
+| Requirement (adapted for VFI) | Target | Achieved | Met? | Source |
+|---|---|---|---|---|
+| Student beats best non-learned baseline on test_id | ≥ +2 dB PSNR | **+7.79 dB** (33.40 vs 25.61, frame averaging) | ✅ | `results/eval/summary.json` |
+| Gap to pretrained RIFE teacher on test_id | report | **−0.07 dB** (33.40 vs 33.47); SSIM +0.003, LPIPS +0.012 (worse) | – | same |
+| PSNR drop on shifted set (SNU-FILM Hard+Extreme) | quantified, explained | **−6.24 dB** (33.40 → 27.16; Hard 29.63, Extreme 24.69). Teacher: −5.84 dB. Still +4.08 dB over averaging | ✅ | same |
+| Model size | ≤ 25M params | **3.95M** (final); 1.07M (slim w0.5) | ✅ | `results/efficiency.md` |
+| Inference at 720p on RTX 5060 (FP16) | ≤ 100 ms/frame | **15.8 ms** (final); 12.8 ms (slim w0.5) | ✅ | same |
+| Uncertainty–error Spearman ρ (val / test_id) | ≥ 0.4 | **0.914 / 0.918** (SNU 0.70, DAVIS 0.77, skip 0.45) | ✅ | `results/uncertainty/*.json` |
+| Accepted-set PSNR gain when rejecting the 20% most uncertain | > 0 dB | **+1.30 dB** on test_id (SNU +1.34, DAVIS +1.60, skip +0.74) | ✅ | same (risk–coverage at 80%) |
+| QC macro recall on high-cost classes (in-dist) | ≥ 90% | **99.5%** (test_id) | ✅ | `results/qc/qc_results_final.json` |
+| QC macro F1 on shifted corruptions | ≥ 75% | **73.4%** | ❌ (−1.6 points) | same |
+| QC ECE after temperature scaling | ≤ 0.10 | **0.008** (test_id); 0.153 on the shifted set | ✅ (in-dist) | same |
+
+**Why GO.** The verdict rule is: the student clearly beats the non-learned baselines, meets size and latency, and the
+uncertainty is informative (ρ ≥ 0.4 and rejection improves accepted quality). All of those hold, on test_id and also on
+all three locked shift sets:
+- 4–4.6 dB above averaging on SNU-FILM and DAVIS, and 1.0 dB on the large-motion skip set;
+- ρ 0.45–0.77 on the shifted sets;
+- rejection helps everywhere.
+
+The system also "knows when it is unsure" where it matters: under shift it automatically inserts fewer frames
+without a flag:
+
+| Set | PSNR | Inserted | Inserted + flagged | Not inserted | PSNR of inserted (unflagged) frames |
+|---|---|---|---|---|---|
+| Vimeo test_id | 33.40 | 75.7% | 21.9% | 2.4% | 34.94 |
+| SNU-FILM Hard+Extreme | 27.16 | 50.8% | 32.1% | 17.1% | 30.20 |
+| DAVIS test (12 clips) | 27.14 | 43.3% | 38.1% | 18.6% | 31.14 |
+| Skip-frame (3× motion) | 20.13 | 15.4% | 27.8% | **56.8%** | 23.61 |
+
+(`results/uncertainty/<set>.json`; thresholds frozen on val.) The less familiar the data, the more frames go to a human
+or are refused. On the skip set 57% are refused, and SNU-FILM Extreme gets only 36% coverage against 66% for Hard.
+
+**The two documented weaknesses**
+1. **QC on unseen corruption types (macro-F1 73.4%, target 75%).**
+   - Real H.264/H.265 codec artefacts are recognised as "compression" only **27%** of the time (training used JPEG).
+     They are mostly called clean (17/60) or blur (16/60).
+   - 9 of 60 clean SNU frames are called "glitch": the same domain-shift false positive the smoke test showed.
+   - High-cost recall stays at **99.2%** under shift (frozen 98%, glitch 100%), so the classes that trigger auto-repair
+     are still caught.
+   - **Cheapest fix:** add real ffmpeg re-encodes and motion-blur kernels of *training* frames to the QC training
+     synthesis (about 4 min per run).
+2. **The compression cost concentrates in very large motion, and the uncertainty under-reports error under shift.**
+   - On test_id the student is 0.07 dB from the teacher; on the shift sets 0.5–0.6 dB. On the fastest DAVIS clip (a
+     camera tracking a motorbike, 100–130 px) the teacher is 4–8 dB better per frame: our pruned 1/8- and 1/2-scale
+     flow blocks are what handle that range.
+   - Observed error is 1.5–2× the predicted error on the shift sets (calibration ratio 1.51–1.97, against 1.02 on test_id).
+   - The ranking stays good, so the decision still works.
+   - **Cheapest fixes:** keep a 1/8-scale flow block in the student (small cost), and add a motion-magnitude
+     reject rule.
+
+## Final evaluation in detail (single `--final` run; source `results/eval/summary.json`)
+
+| Method | Vimeo test_id | SNU-FILM Hard+Extreme | DAVIS test (12 clips) | Skip-frame (k = 3) |
+|---|---|---|---|---|
+| Duplicate frame | 22.79 | 20.72 | 20.31 | 17.35 |
+| Frame averaging | 25.61 | 23.08 | 22.54 | 19.10 |
+| RIFE v4.26 teacher (frozen) | 33.47 | 27.63 | 27.78 | 20.63 |
+| **Final student** (full head, w1.0) | **33.40** | **27.16** | **27.14** | **20.13** |
+| Slim w0.75 (deployment candidate for speed) | 32.85 | 26.72 | 26.61 | 19.85 |
+| SSIM: student / teacher | 0.951 / 0.948 | 0.835 / 0.843 | 0.804 / 0.819 | 0.584 / 0.605 |
+| LPIPS: student / teacher (lower is better) | 0.031 / 0.020 | 0.086 / 0.067 | 0.091 / 0.063 | 0.220 / 0.173 |
+
+**SNU-FILM by difficulty:**
+
+| Method | Hard | Extreme |
+|---|---|---|
+| Student | 29.63 | 24.69 |
+| Teacher | 30.10 | 25.15 |
+| Averaging | 24.51 | 21.64 |
+
+**test_id, all efficiency variants:**
+
+| Variant | test_id PSNR |
+|---|---|
+| Student w0.75 | 32.98 |
+| Student w0.5 | 32.08 |
+| Slim w1.0 | 33.33 |
+| Slim w0.75 | 32.85 |
+| Slim w0.5 | 31.99 |
+
+The ranking is identical to val, and val → test_id drops of 0.5–0.7 dB are uniform, so there is no sign of overfitting
+to val.
+
+**DAVIS dev78 (context only; these clips were used during development):** student 26.37 (train clips) and 27.42 (val
+clips). That is in line with DAVIS test (27.14), so development on those clips did not inflate the DAVIS result.
+
+**Uncertainty on the test sets** (`results/uncertainty/*.json`):
+
+| Set | ρ(u, MAE) | ρ ensemble | AUSE (frame) | Observed / predicted MAE |
+|---|---|---|---|---|
+| Vimeo val | 0.914 | 0.902 | 0.00022 | 0.98 |
+| Vimeo test_id | 0.918 | 0.889 | 0.00024 | 1.02 |
+| SNU-FILM | 0.701 | 0.621 | 0.0039 | 1.59 |
+| DAVIS test | 0.772 | 0.755 | 0.0024 | 1.51 |
+| Skip-frame | 0.447 | **0.742** | 0.0149 | 1.97 |
+
+On the skip set the 3-seed ensemble is a much better error predictor than the head (0.74 vs 0.45). At extreme motion the
+single model is confidently wrong, but different seeds are wrong in different ways.
+
+**Robustness on test_id** (`results/robustness_vimeo_test.json`, 300 triplets) reproduces every val finding:
+- student vs teacher under noise σ = 0.05: 29.07 vs 26.37;
+- occlusion 1/4: 27.75 vs 32.07;
+- blur and low light lower the uncertainty;
+- 90% of scene cuts are refused (94% flagged or refused);
+- HUD text is kept at 37.85 dB inside the text box.
+
+**Shortcut check on test sets** (`results/explain/*.json`): student minus averaging on moving pixels is +8.53 dB
+(test_id), +4.37 (SNU), +4.83 (DAVIS) and +1.02 (skip). The model does real motion compensation; its advantage shrinks
+as motion grows. Failure cases: `results/failure_cases/README.md`.
+
+**QC classifier final** (`results/qc/qc_results_final.json`, `results/figures/qc_calibration_final.png`):
+
+| Set | accuracy | macro-F1 | high-cost recall | ECE before / after T | recall clean / frozen / blur / compression / glitch |
+|---|---|---|---|---|---|
+| val | 0.990 | 0.990 | 0.990 | 0.006 / 0.007 | 0.97 / 1.00 / 1.00 / 1.00 / 0.98 |
+| test_id (Vimeo test frames) | 0.985 | 0.985 | **0.995** | 0.007 / 0.008 | 0.94 / 1.00 / 1.00 / 1.00 / 0.99 |
+| **shift** (SNU-FILM content, motion blur, real H.264/H.265) | 0.763 | **0.734** | **0.992** | 0.145 / 0.153 | 0.73 / 0.98 / 0.83 / **0.27** / 1.00 |
+
+With the val-chosen review threshold, 86.7% of shifted frames are decided automatically, at 81.9% accuracy. The rest go
+to review.
+
+## GPU time, what was scaled down, and what to run longer
+- **GPU time used: about 5 h in total.**
+  - About 55 min in the DAVIS era: environment, probes, the student-collapse diagnosis.
+  - About 2 h 45 min of Vimeo-era training runs (from the run logs). This includes 22 min lost to the bf16 QC crashes.
+  - About 1 h 15 min of evaluation: baselines, motion analysis, the schedule check, efficiency (twice), uncertainty and
+    robustness (twice), explainability, and the final evaluation (27 min).
+- **Over budget, and why.** That is above the 2–3 h guideline: the team allowed extra time where it improved
+  results. That went to 3 QC seeds per loss, width students on the full schedule, the slim-head variant and the
+  learning-rate check.
+- **Scaled down:**
+  - 15,000 of 51,313 Vimeo train triplets;
+  - 1,500-iteration ablations (300 failed the ranking check);
+  - a 5,000-iteration final student (instead of 8,000);
+  - 3-minute pruning fine-tunes;
+  - 300-triplet subsets for robustness and explainability.
+- **With more time (e.g. Colab/Kaggle), in order of expected value:**
+  1. Train the student on all 51k triplets plus large-motion data (Vimeo septuplet, X4K1000FPS) for 50–100k iterations,
+     keeping a 1/8-scale flow block. That targets the large-motion gap to the teacher.
+  2. Retrain the QC classifier with real codec re-encodes and motion blur in training.
+  3. Base the decision on a high percentile of b plus a motion-magnitude / flow-consistency rule. That fixes both
+     policy misses seen in the failure cases.
+  4. Add an LPIPS loss term to close the perceptual gap (LPIPS 0.031 vs 0.020).
 
 ## Data roles (decided 2026-12-01, before any reported training)
 
@@ -216,9 +366,57 @@ The corruption is applied to the two input frames; the ground truth stays clean.
   (ρ 0.68) than with the true error (0.62), so the map is partly an edge detector. At frame level it ranks frames well
   (ρ 0.91), which is what the decision uses.
 
+## Bad-frame QC classifier (source: `results/qc/qc_results_val.json`, `results/qc/calibration.json`; **val**)
+MobileNetV3-Small (ImageNet weights) with a 6-channel input (current frame and |current − previous|), 224×224 crops at
+native resolution. Five classes are synthesised from real consecutive Vimeo frames. 1,500 iterations × batch 64, FP32.
+Val is a fixed set of 1,000 samples (200 per class).
+
+| Loss (seeds 0/1/2) | val accuracy | val macro-F1 | High-cost recall (frozen, glitch) | val NLL |
+|---|---|---|---|---|
+| **Class-weighted CE** (high-cost ×2), chosen | 0.993 ± 0.002 | **0.993 ± 0.002** | 0.993 ± 0.002 | 0.029 |
+| Focal loss (γ = 2, same weights) | 0.990 ± 0.001 | 0.990 ± 0.001 | 0.991 ± 0.001 | 0.086 |
+
+The difference is small (0.3 points, about 1.5× the seed std). **CE was chosen on val macro-F1**, and its seed-0 model
+is the final QC model, so we did not pick the luckiest seed. Focal loss gives a clearly worse NLL: it spreads probability
+away from the predicted class, so it is less confident and less well calibrated here.
+
+| Final QC model on val | Value | Target |
+|---|---|---|
+| Per-class recall: clean / frozen / blur / compression / glitch | 0.97 / 1.00 / 1.00 / 1.00 / 0.98 | – |
+| Macro recall on high-cost classes | **0.99** | ≥ 0.90 |
+| ECE before / after temperature scaling (T = 0.92, fitted on val NLL) | 0.0057 / 0.0067 | ≤ 0.10 |
+| Review threshold (lowest confidence whose accepted frames reach 99.5% on val) | confidence ≥ 0.664 | – |
+| Coverage / accuracy of accepted frames | 99.2% / 99.6% | – |
+
+- **ECE is tiny with or without T.** Fitting T to the NLL slightly *raises* ECE (0.0057 → 0.0067): the two calibration
+  measures disagree at this level, and both are about 15× below the target.
+- **Training stability:** bf16 autocast crashed natively in 3 of 7 runs (an abort inside the backward pass, most likely the
+  bf16 depthwise-conv backward on sm_120). All QC runs were re-trained in FP32; the bf16 runs are archived in
+  `results/archive_qc_bf16/`.
+- **Smoke test on a development DAVIS clip, with a frozen and a glitched frame inserted:**
+  - Both defects were detected and repaired.
+  - 2 clean DAVIS frames were also labelled "glitch" (confidence 0.89–0.97): a domain-shift false positive.
+  - Because repairs span a 2-frame gap, their uncertainty is high and the pipeline flags them, so none were
+    changed silently.
+  - The shift test in the final pass measures this properly.
+
+![qc](results/figures/qc_calibration.png)
+
+**Grad-CAM** (`results/figures/qc_gradcam.png`, 3 val examples per class)
+- **Corruption-specific attention:** block-corruption and tearing glitches light up exactly the corrupted blocks and
+  bands. Blur and compression get broad attention over textured and edge regions, where those artefacts are visible.
+- **Frozen:** attention is diffuse, as expected. The evidence (|cur − prev| ≈ 0) is spread over the whole frame.
+- **Shortcut found:** for the *channel-shift* glitch, attention sits on the **right image border**. Our synthesis uses
+  `np.roll`, which wraps the shifted colour channel around the edge and leaves a coloured strip that real glitches
+  do not have. The classifier learned that synthesis artefact. Fix: shift with edge padding (no wrap-around) and
+  apply the glitch away from the borders. Recorded as a limitation; not changed after seeing it.
+
+![gradcam](results/figures/qc_gradcam.png)
+
 ## Baselines and teacher on DAVIS (development era; source `results/eval/summary.json`)
-These DAVIS test_id numbers were computed **before** DAVIS test_id was locked. They are kept for transparency and will be
-replaced by the single `--final` evaluation.
+These DAVIS test_id numbers were computed **before** DAVIS test_id was locked. They are kept for transparency. The single
+`--final` evaluation reproduced the baselines and teacher exactly (20.31 / 22.54 / 27.78) and gives the final student 27.14
+(see the verdict section at the top).
 
 | Method | DAVIS val PSNR | DAVIS test_id PSNR | test_id SSIM | test_id LPIPS |
 |---|---|---|---|---|
@@ -226,7 +424,6 @@ replaced by the single `--final` evaluation.
 | Average frames | 22.43 | 22.54 | 0.613 | 0.185 |
 | RIFE v4.26 teacher | 27.72 | 27.78 | 0.819 | 0.063 |
 
-Vimeo baselines and the student target (≥ +2 dB over the best non-learned baseline on Vimeo test_id) are pending the data.
 
 ## Limitations (kept up to date)
 - **DAVIS used in development.** DAVIS train/val (78 clips) were used to debug the student collapse and to choose the
@@ -246,3 +443,19 @@ Vimeo baselines and the student target (≥ +2 dB over the best non-learned base
   15,000-triplet sample of this list, so the effect is negligible.
 - **The student inherits the teacher.** "Student vs teacher" measures the cost of compression, not learning from zero.
 - **Motion estimator.** Farnebäck saturated on large motion, so all motion statistics use RAFT (a separate pretrained model).
+- **One seed for the final models.** Ablations used 3 seeds. The final student, the width students and the slim-head
+  students are single runs (seed 0); their differences of about 0.1 dB are within the ablation seed noise (std 0.02–0.18).
+- **The slim head was added after the ablations,** in response to the first efficiency measurement. It is reported as a
+  separate variant; the final (full-head) model was not changed after seeing test numbers.
+- **The uncertainty under-reports error under shift:** observed error is 1.5–2× the predicted error on the shifted
+  sets. The ranking (ρ) is what the decision uses and stays informative, but the absolute b values should not be read
+  as calibrated error bars outside the training distribution.
+- **Decision-policy blind spots** (failure cases): small severe regions are diluted by the frame mean, a global
+  misalignment is invisible to the per-pixel b, and blur and low light lower u. Fixes are listed in
+  `results/failure_cases/README.md`. None was applied after the test evaluation.
+- **QC data are synthetic.** The test shift (real codecs, motion blur) shows the gap (macro-F1 73.4%). Grad-CAM shows
+  one synthesis shortcut: the channel-shift glitch wraps around the image border via `np.roll`.
+- **Perceptual quality.** The student's LPIPS is consistently worse than the teacher's (0.031 vs 0.020 on test_id); the L1
+  objective favours slightly soft outputs.
+- **The DAVIS test result matches the DAVIS-era check.** The final Vimeo-trained student scores 27.14 on DAVIS test; the
+  DAVIS-trained 500-iteration check had scored 27.16 before locking. The numbers agree; neither was used for a choice.

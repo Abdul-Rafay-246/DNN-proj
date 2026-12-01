@@ -1,0 +1,177 @@
+{
+  "started": "2026-12-02T00:25:41",
+  "git": "aaf35ff",
+  "steps": [
+    {
+      "step": "test_id: all models",
+      "args": [
+        "-m",
+        "src.evaluate",
+        "--splits",
+        "vimeo_test",
+        "--methods",
+        "student:checkpoints/final_s0/best.pt",
+        "student:checkpoints/final_w075_s0/best.pt",
+        "student:checkpoints/final_w05_s0/best.pt",
+        "student:checkpoints/final_slim_w10_s0/best.pt",
+        "student:checkpoints/final_slim_w075_s0/best.pt",
+        "student:checkpoints/final_slim_w05_s0/best.pt"
+      ],
+      "exit": 0,
+      "minutes": 3.0
+    },
+    {
+      "step": "locked shift sets",
+      "args": [
+        "-m",
+        "src.evaluate",
+        "--final",
+        "--splits",
+        "snu",
+        "davis_test",
+        "skip",
+        "--methods",
+        "duplicate",
+        "average",
+        "teacher",
+        "student:checkpoints/final_s0/best.pt",
+        "student:checkpoints/final_slim_w075_s0/best.pt"
+      ],
+      "exit": 0,
+      "minutes": 7.19
+    },
+    {
+      "step": "DAVIS dev78 (context only)",
+      "args": [
+        "-m",
+        "src.evaluate",
+        "--splits",
+        "davis_train",
+        "davis_val",
+        "--methods",
+        "duplicate",
+        "average",
+        "teacher",
+        "student:checkpoints/final_s0/best.pt"
+      ],
+      "exit": 0,
+      "minutes": 6.41
+    },
+    {
+      "step": "uncertainty vimeo_test",
+      "args": [
+        "-m",
+        "src.uncertainty_eval",
+        "--split",
+        "vimeo_test"
+      ],
+      "exit": 0,
+      "minutes": 1.1
+    },
+    {
+      "step": "uncertainty snu",
+      "args": [
+        "-m",
+        "src.uncertainty_eval",
+        "--split",
+        "snu",
+        "--final"
+      ],
+      "exit": 0,
+      "minutes": 1.59
+    },
+    {
+      "step": "uncertainty davis_test",
+      "args": [
+        "-m",
+        "src.uncertainty_eval",
+        "--split",
+        "davis_test",
+        "--final"
+      ],
+      "exit": 0,
+      "minutes": 0.72
+    },
+    {
+      "step": "uncertainty skip",
+      "args": [
+        "-m",
+        "src.uncertainty_eval",
+        "--split",
+        "skip",
+        "--final"
+      ],
+      "exit": 0,
+      "minutes": 0.67
+    },
+    {
+      "step": "robustness test_id",
+      "args": [
+        "-m",
+        "src.robustness",
+        "--split",
+        "vimeo_test"
+      ],
+      "exit": 0,
+      "minutes": 1.17
+    },
+    {
+      "step": "failure cases vimeo_test",
+      "args": [
+        "-m",
+        "src.explain",
+        "--split",
+        "vimeo_test"
+      ],
+      "exit": 0,
+      "minutes": 0.4
+    },
+    {
+      "step": "failure cases snu",
+      "args": [
+        "-m",
+        "src.explain",
+        "--split",
+        "snu",
+        "--final"
+      ],
+      "exit": 0,
+      "minutes": 1.69
+    },
+    {
+      "step": "failure cases davis_test",
+      "args": [
+        "-m",
+        "src.explain",
+        "--split",
+        "davis_test",
+        "--final"
+      ],
+      "exit": 0,
+      "minutes": 0.95
+    },
+    {
+      "step": "failure cases skip",
+      "args": [
+        "-m",
+        "src.explain",
+        "--split",
+        "skip",
+        "--final"
+      ],
+      "exit": 0,
+      "minutes": 0.9
+    },
+    {
+      "step": "QC classifier final",
+      "args": [
+        "-m",
+        "src.qc_eval",
+        "--final"
+      ],
+      "exit": 0,
+      "minutes": 0.76
+    }
+  ],
+  "finished": "2026-12-02T00:52:15"
+}

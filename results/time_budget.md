@@ -26,3 +26,19 @@ Measured: 6.86 it/s for the base config (256² crops, batch 12, distillation), 8
   schedule check (FAIL), the LR check, 15 ablation runs).
 - Approved cuts: final student 5,000 iterations (was 8,000); QC classifier one seed per loss.
 - The team then allowed going past the 3 h guideline **where the results justify it**. Any extra GPU time is listed in this file, with the reason.
+
+## Final tally (2026-12-02)
+| Block | GPU time |
+|---|---|
+| DAVIS era: env check, probes, baselines, motion analysis, student-collapse diagnosis | ≈ 55 min |
+| Vimeo baselines + motion analysis | ≈ 7 min |
+| Schedule check (300-iteration runs) + LR check | ≈ 11 min |
+| Ablations, 15 runs (incl. the 5 reused 1,500-iteration runs) | 53 min |
+| Final student + width students + slim-head students | 55 min |
+| QC classifier: 6 FP32 runs (+ 22 min lost to bf16 crashes) | 25 + 22 min |
+| Efficiency study ×2 (incl. 2 × 3-min pruning fine-tunes) | ≈ 27 min |
+| Uncertainty + robustness ×2, explainability | ≈ 13 min |
+| Final evaluation (`scripts/final_eval.py`) | 27 min |
+| **Total** | **≈ 5 h** |
+Training minutes come from the run logs; evaluation blocks are wall-clock estimates from the job logs. Extra time beyond
+the 3 h guideline was allowed by the team when results justified it.

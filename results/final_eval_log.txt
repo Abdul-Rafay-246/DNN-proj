@@ -4,3 +4,25 @@
 {"time": "2026-12-01T20:20:58", "set": "davis_test", "mode": "analysis", "purpose": "data analysis: input-frame motion (RAFT)", "git": "9689a09-dirty", "n_files": 3}
 {"time": "2026-12-01T20:21:29", "set": "skip", "mode": "analysis", "purpose": "data analysis: input-frame motion (RAFT)", "git": "9689a09-dirty", "n_files": 3}
 {"time": "2026-12-01T20:22:05", "set": "snu", "mode": "analysis", "purpose": "data analysis: input-frame motion (RAFT)", "git": "9689a09-dirty", "n_files": 2627}
+{"time": "2026-12-02T00:28:51", "set": "snu", "mode": "final", "purpose": "final evaluation on SNU-FILM hard+extreme", "git": "aaf35ff", "n_files": 2627}
+{"time": "2026-12-02T00:30:07", "set": "snu", "mode": "final", "purpose": "final evaluation on SNU-FILM hard+extreme", "git": "aaf35ff", "n_files": 2627}
+{"time": "2026-12-02T00:30:34", "set": "snu", "mode": "final", "purpose": "final evaluation on SNU-FILM hard+extreme", "git": "aaf35ff", "n_files": 2627}
+{"time": "2026-12-02T00:31:48", "set": "snu", "mode": "final", "purpose": "final evaluation on SNU-FILM hard+extreme", "git": "aaf35ff", "n_files": 2627}
+{"time": "2026-12-02T00:32:26", "set": "snu", "mode": "final", "purpose": "final evaluation on SNU-FILM hard+extreme", "git": "aaf35ff", "n_files": 2627}
+{"time": "2026-12-02T00:33:21", "set": "davis_test", "mode": "final", "purpose": "evaluation on davis_test", "git": "aaf35ff", "n_files": 3}
+{"time": "2026-12-02T00:33:38", "set": "davis_test", "mode": "final", "purpose": "evaluation on davis_test", "git": "aaf35ff", "n_files": 3}
+{"time": "2026-12-02T00:33:47", "set": "davis_test", "mode": "final", "purpose": "evaluation on davis_test", "git": "aaf35ff", "n_files": 3}
+{"time": "2026-12-02T00:34:13", "set": "davis_test", "mode": "final", "purpose": "evaluation on davis_test", "git": "aaf35ff", "n_files": 3}
+{"time": "2026-12-02T00:34:30", "set": "davis_test", "mode": "final", "purpose": "evaluation on davis_test", "git": "aaf35ff", "n_files": 3}
+{"time": "2026-12-02T00:34:52", "set": "skip", "mode": "final", "purpose": "evaluation on skip", "git": "aaf35ff", "n_files": 3}
+{"time": "2026-12-02T00:35:00", "set": "skip", "mode": "final", "purpose": "evaluation on skip", "git": "aaf35ff", "n_files": 3}
+{"time": "2026-12-02T00:35:08", "set": "skip", "mode": "final", "purpose": "evaluation on skip", "git": "aaf35ff", "n_files": 3}
+{"time": "2026-12-02T00:35:24", "set": "skip", "mode": "final", "purpose": "evaluation on skip", "git": "aaf35ff", "n_files": 3}
+{"time": "2026-12-02T00:35:39", "set": "skip", "mode": "final", "purpose": "evaluation on skip", "git": "aaf35ff", "n_files": 3}
+{"time": "2026-12-02T00:43:33", "set": "snu", "mode": "final", "purpose": "uncertainty evaluation (final pass)", "git": "aaf35ff", "n_files": 2627}
+{"time": "2026-12-02T00:45:02", "set": "davis_test", "mode": "final", "purpose": "evaluation on davis_test", "git": "aaf35ff", "n_files": 3}
+{"time": "2026-12-02T00:45:45", "set": "skip", "mode": "final", "purpose": "evaluation on skip", "git": "aaf35ff", "n_files": 3}
+{"time": "2026-12-02T00:48:04", "set": "snu", "mode": "final", "purpose": "explainability / failure cases (final pass)", "git": "aaf35ff", "n_files": 2627}
+{"time": "2026-12-02T00:49:42", "set": "davis_test", "mode": "final", "purpose": "evaluation on davis_test", "git": "aaf35ff", "n_files": 3}
+{"time": "2026-12-02T00:50:39", "set": "skip", "mode": "final", "purpose": "evaluation on skip", "git": "aaf35ff", "n_files": 3}
+{"time": "2026-12-02T00:51:52", "set": "snu", "mode": "final", "purpose": "QC classifier shift test (final)", "git": "aaf35ff", "n_files": 2627}

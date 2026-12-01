@@ -1,0 +1,115 @@
+{
+  "split": "davis_test",
+  "n": 300,
+  "git": "aaf35ff",
+  "shortcut_region_psnr": {
+    "student_static": {
+      "mean": 35.568779627482094,
+      "n_frames": 36
+    },
+    "average_static": {
+      "mean": 34.627712673611114,
+      "n_frames": 36
+    },
+    "student_moving": {
+      "mean": 26.321213673070535,
+      "n_frames": 291
+    },
+    "average_moving": {
+      "mean": 21.489943950036956,
+      "n_frames": 291
+    }
+  },
+  "shortcut_verdict": "model beats averaging on MOVING pixels by 4.83 dB (static: +0.94 dB)",
+  "failure_cases": [
+    {
+      "idx": 660,
+      "psnr": 11.773523330688477,
+      "psnr_average": 11.451506614685059,
+      "motion_mean_px": 132.81451416015625,
+      "motion_p95_px": 172.71775817871094,
+      "u": 0.14989681541919708,
+      "decision": "reject",
+      "mode": "davis_test",
+      "panel": "results/failure_cases/davis_test/fail_01_idx660.png"
+    },
+    {
+      "idx": 651,
+      "psnr": 12.19914436340332,
+      "psnr_average": 12.287252426147461,
+      "motion_mean_px": 111.30852508544922,
+      "motion_p95_px": 137.87680053710938,
+      "u": 0.11597632616758347,
+      "decision": "reject",
+      "mode": "davis_test",
+      "panel": "results/failure_cases/davis_test/fail_02_idx651.png"
+    },
+    {
+      "idx": 653,
+      "psnr": 12.468509674072266,
+      "psnr_average": 12.429781913757324,
+      "motion_mean_px": 120.73209381103516,
+      "motion_p95_px": 185.9932403564453,
+      "u": 0.11372503638267517,
+      "decision": "reject",
+      "mode": "davis_test",
+      "panel": "results/failure_cases/davis_test/fail_03_idx653.png"
+    },
+    {
+      "idx": 650,
+      "psnr": 12.577958106994629,
+      "psnr_average": 12.255707740783691,
+      "motion_mean_px": 110.66549682617188,
+      "motion_p95_px": 137.45594787597656,
+      "u": 0.11145453155040741,
+      "decision": "reject",
+      "mode": "davis_test",
+      "panel": "results/failure_cases/davis_test/fail_04_idx650.png"
+    },
+    {
+      "idx": 648,
+      "psnr": 12.762497901916504,
+      "psnr_average": 12.52104663848877,
+      "motion_mean_px": 106.9374771118164,
+      "motion_p95_px": 132.32162475585938,
+      "u": 0.13861693441867828,
+      "decision": "reject",
+      "mode": "davis_test",
+      "panel": "results/failure_cases/davis_test/fail_05_idx648.png"
+    },
+    {
+      "idx": 647,
+      "psnr": 13.127384185791016,
+      "psnr_average": 12.905634880065918,
+      "motion_mean_px": 103.51518249511719,
+      "motion_p95_px": 128.3596954345703,
+      "u": 0.13884657621383667,
+      "decision": "reject",
+      "mode": "davis_test",
+      "panel": "results/failure_cases/davis_test/fail_06_idx647.png"
+    },
+    {
+      "idx": 646,
+      "psnr": 13.373414039611816,
+      "psnr_average": 13.113317489624023,
+      "motion_mean_px": 101.80113983154297,
+      "motion_p95_px": 124.31658935546875,
+      "u": 0.11718959361314774,
+      "decision": "reject",
+      "mode": "davis_test",
+      "panel": "results/failure_cases/davis_test/fail_07_idx646.png"
+    },
+    {
+      "idx": 642,
+      "psnr": 13.550397872924805,
+      "psnr_average": 13.257862091064453,
+      "motion_mean_px": 93.3462905883789,
+      "motion_p95_px": 112.64624786376953,
+      "u": 0.11508364230394363,
+      "decision": "reject",
+      "mode": "davis_test",
+      "panel": "results/failure_cases/davis_test/fail_08_idx642.png"
+    }
+  ],
+  "frames_caught_by_policy_among_worst": 1.0
+}
