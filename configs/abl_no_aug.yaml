@@ -1,0 +1,5 @@
+# Ablation 4 (augmentation): no flips / temporal reversal / rotation (random crop kept)
+base: student_base.yaml
+name: abl_no_aug
+data:
+  augment: none

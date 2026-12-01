@@ -1,0 +1,5 @@
+# Ablation 3 (input size): 128^2 crops, same number of iterations
+base: student_base.yaml
+name: abl_crop128
+data:
+  crop: 128

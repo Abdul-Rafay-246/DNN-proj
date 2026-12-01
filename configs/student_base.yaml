@@ -1,6 +1,7 @@
 # Default student VFI config (section 5). Ablation configs inherit from this
 # with `base: student_base.yaml` and change exactly ONE factor.
 # Numbers marked (probe) are provisional until the step-5.0 timing probe.
+name: base
 seed: 0
 
 data:
@@ -16,8 +17,8 @@ model:
   uncertainty: true                          # extra output channel: Laplace log-scale
 
 train:
-  iters: 3500                                # (probe)
-  batch: 12                                  # (probe)
+  iters: 1500                                # set by timing probe: ~3.6 min at 6.86 it/s
+  batch: 12                                  # 2.15 GB peak VRAM at 256^2
   lr: 2.0e-4
   lr_min: 2.0e-5                             # cosine decay target
   weight_decay: 1.0e-4

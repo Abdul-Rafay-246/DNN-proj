@@ -1,0 +1,6 @@
+# Ablation 1 (loss): L1 only instead of Charbonnier + census
+base: student_base.yaml
+name: abl_loss_l1
+loss:
+  recon: l1
+  census: 0.0

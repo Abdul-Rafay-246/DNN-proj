@@ -1,0 +1,5 @@
+# Ablation 2 (distillation): no teacher term
+base: student_base.yaml
+name: abl_no_distill
+loss:
+  distill: 0.0

@@ -1,0 +1,6 @@
+{
+  "_source": "stdout of `python -m src.train_vfi --probe N [--set ...]`, 2026-12-01, RTX 5060 Laptop, after 10 warm-up iterations",
+  "base_crop256_b12_distill": {"it_per_s": 6.8648, "data_wait_frac": 0.0011, "peak_vram_gb": 2.151, "params_M": 2.0851, "n_iters": 100},
+  "no_distill":               {"it_per_s": 8.4294, "data_wait_frac": 0.0028, "peak_vram_gb": 2.1095, "n_iters": 60},
+  "crop128":                  {"it_per_s": 17.4425, "data_wait_frac": 0.006, "peak_vram_gb": 0.5784, "n_iters": 60}
+}

@@ -17,6 +17,7 @@ import argparse
 import json
 import sys
 import time
+from pathlib import Path
 
 import pandas as pd
 import torch
@@ -54,8 +55,10 @@ def get_loader(split: str, final: bool):
         root = open_locked("skip", final=final, purpose="final evaluation on skip-frame motion-shift set")
         ds, bs = CachedTriplets(root.name, root=root.parent), 4
     else:
-        ds, bs = CachedTriplets(split), 4
-    return DataLoader(ds, batch_size=bs, shuffle=False, num_workers=2)
+        ds, bs = CachedTriplets(split), 8
+    # Cached splits are memory-mapped, so reading is cheap and worker processes (slow to spawn on Windows)
+    # are not worth it. SNU-FILM decodes PNGs, so it keeps 2 workers.
+    return DataLoader(ds, batch_size=bs, shuffle=False, num_workers=2 if split == "snu" else 0)
 
 
 @torch.no_grad()
@@ -74,7 +77,8 @@ def evaluate(method: str, split: str, final: bool = False, amp: bool = True) -> 
                 row["mode"] = batch["mode"][j]
             rows.append(row)
     df = pd.DataFrame(rows)
-    tag = method.split(":")[0] if not method.startswith("student:") else "student_" + method.split("/")[-2]
+    # student tag = run folder name of the checkpoint (pathlib, so Windows backslashes work too)
+    tag = method if not method.startswith("student:") else "student_" + Path(method.split(":", 1)[1]).parent.name
     EVAL_DIR.mkdir(parents=True, exist_ok=True)
     df.to_csv(EVAL_DIR / f"{tag}__{split}.csv", index=False)
     summ = {k: float(df[k].mean()) for k in ("psnr", "ssim", "lpips")}
