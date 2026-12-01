@@ -1,5 +1,6 @@
-# Ablation 2 (distillation): no teacher term
+# Ablation 2 (distillation): no teacher terms at all (neither output nor flow distillation) - one factor: "use the teacher?"
 base: student_base.yaml
 name: abl_no_distill
 loss:
   distill: 0.0
+  distill_flow: 0.0

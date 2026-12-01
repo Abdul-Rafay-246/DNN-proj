@@ -1,0 +1,22 @@
+# GPU time budget (from results/timing_probe.json; limit 3 h)
+
+Measured: 6.86 it/s for the base config (256² crops, batch 12, distillation), 8.43 it/s without distillation,
+17.4 it/s with 128² crops. End-of-run evaluation (val + test_id, full frames, with LPIPS) is about 1 min per run.
+
+| Block | Runs | Iterations | Estimated GPU time |
+|---|---|---|---|
+| Already used: env check, teacher test, baselines + teacher eval, motion analysis (Farnebäck + RAFT), k probe, timing probe, smoke test | – | – | ≈ 18 min |
+| Ablations: base, L1, no-distill, crop128, no-aug × seeds 0/1/2 | 15 | 1,500 each | ≈ 55–60 min |
+| Final student (best config, chosen on val) | 1 | 8,000 | ≈ 21 min |
+| Efficiency: width 0.5 / 0.75 (seed 0, 1,500 it), FP16, pruning + 3 min fine-tune, latency | – | – | ≈ 15 min |
+| Robustness, OOD, uncertainty, explainability | – | – | ≈ 15 min |
+| QC classifier (CE vs focal + final) | – | – | ≈ 15 min |
+| Final locked evaluations (skip + SNU-FILM, once) | – | – | ≈ 5 min |
+| **Total** | | | **≈ 2.5 h** |
+
+**What was cut and why**
+- The draft config had 3,500 iterations per ablation run. At the measured speed that is about 9.5 min per run, or 140 min for 15 runs.
+  Ablations were cut to **1,500 iterations** (about 3.6 min training + 1 min eval). Ablations are compared *relatively*
+  under an identical budget. The final model gets the longer 8,000-iteration schedule.
+- Batch size stays at 12 (only 2.15 GB VRAM). A bigger batch would not raise samples/s much, because the GPU is already busy
+  (data wait is 0.1%).

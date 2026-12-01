@@ -13,7 +13,8 @@ data:
 
 model:
   name: student
-  width: 1.0                                 # 0.5 / 0.75 / 1.0 for the size study
+  width: 1.0                                 # 0.5 / 0.75 / 1.0 for the size study (channels kept per block)
+  init: teacher                              # teacher = pruned RIFE weights (scratch collapsed to averaging)
   uncertainty: true                          # extra output channel: Laplace log-scale
 
 train:
@@ -23,6 +24,7 @@ train:
   lr_min: 2.0e-5                             # cosine decay target
   weight_decay: 1.0e-4
   amp_dtype: bf16                            # see env_report.md for why bf16
+  grad_clip: 10.0                            # 1.0 slowed flow learning noticeably in a one-batch test
   val_every: 500
   ckpt_every: 500
 
@@ -30,5 +32,6 @@ loss:
   recon: charbonnier                         # l1 | charbonnier
   census: 1.0                                # weight; 0 disables
   distill: 0.5                               # weight of teacher-output distillation; 0 disables
+  distill_flow: 0.1                          # teacher-FLOW distillation (fixes collapse to averaging; 0.01 was too weak)
   laplace_nll: 0.1                           # weight of the uncertainty head loss
   lpips: 0.0

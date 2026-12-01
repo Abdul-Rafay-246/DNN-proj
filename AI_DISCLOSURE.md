@@ -15,3 +15,4 @@ This list is updated as the project goes on:
 | Date | What the assistant did |
 |---|---|
 | 2026-12-01 | Environment setup and check, project skeleton, utils, base config, docs |
+| 2026-12-01 | Data download/locking scripts, motion analysis, skip-frame set, teacher wrapper, student model, losses, training loop, ablation configs |

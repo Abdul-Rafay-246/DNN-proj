@@ -73,3 +73,46 @@ For each component: what it is, why we chose it, what the alternative was. Plain
 - **k was chosen without looking at any model's results:** only flow on input frames, with the same middle frames for every k.
 - **Both sets were locked before training.** The lock file stores SHA-256 hashes; reading without `--final` raises an error,
   and every access is logged with time, purpose and git commit.
+
+## Student model (src/models/student.py), about 2.09M params at width 1.0
+- **What:** a small RIFE-style coarse-to-fine flow network. Three blocks at 1/4, 1/2 and full resolution each *correct*
+  the two intermediate flows (t→0, t→1) and a blend mask. The frames are warped with the flows and blended, then a small
+  refinement head adds an RGB correction and predicts **log b**, the per-pixel uncertainty.
+- **Why flow-based:** to create the middle frame you must know *where things move*. Flow + warping moves real pixels
+  instead of inventing them, so it is cheap and sharp. *Alternative:* kernel-based methods (AdaCoF) or plain U-Nets that
+  output the frame directly. These are blurrier on large motion, or bigger.
+- **Why RIFE-style rather than IFRNet-style:** our teacher is RIFE, so the student's flows and mask mean the same thing as
+  the teacher's. That keeps distillation simple and makes explanation figures easy to compare.
+- **Width multiplier:** 0.5 / 0.75 / 1.0 gives 0.59M / 1.22M / 2.09M params (size study in §7).
+- **Padding:** inputs are padded to a multiple of 32 (replicate) and cropped back, so any resolution works.
+
+## Losses (src/losses.py)
+- **Charbonnier** = smooth L1, the standard VFI reconstruction loss. **Census** compares local brightness patterns, so it
+  is robust to lighting changes and sharpens edges. **Distillation** (weight 0.5) = imitate RIFE's output on the same crop.
+- **Laplace NLL** (weight 0.1): |error|/b + log b is smallest when b = the expected error, so b *learns to predict the error*.
+  We **detach** the prediction inside this loss, so it trains only the uncertainty output and cannot make the image worse.
+
+## Training schedule (results/time_budget.md, results/timing_probe.json)
+- Measured 6.86 it/s (batch 12, 256² crops, bf16, distillation), 2.15 GB VRAM, GPU waits for data 0.1% of the time
+  (thanks to the uint8 memmap cache).
+- Ablations: **1,500 iterations** each (cut from 3,500 to fit 15 runs into about 1 h). Final model: 8,000 iterations.
+- **Early stopping on val:** every 500 iterations we compute PSNR on a *fixed* set of 128 val triplets and keep the best
+  checkpoint. Test sets are never used for this.
+- **Windows detail:** DataLoader workers get a pickled copy of the dataset. We open the memmap lazily inside each worker,
+  otherwise pickling would copy the 5.7 GB array.
+
+## Student collapse and the fix (results/dev_runs/README.md) — important viva story
+- **Symptom:** our first student (designed from scratch, 2.1M params) scored the same as frame averaging. Diagnosis: its
+  flow was about 0 px (teacher: about 7 px) and its blend mask was a constant 0.5, so it had learned "average the frames".
+- **Why:** finding correspondences (which pixel in frame 0 matches which in frame 1) is the hard part of VFI and needs
+  long training (RIFE: ~300 epochs, 8 GPUs). Early in training, without correspondence ability, the loss-minimising
+  guess for a flow whose direction is unknown is zero. A single fixed batch could be learned (memorised), varied data could not.
+- **What did not help** (each tested for 300–500 steps): output distillation, flow distillation at 0.01 / 0.1 / 1.0,
+  5× learning rate, turning off augmentation, looser gradient clipping, bf16 vs fp32 (ruled out).
+- **Fix = prune + distil:** the student is now RIFE with 3 of its 5 flow blocks (scales 16, 4, 1), each thinned to a
+  `width` fraction of its channels, chosen by importance (|beta| × L1 norm of the filter, i.e. *structured pruning*).
+  Weights are copied from the teacher, then fine-tuned with distillation. Before any training, width 1.0 already scores
+  25.7 dB on val, and 27.2 dB on test_id after 500 iterations.
+- **Alternative:** train the from-scratch design for days on Colab/Kaggle. We report it as future work.
+- **Honesty point:** the student now inherits the teacher's knowledge, so "student vs teacher" measures compression loss,
+  not learning from zero. The no-distillation ablation still trains with ground truth only, from the same pruned start.

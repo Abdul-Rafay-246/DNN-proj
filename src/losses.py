@@ -46,15 +46,30 @@ def laplace_nll(pred, gt, log_b):
     return (err * torch.exp(-log_b) + log_b).mean()
 
 
-def total_loss(out, gt, cfg_loss, teacher_pred=None):
-    """Returns (scalar loss, dict of components for logging). cfg_loss = config['loss']."""
+def flow_distill(student_flows, teacher_flow):
+    """Charbonnier between EVERY student block's flow and the teacher's final flow (in pixels).
+
+    Why it is needed (found in our first runs): from scratch, with only image losses and 1,500 iterations, the
+    student collapsed to zero flow and a 50/50 mask, i.e. plain frame averaging (0.25 px mean flow against 7.15 px
+    for the teacher, and the same PSNR as averaging). Image losses tell the model what the frame should look like,
+    not WHERE things moved. The teacher's flow gives the flow branch direct supervision. This is the
+    "privileged distillation" idea from the RIFE paper.
+    """
+    return sum(charbonnier(f, teacher_flow) for f in student_flows) / len(student_flows)
+
+
+def total_loss(out, gt, cfg_loss, teacher=None):
+    """Returns (scalar loss, dict of components for logging). cfg_loss = config['loss'].
+    teacher = output dict of the frozen teacher on the same input (or None)."""
     pred = out["pred"]
     parts = {}
     parts["recon"] = charbonnier(pred, gt) if cfg_loss["recon"] == "charbonnier" else l1(pred, gt)
     if cfg_loss.get("census", 0):
         parts["census"] = cfg_loss["census"] * census(pred, gt)
-    if cfg_loss.get("distill", 0) and teacher_pred is not None:
-        parts["distill"] = cfg_loss["distill"] * charbonnier(pred, teacher_pred)
+    if cfg_loss.get("distill", 0) and teacher is not None:
+        parts["distill"] = cfg_loss["distill"] * charbonnier(pred, teacher["pred"])
+    if cfg_loss.get("distill_flow", 0) and teacher is not None:
+        parts["distill_flow"] = cfg_loss["distill_flow"] * flow_distill(out["flows"], teacher["flow"])
     if cfg_loss.get("laplace_nll", 0):
         parts["nll"] = cfg_loss["laplace_nll"] * laplace_nll(pred, gt, out["log_b"])
     loss = sum(parts.values())

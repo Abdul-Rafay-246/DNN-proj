@@ -1,0 +1,130 @@
+﻿=== base_s0 (0.0 min into stage)
+[17:02:04] params 2.09M, train triplets 4743, cfg {'name': 'base', 'seed': 0, 'data': {'train_cache': 'data/processed/train', 'val_cache': 'data/processed/val', 'crop': 256, 'augment': 'full', 'num_workers': 2}, 'model': {'name': 'student', 'width': 1.0, 'uncertainty': True}, 'train': {'iters': 1500, 'batch': 12, 'lr': 0.0002, 'lr_min': 2e-05, 'weight_decay': 0.0001, 'amp_dtype': 'bf16', 'val_every': 500, 'ckpt_every': 500}, 'loss': {'recon': 'charbonnier', 'census': 1.0, 'distill': 0.5, 'laplace_nll': 0.1, 'lpips': 0.0}}
+[17:02:30] it 50/1500 loss 0.6910 {'recon': 0.07183938473463058, 'census': 0.5094050765037537, 'distill': 0.0347137413918972, 'nll': -0.02632288634777069} lr 1.00e-04
+[17:02:37] it 100/1500 loss 0.5323 {'recon': 0.0911395326256752, 'census': 0.5103411674499512, 'distill': 0.04166597127914429, 'nll': -0.0952807366847992} lr 2.00e-04
+[17:02:44] it 150/1500 loss 0.4597 {'recon': 0.06338296830654144, 'census': 0.48448923230171204, 'distill': 0.029112227261066437, 'nll': -0.17241571843624115} lr 1.99e-04
+[17:02:51] it 200/1500 loss 0.4367 {'recon': 0.05958496406674385, 'census': 0.49355819821357727, 'distill': 0.02704327367246151, 'nll': -0.1948844939470291} lr 1.98e-04
+[17:02:58] it 250/1500 loss 0.4220 {'recon': 0.06703409552574158, 'census': 0.5148349404335022, 'distill': 0.030429303646087646, 'nll': -0.18202485144138336} lr 1.95e-04
+[17:03:04] it 300/1500 loss 0.3878 {'recon': 0.04288940131664276, 'census': 0.44932177662849426, 'distill': 0.01909898966550827, 'nll': -0.22784681618213654} lr 1.91e-04
+[17:03:11] it 350/1500 loss 0.4086 {'recon': 0.07715098559856415, 'census': 0.5099421143531799, 'distill': 0.03649241477251053, 'nll': -0.15210799872875214} lr 1.86e-04
+[17:03:18] it 400/1500 loss 0.4220 {'recon': 0.0758640468120575, 'census': 0.5160998106002808, 'distill': 0.035666756331920624, 'nll': -0.1748480647802353} lr 1.80e-04
+[17:03:25] it 450/1500 loss 0.3970 {'recon': 0.06872295588254929, 'census': 0.5280743837356567, 'distill': 0.03238329663872719, 'nll': -0.19063538312911987} lr 1.74e-04
+[17:03:32] it 500/1500 loss 0.4051 {'recon': 0.06739292293787003, 'census': 0.5383293628692627, 'distill': 0.03015311248600483, 'nll': -0.2010650485754013} lr 1.66e-04
+.venv\Scripts\python.exe : C:\CODES\Projects\DNN-Project\vfi_project\src\datasets.py:30: UserWarning: The given NumPy 
+array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will 
+result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting 
+it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at 
+C:\actions-runner\_work\pytorch\pytorch\pytorch\torch\csrc\utils\tensor_numpy.cpp:219.)
+At line:1 char:348
++ ... fi_project; .venv\Scripts\python.exe -u scripts\run_all.py ablations  ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (C:\CODES\Projec...numpy.cpp:219.):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  return torch.from_numpy(np.ascontiguousarray(x)).permute(2, 0, 1).float().div_(255.0)
+[17:03:37] it 500: val(128) PSNR 22.33 (best 22.33)
+[17:03:44] it 550/1500 loss 0.3961 {'recon': 0.06208708509802818, 'census': 0.494140625, 'distill': 0.028363533318042755, 'nll': -0.20129342377185822} lr 1.58e-04
+[17:03:51] it 600/1500 loss 0.3869 {'recon': 0.06649283319711685, 'census': 0.489210844039917, 'distill': 0.029802421107888222, 'nll': -0.20184221863746643} lr 1.49e-04
+[17:03:58] it 650/1500 loss 0.3917 {'recon': 0.0799962729215622, 'census': 0.49973589181900024, 'distill': 0.03476864844560623, 'nll': -0.1799062341451645} lr 1.40e-04
+[17:04:05] it 700/1500 loss 0.3872 {'recon': 0.06778921186923981, 'census': 0.5314499735832214, 'distill': 0.028053926303982735, 'nll': -0.1894388049840927} lr 1.30e-04
+[17:04:12] it 750/1500 loss 0.3774 {'recon': 0.05160011351108551, 'census': 0.44496890902519226, 'distill': 0.022607216611504555, 'nll': -0.21848039329051971} lr 1.20e-04
+[17:04:19] it 800/1500 loss 0.3693 {'recon': 0.06355925649404526, 'census': 0.47774916887283325, 'distill': 0.02996515855193138, 'nll': -0.19268636405467987} lr 1.10e-04
+[17:04:26] it 850/1500 loss 0.3836 {'recon': 0.07464752346277237, 'census': 0.51177978515625, 'distill': 0.03369324281811714, 'nll': -0.1925283968448639} lr 1.00e-04
+[17:04:33] it 900/1500 loss 0.3661 {'recon': 0.0681709572672844, 'census': 0.5092978477478027, 'distill': 0.031767792999744415, 'nll': -0.20063017308712006} lr 9.02e-05
+[17:04:40] it 950/1500 loss 0.3666 {'recon': 0.07297668606042862, 'census': 0.5400052070617676, 'distill': 0.03440574184060097, 'nll': -0.18398427963256836} lr 8.05e-05
+[17:04:47] it 1000/1500 loss 0.3730 {'recon': 0.05964774638414383, 'census': 0.5019080638885498, 'distill': 0.027462417259812355, 'nll': -0.21196869015693665} lr 7.11e-05
+[17:04:49] it 1000: val(128) PSNR 22.54 (best 22.54)
+[17:04:56] it 1050/1500 loss 0.3760 {'recon': 0.06701599806547165, 'census': 0.5148138403892517, 'distill': 0.031087497249245644, 'nll': -0.19572405517101288} lr 6.23e-05
+[17:05:03] it 1100/1500 loss 0.3699 {'recon': 0.062093403190374374, 'census': 0.48928844928741455, 'distill': 0.02894645929336548, 'nll': -0.21393810212612152} lr 5.40e-05
+[17:05:10] it 1150/1500 loss 0.3530 {'recon': 0.06606665998697281, 'census': 0.5110327005386353, 'distill': 0.029120679944753647, 'nll': -0.19407238066196442} lr 4.65e-05
+[17:05:17] it 1200/1500 loss 0.3589 {'recon': 0.04954502359032631, 'census': 0.4501990079879761, 'distill': 0.023223426192998886, 'nll': -0.23751509189605713} lr 3.98e-05
+[17:05:24] it 1250/1500 loss 0.3564 {'recon': 0.07945837080478668, 'census': 0.5080076456069946, 'distill': 0.03587818890810013, 'nll': -0.19818805158138275} lr 3.39e-05
+[17:05:30] it 1300/1500 loss 0.3679 {'recon': 0.0663582906126976, 'census': 0.48542195558547974, 'distill': 0.03026409260928631, 'nll': -0.20271091163158417} lr 2.90e-05
+[17:05:37] it 1350/1500 loss 0.3631 {'recon': 0.06635366380214691, 'census': 0.4945184290409088, 'distill': 0.032063793390989304, 'nll': -0.2073332518339157} lr 2.51e-05
+[17:05:44] it 1400/1500 loss 0.3585 {'recon': 0.07945284992456436, 'census': 0.45979592204093933, 'distill': 0.0338921844959259, 'nll': -0.19151924550533295} lr 2.23e-05
+[17:05:51] it 1450/1500 loss 0.3666 {'recon': 0.05749170109629631, 'census': 0.4842229187488556, 'distill': 0.026511380448937416, 'nll': -0.21597348153591156} lr 2.06e-05
+[17:05:58] it 1500/1500 loss 0.3740 {'recon': 0.0706396996974945, 'census': 0.484674334526062, 'distill': 0.03374028205871582, 'nll': -0.19798552989959717} lr 2.00e-05
+[17:06:00] it 1500: val(128) PSNR 22.58 (best 22.58)
+C:\CODES\Projects\DNN-Project\vfi_project\.venv\Lib\site-packages\torchvision\models\_utils.py:208: UserWarning: The 
+parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+C:\CODES\Projects\DNN-Project\vfi_project\.venv\Lib\site-packages\torchvision\models\_utils.py:223: UserWarning: 
+Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. 
+The current behavior is equivalent to passing `weights=AlexNet_Weights.IMAGENET1K_V1`. You can also use 
+`weights=AlexNet_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+student_base_s0 val      PSNR 22.26  SSIM 0.6450  LPIPS 0.1803  (n=550, 29.0s)
+student_base_s0 test_id  PSNR 22.45  SSIM 0.6073  LPIPS 0.2110  (n=735, 25.1s)
+[17:06:55] done: {'train_minutes': 3.9287772099177043, 'best_val128_psnr': 22.57608985900879, 'params_M': 2.08514, 'peak_vram_gb': 2.374781608581543, 'val_psnr': 22.263225704539906, 'val_ssim': 0.6450400681116364, 'val_lpips': 0.18032816825265235, 'test_id_psnr': 22.445049780242297, 'test_id_ssim': 0.6072685566078238, 'test_id_lpips': 0.21097960151782652, 'finished': True}
+=== abl_loss_l1_s0 (4.9 min into stage)
+[17:07:01] params 2.09M, train triplets 4743, cfg {'name': 'abl_loss_l1', 'seed': 0, 'data': {'train_cache': 'data/processed/train', 'val_cache': 'data/processed/val', 'crop': 256, 'augment': 'full', 'num_workers': 2}, 'model': {'name': 'student', 'width': 1.0, 'uncertainty': True}, 'train': {'iters': 1500, 'batch': 12, 'lr': 0.0002, 'lr_min': 2e-05, 'weight_decay': 0.0001, 'amp_dtype': 'bf16', 'val_every': 500, 'ckpt_every': 500}, 'loss': {'recon': 'l1', 'census': 0.0, 'distill': 0.5, 'laplace_nll': 0.1, 'lpips': 0.0}}
+[17:07:24] it 50/1500 loss 0.1693 {'recon': 0.0716351568698883, 'distill': 0.03469104319810867, 'nll': -0.0339064784348011} lr 1.00e-04
+[17:07:28] it 100/1500 loss -0.0150 {'recon': 0.09164927899837494, 'distill': 0.04189275577664375, 'nll': -0.134059339761734} lr 2.00e-04
+[17:07:33] it 150/1500 loss -0.0684 {'recon': 0.0629681721329689, 'distill': 0.02881752885878086, 'nll': -0.1920570731163025} lr 1.99e-04
+[17:07:37] it 200/1500 loss -0.0789 {'recon': 0.05790350213646889, 'distill': 0.02603914774954319, 'nll': -0.20630426704883575} lr 1.98e-04
+[17:07:41] it 250/1500 loss -0.0927 {'recon': 0.06366937607526779, 'distill': 0.02859838865697384, 'nll': -0.1979161947965622} lr 1.95e-04
+[17:07:46] it 300/1500 loss -0.1112 {'recon': 0.042591989040374756, 'distill': 0.019001225009560585, 'nll': -0.22730861604213715} lr 1.91e-04
+[17:07:50] it 350/1500 loss -0.1008 {'recon': 0.07400154322385788, 'distill': 0.03484106436371803, 'nll': -0.18499545753002167} lr 1.86e-04
+[17:07:55] it 400/1500 loss -0.1029 {'recon': 0.07189609110355377, 'distill': 0.03358225151896477, 'nll': -0.19269636273384094} lr 1.80e-04
+[17:07:59] it 450/1500 loss -0.1088 {'recon': 0.06523331254720688, 'distill': 0.030461885035037994, 'nll': -0.20149846374988556} lr 1.74e-04
+[17:08:04] it 500/1500 loss -0.1082 {'recon': 0.06410711258649826, 'distill': 0.028731312602758408, 'nll': -0.20938847959041595} lr 1.66e-04
+C:\CODES\Projects\DNN-Project\vfi_project\src\datasets.py:30: UserWarning: The given NumPy array is not writable, and 
+PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. 
+You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of 
+warning will be suppressed for the rest of this program. (Triggered internally at 
+C:\actions-runner\_work\pytorch\pytorch\pytorch\torch\csrc\utils\tensor_numpy.cpp:219.)
+  return torch.from_numpy(np.ascontiguousarray(x)).permute(2, 0, 1).float().div_(255.0)
+[17:08:09] it 500: val(128) PSNR 22.51 (best 22.51)
+[17:08:13] it 550/1500 loss -0.1081 {'recon': 0.0586349256336689, 'distill': 0.02653278224170208, 'nll': -0.2091131955385208} lr 1.58e-04
+[17:08:18] it 600/1500 loss -0.1140 {'recon': 0.06385628134012222, 'distill': 0.02814917080104351, 'nll': -0.21233394742012024} lr 1.49e-04
+[17:08:22] it 650/1500 loss -0.1199 {'recon': 0.07648725062608719, 'distill': 0.03288077190518379, 'nll': -0.1904175728559494} lr 1.40e-04
+[17:08:27] it 700/1500 loss -0.1175 {'recon': 0.06448491662740707, 'distill': 0.02620585821568966, 'nll': -0.20017819106578827} lr 1.30e-04
+[17:08:31] it 750/1500 loss -0.1252 {'recon': 0.048901259899139404, 'distill': 0.021159261465072632, 'nll': -0.23270893096923828} lr 1.20e-04
+[17:08:36] it 800/1500 loss -0.1232 {'recon': 0.060401637107133865, 'distill': 0.02826046012341976, 'nll': -0.20502081513404846} lr 1.10e-04
+[17:08:40] it 850/1500 loss -0.1177 {'recon': 0.07152346521615982, 'distill': 0.03176597133278847, 'nll': -0.20849506556987762} lr 1.00e-04
+[17:08:45] it 900/1500 loss -0.1245 {'recon': 0.06531450152397156, 'distill': 0.030219538137316704, 'nll': -0.20716606080532074} lr 9.02e-05
+[17:08:49] it 950/1500 loss -0.1216 {'recon': 0.06983468681573868, 'distill': 0.03275788575410843, 'nll': -0.19040802121162415} lr 8.05e-05
+[17:08:54] it 1000/1500 loss -0.1280 {'recon': 0.05629844218492508, 'distill': 0.025807436555624008, 'nll': -0.223554328083992} lr 7.11e-05
+[17:08:55] it 1000: val(128) PSNR 22.74 (best 22.74)
+[17:09:00] it 1050/1500 loss -0.1190 {'recon': 0.06445019692182541, 'distill': 0.02964758314192295, 'nll': -0.1999470591545105} lr 6.23e-05
+[17:09:04] it 1100/1500 loss -0.1231 {'recon': 0.058904197067022324, 'distill': 0.02727384865283966, 'nll': -0.22621960937976837} lr 5.40e-05
+[17:09:09] it 1150/1500 loss -0.1333 {'recon': 0.06310147792100906, 'distill': 0.02735767513513565, 'nll': -0.2011258900165558} lr 4.65e-05
+[17:09:13] it 1200/1500 loss -0.1255 {'recon': 0.04704924300312996, 'distill': 0.0219207014888525, 'nll': -0.2455066740512848} lr 3.98e-05
+[17:09:18] it 1250/1500 loss -0.1252 {'recon': 0.0757487416267395, 'distill': 0.03396724537014961, 'nll': -0.20668242871761322} lr 3.39e-05
+[17:09:22] it 1300/1500 loss -0.1249 {'recon': 0.06295924633741379, 'distill': 0.028619812801480293, 'nll': -0.2121732532978058} lr 2.90e-05
+[17:09:27] it 1350/1500 loss -0.1256 {'recon': 0.06349112093448639, 'distill': 0.030458297580480576, 'nll': -0.214614138007164} lr 2.51e-05
+[17:09:31] it 1400/1500 loss -0.1296 {'recon': 0.07610929012298584, 'distill': 0.03151567652821541, 'nll': -0.19925378262996674} lr 2.23e-05
+[17:09:36] it 1450/1500 loss -0.1222 {'recon': 0.05460625886917114, 'distill': 0.025043589994311333, 'nll': -0.22296230494976044} lr 2.06e-05
+[17:09:40] it 1500/1500 loss -0.1203 {'recon': 0.06742537021636963, 'distill': 0.03192915767431259, 'nll': -0.20560231804847717} lr 2.00e-05
+[17:09:42] it 1500: val(128) PSNR 22.79 (best 22.79)
+C:\CODES\Projects\DNN-Project\vfi_project\.venv\Lib\site-packages\torchvision\models\_utils.py:208: UserWarning: The 
+parameter 'pretrained' is deprecated since 0.13 and may be removed in the future, please use 'weights' instead.
+  warnings.warn(
+C:\CODES\Projects\DNN-Project\vfi_project\.venv\Lib\site-packages\torchvision\models\_utils.py:223: UserWarning: 
+Arguments other than a weight enum or `None` for 'weights' are deprecated since 0.13 and may be removed in the future. 
+The current behavior is equivalent to passing `weights=AlexNet_Weights.IMAGENET1K_V1`. You can also use 
+`weights=AlexNet_Weights.DEFAULT` to get the most up-to-date weights.
+  warnings.warn(msg)
+student_abl_loss_l1_s0 val      PSNR 22.49  SSIM 0.6530  LPIPS 0.1929  (n=550, 28.9s)
+student_abl_loss_l1_s0 test_id  PSNR 22.67  SSIM 0.6213  LPIPS 0.2214  (n=735, 24.5s)
+[17:10:36] done: {'train_minutes': 2.687895671526591, 'best_val128_psnr': 22.78612518310547, 'params_M': 2.08514, 'peak_vram_gb': 2.371127128601074, 'val_psnr': 22.48683056571267, 'val_ssim': 0.65295507338914, 'val_lpips': 0.1928982171687213, 'test_id_psnr': 22.674116971541423, 'test_id_ssim': 0.6212838277930305, 'test_id_lpips': 0.2214211362255674, 'finished': True}
+=== abl_no_distill_s0 (8.6 min into stage)
+[17:10:41] params 2.09M, train triplets 4743, cfg {'name': 'abl_no_distill', 'seed': 0, 'data': {'train_cache': 'data/processed/train', 'val_cache': 'data/processed/val', 'crop': 256, 'augment': 'full', 'num_workers': 2}, 'model': {'name': 'student', 'width': 1.0, 'uncertainty': True}, 'train': {'iters': 1500, 'batch': 12, 'lr': 0.0002, 'lr_min': 2e-05, 'weight_decay': 0.0001, 'amp_dtype': 'bf16', 'val_every': 500, 'ckpt_every': 500}, 'loss': {'recon': 'charbonnier', 'census': 1.0, 'distill': 0.0, 'laplace_nll': 0.1, 'lpips': 0.0}}
+[17:11:01] it 50/1500 loss 0.6327 {'recon': 0.073653943836689, 'census': 0.5107147693634033, 'nll': -0.030503099784255028} lr 1.00e-04
+[17:11:07] it 100/1500 loss 0.4961 {'recon': 0.09503097832202911, 'census': 0.5165402889251709, 'nll': -0.10316052287817001} lr 2.00e-04
+[17:11:13] it 150/1500 loss 0.4336 {'recon': 0.06754665821790695, 'census': 0.4985768795013428, 'nll': -0.16884292662143707} lr 1.99e-04
+[17:11:19] it 200/1500 loss 0.4091 {'recon': 0.061681900173425674, 'census': 0.4991319477558136, 'nll': -0.18883951008319855} lr 1.98e-04
+[17:11:25] it 250/1500 loss 0.3908 {'recon': 0.07024569064378738, 'census': 0.5149996280670166, 'nll': -0.1774146407842636} lr 1.95e-04
+[17:11:31] it 300/1500 loss 0.3632 {'recon': 0.04420330747961998, 'census': 0.44894859194755554, 'nll': -0.22704453766345978} lr 1.91e-04
+[17:11:37] it 350/1500 loss 0.3831 {'recon': 0.07862759381532669, 'census': 0.5107098817825317, 'nll': -0.17623184621334076} lr 1.86e-04
+[17:11:43] it 400/1500 loss 0.3871 {'recon': 0.07770179212093353, 'census': 0.5210108160972595, 'nll': -0.1744583696126938} lr 1.80e-04
+[17:11:49] it 450/1500 loss 0.3716 {'recon': 0.07197824865579605, 'census': 0.5337949991226196, 'nll': -0.18122610449790955} lr 1.74e-04
+[17:11:55] it 500/1500 loss 0.3845 {'recon': 0.06897463649511337, 'census': 0.5375683903694153, 'nll': -0.1933140605688095} lr 1.66e-04
+C:\CODES\Projects\DNN-Project\vfi_project\src\datasets.py:30: UserWarning: The given NumPy array is not writable, and 
+PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. 
+You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of 
+warning will be suppressed for the rest of this program. (Triggered internally at 
+C:\actions-runner\_work\pytorch\pytorch\pytorch\torch\csrc\utils\tensor_numpy.cpp:219.)
+  return torch.from_numpy(np.ascontiguousarray(x)).permute(2, 0, 1).float().div_(255.0)
+[17:12:00] it 500: val(128) PSNR 22.07 (best 22.07)
+[17:12:06] it 550/1500 loss 0.3683 {'recon': 0.06329800188541412, 'census': 0.49629849195480347, 'nll': -0.1996820867061615} lr 1.58e-04
