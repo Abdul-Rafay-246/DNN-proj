@@ -8,7 +8,7 @@ What happens:
   * if loss.distill > 0, the frozen RIFE teacher runs on the same crop and the student also imitates its output;
   * every train.val_every iterations: PSNR on a FIXED subset of 128 val triplets (full 854x480 frames).
     The best checkpoint by val PSNR is kept (= early stopping on val; the test sets are never touched);
-  * at the end: full evaluation of the best checkpoint on val and test_id (results/eval/student_<name>__*.csv)
+  * at the end: full evaluation of the best checkpoint on VAL only (results/eval/student_<name>__<val>.csv)
     and results/runs/<name>/metrics.json with finished=True (run_all.py uses that to skip finished runs).
   * crash-safe: checkpoints/<name>/last.pt is written every train.ckpt_every iterations; re-running the same
     command resumes from it.
@@ -22,7 +22,7 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader, Subset
 
-from .datasets import CachedTriplets
+from .datasets import open_split
 from .losses import total_loss
 from .metrics import psnr
 from .models.student import build_student
@@ -38,11 +38,12 @@ def infinite(loader):
 
 
 def lr_at(step, cfg):
-    """Linear warm-up (100 it), then cosine decay from lr to lr_min."""
+    """Linear warm-up (10% of the run, at most 100 it), then cosine decay from lr to lr_min."""
     t = cfg["train"]
-    if step < 100:
-        return t["lr"] * (step + 1) / 100
-    p = (step - 100) / max(1, t["iters"] - 100)
+    wu = min(100, max(1, t["iters"] // 10))
+    if step < wu:
+        return t["lr"] * (step + 1) / wu
+    p = (step - wu) / max(1, t["iters"] - wu)
     return t["lr_min"] + 0.5 * (t["lr"] - t["lr_min"]) * (1 + math.cos(math.pi * p))
 
 
@@ -68,12 +69,12 @@ def train(cfg, name, probe=0):
     dcfg, tcfg = cfg["data"], cfg["train"]
     amp_dtype = AMP[tcfg["amp_dtype"]]
 
-    ds = CachedTriplets("train", crop=dcfg["crop"], augment=dcfg["augment"])
+    ds = open_split(dcfg["train_split"], crop=dcfg["crop"], augment=dcfg["augment"])
     g = torch.Generator().manual_seed(cfg["seed"])
     loader = DataLoader(ds, batch_size=tcfg["batch"], shuffle=True, drop_last=True, generator=g,
                         num_workers=dcfg["num_workers"], pin_memory=True, persistent_workers=dcfg["num_workers"] > 0,
                         worker_init_fn=worker_init_fn)
-    val_ds = CachedTriplets("val")
+    val_ds = open_split(dcfg["val_split"])
     val_idx = np.random.default_rng(123).permutation(len(val_ds))[:128]          # fixed subset, same for all runs
     val_loader = DataLoader(Subset(val_ds, val_idx.tolist()), batch_size=4, num_workers=0)
 
@@ -141,9 +142,10 @@ def train(cfg, name, probe=0):
     from .evaluate import evaluate
     res = {"train_minutes": elapsed / 60, "best_val128_psnr": best, "params_M": count_params(model) / 1e6,
            "peak_vram_gb": torch.cuda.max_memory_allocated() / 2**30}
-    for split in ("val", "test_id"):
-        s = evaluate(f"student:{ck_dir / 'best.pt'}", split)
-        res.update({f"{split}_{k}": s[k] for k in ("psnr", "ssim", "lpips")})
+    # Development rule: only VAL is evaluated during development. Test sets are evaluated later, in one
+    # separate final pass over the chosen models (test_id) and with --final (locked shift sets).
+    s = evaluate(f"student:{ck_dir / 'best.pt'}", dcfg["val_split"])
+    res.update({f"val_{k}": s[k] for k in ("psnr", "ssim", "lpips")})
     res["finished"] = True
     run.save_metrics(res)
     run.log(f"done: {res}")

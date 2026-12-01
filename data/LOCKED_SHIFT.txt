@@ -2632,3 +2632,7 @@ c27d1dee515c800656d985f24b04fa47aea0980c670d2a15555b77ba103bb9ff  raw/snufilm/te
 555a8f7164ef3880fa6f38af75d5e988b45ed0f9b882b73207804247054b53e2  processed/test_skip/frames.npy
 a05f4e11e9e11f0dace683a6fce3adbae0f8cd1bd4f3cabef8f36e73260d7e3f  processed/test_skip/seqs.json
 0d7fccd387a66d4835eb78f11a4566d61566765e405ca4a0216d428bee4f8173  processed/test_skip/triplets.npy
+# set 'davis_test': 3 files, locked 2026-12-01 17:46. Never used for training/tuning; read only via src.locked.open_locked(final=True).
+555a8f7164ef3880fa6f38af75d5e988b45ed0f9b882b73207804247054b53e2  processed/test_id/frames.npy
+a4577983e7c0e35866669bcc461dea2caf1fb751cf4c1be08f9272a078967bc3  processed/test_id/seqs.json
+52933c4f98da56765bd9c7adcb4e8613a731d959326c62b0188dc6f6e8a1fa86  processed/test_id/triplets.npy

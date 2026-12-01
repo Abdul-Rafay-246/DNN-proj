@@ -5,8 +5,8 @@ name: base
 seed: 0
 
 data:
-  train_cache: data/processed/train          # uint8 shards built by scripts/prepare_*.py
-  val_cache: data/processed/val
+  train_split: vimeo_train                   # names from src/datasets.py SPLITS
+  val_split: vimeo_val                       # ALL tuning / early stopping / model choice uses this only
   crop: 256                                  # 128 for the crop-size ablation
   augment: full                              # none | full (crop + h/v flip + temporal reversal + rot90)
   num_workers: 2                             # Windows: start small

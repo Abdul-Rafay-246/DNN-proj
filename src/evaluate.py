@@ -1,7 +1,7 @@
 """Evaluate interpolation methods on a split, at full resolution, per frame.
 
-    python -m src.evaluate --methods duplicate average teacher --splits val test_id
-    python -m src.evaluate --methods teacher --splits snu --final       # LOCKED set: only at the very end
+    python -m src.evaluate --methods duplicate average teacher --splits vimeo_val vimeo_test
+    python -m src.evaluate --methods teacher --splits snu skip davis_test --final   # LOCKED: only at the very end
 
 Outputs:
   results/eval/<method>__<split>.csv   one row per triplet (psnr, ssim, lpips)  -> used for binning, failure mining
@@ -23,7 +23,7 @@ import pandas as pd
 import torch
 from torch.utils.data import DataLoader
 
-from .datasets import CachedTriplets, SnuFilmTriplets
+from .datasets import SnuFilmTriplets, open_split
 from .locked import open_locked
 from .metrics import all_metrics
 from .utils import RESULTS, get_device, seed_everything
@@ -51,11 +51,8 @@ def get_loader(split: str, final: bool):
     if split == "snu":
         root = open_locked("snu", final=final, purpose="final evaluation on SNU-FILM hard+extreme")
         ds, bs = SnuFilmTriplets(root), 1          # mixed resolutions -> batch 1
-    elif split == "skip":
-        root = open_locked("skip", final=final, purpose="final evaluation on skip-frame motion-shift set")
-        ds, bs = CachedTriplets(root.name, root=root.parent), 4
     else:
-        ds, bs = CachedTriplets(split), 8
+        ds, bs = open_split(split, final=final), 8   # locked splits (davis_test, skip) raise without --final
     # Cached splits are memory-mapped, so reading is cheap and worker processes (slow to spawn on Windows)
     # are not worth it. SNU-FILM decodes PNGs, so it keeps 2 workers.
     return DataLoader(ds, batch_size=bs, shuffle=False, num_workers=2 if split == "snu" else 0)
@@ -97,8 +94,9 @@ def evaluate(method: str, split: str, final: bool = False, amp: bool = True) -> 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--methods", nargs="+", default=["duplicate", "average", "teacher"])
-    ap.add_argument("--splits", nargs="+", default=["val", "test_id"])
-    ap.add_argument("--final", action="store_true", help="required to touch the LOCKED sets 'snu' and 'skip'")
+    ap.add_argument("--splits", nargs="+", default=["vimeo_val"],
+                    help="names from src.datasets.SPLITS, or 'snu'. Development numbers come from *_val only.")
+    ap.add_argument("--final", action="store_true", help="required for LOCKED sets: snu, skip, davis_test")
     args = ap.parse_args()
     seed_everything(0)
     for s in args.splits:

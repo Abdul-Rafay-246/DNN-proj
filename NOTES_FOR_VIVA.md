@@ -116,3 +116,24 @@ For each component: what it is, why we chose it, what the alternative was. Plain
 - **Alternative:** train the from-scratch design for days on Colab/Kaggle. We report it as future work.
 - **Honesty point:** the student now inherits the teacher's knowledge, so "student vs teacher" measures compression loss,
   not learning from zero. The no-distillation ablation still trains with ground truth only, from the same pruned start.
+
+## Decision record: adopting the teacher-initialised student (asked by the team, answered honestly)
+- **Decided on val, not test.** In order: (1) zero-shot check on 64 DAVIS **val** triplets gave 25.69 dB for the pruned
+  width-1.0 student vs 22.89 dB for averaging; (2) teacher initialisation was wired into training; (3) only then did two
+  500-iteration check runs produce numbers.
+- **But test_id was seen.** Those check runs (and the earlier collapsed runs) automatically evaluated DAVIS test_id next to val,
+  and 27.16 dB was quoted in a status report. No choice used it, but it was visible, so it is listed in RESULTS.md → Limitations.
+- **Rule since then:** training evaluates val only (`train_vfi.py`). Test sets are evaluated once, for the chosen models.
+  The locked sets (snu, skip, davis_test) cannot be read without `--final`.
+
+## New data roles (Vimeo-90K as main training set)
+- train/val = Vimeo train list (val = 5% held out by clip group); test_id = official Vimeo test list.
+- Locked shifts: SNU-FILM Hard/Extreme (camera/resolution/motion), DAVIS test_id 12 clips (real-world source),
+  DAVIS skip set (motion on the same 12 clips). The other 78 DAVIS clips were used in development, so they are context only.
+- Why the 78 are not a clean test: we looked at them while debugging and choosing the design. A test set must be
+  data that never influenced any decision.
+
+## Efficiency framing: pruned + distilled RIFE (two Phase-3 strategies in one model)
+- **Pruning:** depth (3 of 5 flow blocks) and width (channel selection by importance, structured, so really faster).
+- **Distillation:** the teacher's output and flow supervise the fine-tuning.
+- **Evidence it was needed:** the from-scratch runs in results/dev_runs/ collapsed to averaging.
