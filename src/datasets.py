@@ -76,6 +76,31 @@ class CachedTriplets(Dataset):
         return {"i0": to_tensor(f0), "gt": to_tensor(ft), "i1": to_tensor(f1), "idx": idx}
 
 
+# ------------------------------------------------------------------------------ split registry
+# One place that maps split names to data folders. LOCKED splits can only be opened through
+# src.locked.open_locked (which refuses without --final and logs every access).
+SPLITS = {
+    # name           (folder under data/processed, locked set name or None, role)
+    "vimeo_train": ("vimeo_train", None, "training data (main)"),
+    "vimeo_val": ("vimeo_val", None, "tuning / early stopping / thresholds (5% of Vimeo train list, by clip group)"),
+    "vimeo_test": ("vimeo_test", None, "test_id: official Vimeo test list"),
+    "davis_train": ("train", None, "development only (used while debugging); extra context"),
+    "davis_val": ("val", None, "development only (used while debugging); extra context"),
+    "davis_test": ("test_id", "davis_test", "LOCKED shift: real-world video, 12 DAVIS clips"),
+    "skip": ("test_skip", "skip", "LOCKED shift: motion (t-3, t, t+3) on davis_test scenes"),
+}
+
+
+def open_split(name: str, final: bool = False, **kw):
+    """Return a CachedTriplets for a registered split, enforcing the lock for locked ones."""
+    folder, lock, _ = SPLITS[name]
+    if lock:
+        from .locked import open_locked
+        root = open_locked(lock, final=final, purpose=f"evaluation on {name}")
+        return CachedTriplets(root.name, root=root.parent, **kw)
+    return CachedTriplets(folder, **kw)
+
+
 def snu_triplet_lists(root: Path, modes=("hard", "extreme")) -> list[tuple[str, list[Path]]]:
     """Read the official lists; fix the folder name (lists say GOPRO_test, the zip has GOPRO_test_)."""
     out = []

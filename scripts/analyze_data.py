@@ -105,10 +105,18 @@ def cached_pairs(d: Path):
 
 def main():
     out = {}
-    for split in ["train", "val", "test_id"]:
-        out[split] = analyse(split, cached_pairs(DATA / "processed" / split))
-    skip_root = open_locked("skip", analysis_only=True, purpose="data analysis: input-frame motion (RAFT)")
-    out["skip_k3"] = analyse("skip_k3", cached_pairs(skip_root))
+    for split, folder in [("vimeo_train", "vimeo_train"), ("vimeo_val", "vimeo_val"), ("vimeo_test", "vimeo_test"),
+                          ("davis_dev78", None)]:
+        if split == "davis_dev78":            # the 78 development clips (train + val), context only
+            pairs = cached_pairs(DATA / "processed" / "train") + cached_pairs(DATA / "processed" / "val")
+        elif (DATA / "processed" / folder / "frames.npy").exists():
+            pairs = cached_pairs(DATA / "processed" / folder)
+        else:
+            print(f"{split}: not built yet, skipped"); continue
+        out[split] = analyse(split, pairs)
+    for lock, key in [("davis_test", "davis_test"), ("skip", "skip_k3")]:
+        root = open_locked(lock, analysis_only=True, purpose="data analysis: input-frame motion (RAFT)")
+        out[key] = analyse(key, cached_pairs(root))
     root = open_locked("snu", analysis_only=True, purpose="data analysis: input-frame motion (RAFT)")
     rd = lambda p: cv2.cvtColor(cv2.imread(str(p)), cv2.COLOR_BGR2RGB)
     for mode in ["easy", "medium", "hard", "extreme"]:
@@ -117,8 +125,8 @@ def main():
 
     # ---- figure: raw px and % of diagonal side by side
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.5))
-    show = [("train", "#4C72B0"), ("test_id", "#55A868"), ("skip_k3", "#8172B3"),
-            ("snu_hard", "#DD8452"), ("snu_extreme", "#C44E52")]
+    show = [(k, c) for k, c in [("vimeo_train", "#4C72B0"), ("vimeo_test", "#55A868"), ("davis_test", "#937860"),
+                                ("skip_k3", "#8172B3"), ("snu_hard", "#DD8452"), ("snu_extreme", "#C44E52")] if k in out]
     for ax, key, lab in [(axes[0], "_px", "mean flow I0→I1 per triplet (native px)"),
                          (axes[1], "_pct_diag", "mean flow I0→I1 per triplet (% of image diagonal)")]:
         vals = np.concatenate([out[k][key] for k, _ in show])
@@ -126,7 +134,7 @@ def main():
         for k, c in show:
             ax.hist(out[k][key], bins=bins, histtype="step", lw=2, density=True, label=k, color=c)
         ax.set_xscale("log"); ax.set_xlabel(lab); ax.set_ylabel("density")
-    axes[0].legend(); fig.suptitle("Motion (RAFT): training data vs the two shift axes")
+    axes[0].legend(); fig.suptitle("Motion (RAFT): training data vs the shifted test sets")
     fig.tight_layout()
     (RESULTS / "figures").mkdir(parents=True, exist_ok=True)
     fig.savefig(RESULTS / "figures" / "motion_hist.png", dpi=130)
@@ -134,9 +142,10 @@ def main():
     # ---- markdown table for the report
     lines = ["| Set | Shift axis | Resolution | Median motion (px) | p95 motion (px) | Median % width | Median % diagonal |",
              "|---|---|---|---|---|---|---|"]
-    axis = {"train": "training data", "val": "tuning", "test_id": "in-distribution", "skip_k3": "motion (same scenes)",
-            "snu_easy": "context", "snu_medium": "context", "snu_hard": "camera/resolution",
-            "snu_extreme": "camera/resolution"}
+    axis = {"vimeo_train": "training data", "vimeo_val": "tuning", "vimeo_test": "in-distribution (test_id)",
+            "davis_dev78": "context only (used in development)", "davis_test": "LOCKED: real-world video / source",
+            "skip_k3": "LOCKED: motion (same scenes as davis_test)", "snu_easy": "context", "snu_medium": "context",
+            "snu_hard": "LOCKED: camera/resolution", "snu_extreme": "LOCKED: camera/resolution"}
     for k, v in out.items():
         r = v["resolutions"]
         lines.append(f"| {k} | {axis[k]} | {r[0] if len(r) == 1 else 'mixed, mostly 1280×720'} | "

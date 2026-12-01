@@ -1,8 +1,11 @@
 """Guard for the LOCKED shifted test sets. Course rule: never used for training or tuning, evaluated once at the end.
 
-Two locked sets = two separate shift axes:
-  "snu"  - SNU-FILM Hard/Extreme (data/raw/snufilm)             -> camera / resolution / source shift
-  "skip" - skip-frame set from test_id (data/processed/test_skip) -> motion shift on the same scenes
+Locked sets (all are shifted test sets once Vimeo-90K is the training set):
+  "snu"        - SNU-FILM Hard/Extreme (data/raw/snufilm)               -> camera / resolution / source shift
+  "skip"       - skip-frame set from DAVIS test_id (processed/test_skip) -> motion shift on the same scenes
+  "davis_test" - DAVIS test_id, 12 clips (processed/test_id)           -> real-world video, different source
+The other 78 DAVIS clips (train + val) were used during development, so they are NOT locked and are reported
+only as extra context, with a caveat.
 
 How it is enforced:
   * scripts/lock_shift.py --set <name> appends SHA-256 hashes of every file of that set to data/LOCKED_SHIFT.txt
@@ -21,7 +24,9 @@ from pathlib import Path
 
 from .utils import DATA, RESULTS, git_hash
 
-SETS = {"snu": DATA / "raw" / "snufilm", "skip": DATA / "processed" / "test_skip"}
+SETS = {"snu": DATA / "raw" / "snufilm",                # camera / resolution shift
+        "skip": DATA / "processed" / "test_skip",       # motion shift on DAVIS test_id scenes
+        "davis_test": DATA / "processed" / "test_id"}   # DAVIS test_id (12 clips): source shift once Vimeo is train
 SNU_DIR = SETS["snu"]
 LOCK_FILE = DATA / "LOCKED_SHIFT.txt"
 FINAL_LOG = RESULTS / "final_eval_log.txt"
