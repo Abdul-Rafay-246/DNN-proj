@@ -5,6 +5,7 @@ Tab 2 - Video: a short clip (<= 10 s, downscaled to <= 720p) -> 2x-FPS video + a
         (kept / auto-repaired / flagged / not inserted) with the QC label and confidence of every input frame.
 Uses the FP16 final student and the val-chosen thresholds; all logic lives in src/pipeline.py.
 """
+import os
 import tempfile
 
 import gradio as gr
@@ -17,7 +18,9 @@ from matplotlib import cm  # noqa: E402
 
 from src.pipeline import System, read_video, write_video  # noqa: E402
 
-SYS = System()
+# Model choice: the final student by default; set VFI_CKPT to use another, e.g. the faster slim model:
+#   $env:VFI_CKPT = "checkpoints/final_slim_w075_s0/best.pt"; python app.py
+SYS = System(os.environ.get("VFI_CKPT", "checkpoints/final_s0/best.pt"))
 # per-frame uncertainties of the val set (saved by src/uncertainty_eval.py), for an interpretable confidence score
 VAL_U = np.sort(np.load("results/uncertainty/vimeo_val_per_frame.npz")["u"])
 MSG = {"insert": "OK: frame inserted.",

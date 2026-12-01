@@ -5,7 +5,26 @@ The system does three things:
 2. It detects bad frames (frozen, blurred, compressed, glitched) and repairs them from their neighbours.
 3. It reports how unsure it is. For each frame it decides **keep / auto-repair / flag for human review**.
 
-## Quick start
+## For collaborators: run the web app (no GPU needed)
+The trained model files (31 MB) are included in this repository, so you only need Python and the packages.
+```powershell
+git clone https://github.com/Abdul-Rafay-246/DNN-proj.git
+cd DNN-proj
+py -3.11 -m venv .venv                                   # Python 3.11 (3.10–3.12 should also work)
+.venv\Scripts\python.exe -m pip install -r requirements-app.txt   # ~250 MB CPU-only PyTorch + Gradio
+.venv\Scripts\python.exe app.py                          # then open http://127.0.0.1:7860
+```
+- **Frame tab:** upload two consecutive frames → generated middle frame, uncertainty heatmap, decision.
+- **Video tab:** upload a short clip (first 10 s, ≤ 720p) → 2× frame-rate video and a per-frame decision log.
+- **Speed:** on a CPU about 0.5–1 s per 720p frame, so the 10 s video tab takes a few minutes. On an NVIDIA GPU, install
+  `requirements.txt` instead (CUDA build, ~3 GB) for ~15 ms per frame.
+- **Faster model:** `$env:VFI_CKPT = "checkpoints/final_slim_w075_s0/best.pt"` before `python app.py` (−0.6 dB, ~1.3× faster).
+- **Any longer video, from the command line:** `.venv\Scripts\python.exe -m src.pipeline in.mp4 out_2x.mp4 --csv log.csv`
+- **Included weights:** `checkpoints/final_s0/best.pt` (final student), `checkpoints/final_slim_w075_s0/best.pt` (slim),
+  `checkpoints/qc_ce_s0/best.pt` (bad-frame classifier). Everything else (datasets, the RIFE teacher, training checkpoints)
+  is only needed to retrain; see "Reproduce everything" below.
+
+## Quick start (full development setup, NVIDIA GPU)
 ```powershell
 py -3.11 -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cu128
