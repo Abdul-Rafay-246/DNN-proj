@@ -1,0 +1,13 @@
+# Bad-frame QC classifier (section 4.4): class-weighted cross-entropy.
+name: qc_ce
+seed: 0
+train:
+  iters: 1500            # batch 64 -> 96k synthetic samples
+  batch: 64
+  lr: 1.0e-3             # one-cycle schedule, 10% warm-up
+  weight_decay: 1.0e-4
+  num_workers: 8         # corruptions are generated on the CPU (16 logical cores; ~0.9 s per batch per worker)
+loss:
+  name: ce               # ce | focal
+  high_cost_weight: 2.0  # frozen and glitch count double
+  gamma: 2.0             # only used by focal

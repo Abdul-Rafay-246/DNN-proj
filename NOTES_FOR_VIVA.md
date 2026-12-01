@@ -137,3 +137,73 @@ For each component: what it is, why we chose it, what the alternative was. Plain
 - **Pruning:** depth (3 of 5 flow blocks) and width (channel selection by importance, structured, so really faster).
 - **Distillation:** the teacher's output and flow supervise the fine-tuning.
 - **Evidence it was needed:** the from-scratch runs in results/dev_runs/ collapsed to averaging.
+
+## Where the Vimeo-90K data came from, and the one-line discrepancy
+- **What:** the official server (MIT CSAIL) returned 403, so we used a Kaggle re-upload of the full official triplet set
+  (URL in README). We trained only after `scripts/check_vimeo.py` checked it.
+- **Why we trust it:** it has the original CSAIL readme. Both list files are present. All 55,095 listed triplets have
+  im1–im3 at 448×256. There is no test ID in the train list.
+- **The discrepancy:** the train list has 51,313 IDs, while the paper says 51,312. The extra entries are all
+  well-formed, unique and sorted. We accepted them and documented it (RESULTS.md Limitations), because we only sample
+  15,000 train triplets anyway.
+- **Alternative:** the official zip via another network or Colab. We wrote a Colab notebook for this, but the mirror
+  was faster.
+- **Subset:** 15,000 train IDs from `random.Random(0).sample`, the same rule as the Colab notebook. They are saved in
+  `results/data_checks/vimeo_train_subset_ids.txt`. Val is 5% of these, held out by 5-digit clip group, so that
+  neighbouring clips never sit on both sides.
+
+## Short-schedule check and learning-rate check (Vimeo val only, 2026-12-01)
+- **Short-schedule check:** can ablations run at 300 iterations instead of 1,500? **FAIL**: Spearman ρ 0.00, different
+  best config, 3 sign flips (`results/schedule_check.md`). The reason is that every student starts at the teacher's quality,
+  loses 1–2 dB in the first ~100 steps at the full learning rate, then recovers. A 300-step run mostly measures how
+  fast a config recovers, not where it ends. So ablations stay at 1,500 iterations, and the 1,500-iteration seed-0 runs
+  are reused (renamed, with a note in each folder).
+- **Approved cuts to fit the 3 h budget:** final student 5,000 iterations instead of 8,000; QC classifier with one seed per loss.
+- **Learning-rate check (rule fixed before running: adopt only if > +0.10 dB on full val):** LR 5e-5 gave 33.86 dB vs
+  33.80 dB at 2e-4 (+0.06 dB), so we kept 2e-4. The lower LR does remove the early dip (val-128 subset at step 500:
+  34.49 vs 32.84 dB), but by step 1,500 both end at almost the same place.
+- **Honest point:** after 1,500 steps the width-1.0 student is still ~0.4 dB below the frozen teacher on val
+  (33.8 vs 34.24 dB), with only 3 of the teacher's 5 flow blocks and 70% of its parameters. It does not beat the teacher.
+
+## Efficiency study: what we found, and the slim head (results/efficiency_run1.md -> results/efficiency.md)
+- **First run (efficiency_run1):** the pruned students had 30–81% fewer parameters, but were NOT faster than the
+  teacher (720p FP16, batch 1: 14–15 ms vs 15.7 ms).
+- **Why (measured with a per-module FLOP count):** removing two flow blocks saved 1.75 GFLOPs, but our refinement +
+  uncertainty head cost 1.98 GFLOPs (it runs at half resolution and was never pruned). So the w1.0 student had
+  *more* FLOPs than the teacher (5.3 vs 5.1). On top of that, at batch 1 a small network is limited by per-layer
+  GPU overhead rather than arithmetic.
+- **Fix (team decision after seeing this):** a slim head at 1/4 resolution with 16 channels. GFLOPs:
+  3.65 / 2.62 / 1.84 at width 1.0 / 0.75 / 0.5. It is reported as a separate efficiency variant added AFTER the
+  ablations, not as a silent swap. The first run is kept as evidence.
+- **Other measurements:** batched throughput (720p batch 8, 448×256 batch 32), because offline video processing
+  can batch frames and then FLOPs matter more.
+- **Magnitude pruning (torch.nn.utils.prune):** 30% of conv weights cost 0.03 dB after a 3-min fine-tune; 50% cost
+  0.46 dB. Zeros inside dense tensors do not speed up dense GPU kernels; they only help storage or sparse hardware.
+- **Pruned-only vs pruned + distilled** shows the value of distillation: +3.8 / +7.0 / +6.6 dB recovered.
+
+## Decision policy (keep / auto-repair / flag) — chosen on val
+- **What:** per generated frame, u = mean predicted Laplace b (≈ the model's own estimate of its MAE).
+  u ≤ τ_flag (80th percentile on val) → insert; up to τ_reject (99th percentile) → insert + flag;
+  above → do not insert (duplicate/blend fallback) + flag.
+- **Why two thresholds:** among the 20% most uncertain val frames, the model's frame still beats a blend 99.4% of
+  the time. Replacing them all would lower quality (34.05 → 32.64 dB). So "uncertain" means "show a human",
+  and only OOD-level uncertainty (scene cuts 8×, noise 10× the normal level) means "don't insert".
+- **Blind spot:** blur and low light LOWER the uncertainty while quality drops, because u measures how consistent
+  the two inputs are, not how degraded they are. The QC classifier covers degraded inputs; the two parts complement
+  each other.
+- **Alternative:** a 3-seed deep ensemble. Same ranking quality (ρ 0.90 vs 0.91), 3× the cost, so the head wins.
+
+## QC classifier training crash (and why QC is trained in FP32)
+- **What happened:** with bf16 autocast, 3 of 7 QC training runs died at a random step (300–900) with a native
+  "Fatal Python error: Aborted" inside `loss.backward()` / `opt.step()`. A crashed run writes no result. One retry
+  loop also hung, probably on a Windows abort dialog.
+- **Diagnosis:** Python's fault handler showed the main thread inside the backward/optimizer step, so the abort comes
+  from native GPU code, not from our data code. The VFI networks (no depthwise convolutions) never crashed in bf16.
+  MobileNetV3 is built from depthwise convolutions, so the most likely cause is the bf16 depthwise-conv backward on
+  this new GPU architecture (sm_120). This is not proven.
+- **Fix:** QC training and inference run in FP32 (the model has 1.5M params, so it costs little); pinned memory is off.
+  All 6 QC runs were re-trained this way so CE and focal are compared under identical settings. The bf16 runs
+  are archived in `results/archive_qc_bf16/`.
+- **QC rejection threshold:** first rule = "lowest confidence whose accepted frames reach 99% accuracy on val". The
+  classifier is already 99.1% accurate on val, so that rule flagged nothing, and the pipeline smoke test showed 2 false
+  "glitch" repairs at confidence ~0.89. Tightened to 99.5% on val only, before any test-set evaluation.

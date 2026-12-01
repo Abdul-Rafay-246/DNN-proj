@@ -20,3 +20,9 @@ Measured: 6.86 it/s for the base config (256² crops, batch 12, distillation), 8
   under an identical budget. The final model gets the longer 8,000-iteration schedule.
 - Batch size stays at 12 (only 2.15 GB VRAM). A bigger batch would not raise samples/s much, because the GPU is already busy
   (data wait is 0.1%).
+
+## Update 2026-12-01 (Vimeo era)
+- Actual GPU use up to the final-student run: about 2 h 15 min (Vimeo baselines, motion analysis, the 300-vs-1,500
+  schedule check (FAIL), the LR check, 15 ablation runs).
+- Approved cuts: final student 5,000 iterations (was 8,000); QC classifier one seed per loss.
+- The team then allowed going past the 3 h guideline **where the results justify it**. Any extra GPU time is listed in this file, with the reason.

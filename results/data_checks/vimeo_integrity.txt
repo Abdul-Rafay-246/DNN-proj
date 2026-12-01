@@ -1,0 +1,11 @@
+Vimeo-90K triplet integrity check, 2026-12-01 20:16
+source: data\raw\vimeo\archive.zip
+
+[PASS] tri_trainlist.txt: 51313 lines (51313 unique), expected 51313; sha256 1ad1bdc45063abe4...
+[PASS] tri_testlist.txt: 3782 lines (3782 unique), expected 3782; sha256 821ffc9f09e1a241...
+[PASS] test IDs also in train list: 0 []
+[INFO] 5-digit groups: train 77, test 78, in both 77 (groups are folders of clips; the official split is defined at clip level xxxxx/xxxx)
+[PASS] folders checked: 55095; missing images: 0 []
+[PASS] images not 448x256: 0 []
+
+OVERALL: PASS

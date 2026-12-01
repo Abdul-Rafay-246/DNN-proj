@@ -40,5 +40,285 @@
     "lpips": 0.06304079723119939,
     "n": 735,
     "seconds": 36.1
+  },
+  "duplicate__vimeo_val": {
+    "psnr": 23.047336473355067,
+    "ssim": 0.7157797910912241,
+    "lpips": 0.06804419791495259,
+    "n": 781,
+    "seconds": 22.3
+  },
+  "average__vimeo_val": {
+    "psnr": 25.82638358581387,
+    "ssim": 0.7541937634406108,
+    "lpips": 0.0969797058750025,
+    "n": 781,
+    "seconds": 2.3
+  },
+  "teacher__vimeo_val": {
+    "psnr": 34.235837711720094,
+    "ssim": 0.9498018804799274,
+    "lpips": 0.018272252272809743,
+    "n": 781,
+    "seconds": 30.1
+  },
+  "duplicate__vimeo_test": {
+    "psnr": 22.789362095450045,
+    "ssim": 0.7149032670009678,
+    "lpips": 0.07036585724367876,
+    "n": 3782,
+    "seconds": 19.4
+  },
+  "average__vimeo_test": {
+    "psnr": 25.61271231468237,
+    "ssim": 0.7553092339344516,
+    "lpips": 0.09886290419894546,
+    "n": 3782,
+    "seconds": 11.0
+  },
+  "teacher__vimeo_test": {
+    "psnr": 33.47066173775369,
+    "ssim": 0.9475640586637933,
+    "lpips": 0.01965773388268628,
+    "n": 3782,
+    "seconds": 26.6
+  },
+  "student_base_s0__vimeo_val": {
+    "psnr": 33.95998641440261,
+    "ssim": 0.9487285162972122,
+    "lpips": 0.033134531536200364,
+    "n": 781,
+    "seconds": 21.9
+  },
+  "student_sched1500_student_base_s0__vimeo_val": {
+    "psnr": 33.79817835164284,
+    "ssim": 0.9523005316871076,
+    "lpips": 0.03058122601670126,
+    "n": 781,
+    "seconds": 20.6
+  },
+  "student_abl_loss_l1_s0__vimeo_val": {
+    "psnr": 32.05567312790093,
+    "ssim": 0.9313236932901048,
+    "lpips": 0.035683830563222246,
+    "n": 781,
+    "seconds": 21.1
+  },
+  "student_sched1500_abl_loss_l1_s0__vimeo_val": {
+    "psnr": 33.875121977509366,
+    "ssim": 0.9515129238481558,
+    "lpips": 0.031609747606531145,
+    "n": 781,
+    "seconds": 20.7
+  },
+  "student_abl_no_distill_s0__vimeo_val": {
+    "psnr": 32.91752475538266,
+    "ssim": 0.9320846639583114,
+    "lpips": 0.0417396925770166,
+    "n": 781,
+    "seconds": 20.8
+  },
+  "student_sched1500_abl_no_distill_s0__vimeo_val": {
+    "psnr": 33.55620276027391,
+    "ssim": 0.9491449674631967,
+    "lpips": 0.032271973352888825,
+    "n": 781,
+    "seconds": 20.9
+  },
+  "student_abl_crop128_s0__vimeo_val": {
+    "psnr": 33.93515196591425,
+    "ssim": 0.9502644883838415,
+    "lpips": 0.03209248359676417,
+    "n": 781,
+    "seconds": 19.5
+  },
+  "student_sched1500_abl_crop128_s0__vimeo_val": {
+    "psnr": 33.696167429339106,
+    "ssim": 0.9512699535653166,
+    "lpips": 0.029863568859964267,
+    "n": 781,
+    "seconds": 20.8
+  },
+  "student_abl_no_aug_s0__vimeo_val": {
+    "psnr": 33.85698854297438,
+    "ssim": 0.9483980243398347,
+    "lpips": 0.032924648560941336,
+    "n": 781,
+    "seconds": 20.1
+  },
+  "student_sched1500_abl_no_aug_s0__vimeo_val": {
+    "psnr": 33.6708858577909,
+    "ssim": 0.9505871667904677,
+    "lpips": 0.03058744356377234,
+    "n": 781,
+    "seconds": 20.6
+  },
+  "student_lrcheck_5e-5_s0__vimeo_val": {
+    "psnr": 33.85747657267904,
+    "ssim": 0.9486170894968372,
+    "lpips": 0.0313170516598736,
+    "n": 781,
+    "seconds": 21.1
+  },
+  "student_base_s1__vimeo_val": {
+    "psnr": 33.8057878276908,
+    "ssim": 0.9512425082593813,
+    "lpips": 0.03083876121870305,
+    "n": 781,
+    "seconds": 21.0
+  },
+  "student_abl_loss_l1_s1__vimeo_val": {
+    "psnr": 33.91481004390155,
+    "ssim": 0.9516324919103508,
+    "lpips": 0.030437164768819885,
+    "n": 781,
+    "seconds": 27.9
+  },
+  "student_abl_no_distill_s1__vimeo_val": {
+    "psnr": 33.66412149592948,
+    "ssim": 0.950296658025661,
+    "lpips": 0.031664607432288105,
+    "n": 781,
+    "seconds": 28.5
+  },
+  "student_abl_crop128_s1__vimeo_val": {
+    "psnr": 33.775383867466495,
+    "ssim": 0.9507623990275033,
+    "lpips": 0.030414889150426727,
+    "n": 781,
+    "seconds": 29.4
+  },
+  "student_abl_no_aug_s1__vimeo_val": {
+    "psnr": 33.86463197275862,
+    "ssim": 0.9526311807076848,
+    "lpips": 0.03020440996713965,
+    "n": 781,
+    "seconds": 24.8
+  },
+  "student_base_s2__vimeo_val": {
+    "psnr": 33.719389555243616,
+    "ssim": 0.9506545424766638,
+    "lpips": 0.030417847352891818,
+    "n": 781,
+    "seconds": 20.7
+  },
+  "student_abl_loss_l1_s2__vimeo_val": {
+    "psnr": 33.91468569502788,
+    "ssim": 0.9520840472356916,
+    "lpips": 0.029938963262743475,
+    "n": 781,
+    "seconds": 21.1
+  },
+  "student_abl_no_distill_s2__vimeo_val": {
+    "psnr": 33.672926288560774,
+    "ssim": 0.9508803765386076,
+    "lpips": 0.031375381120727436,
+    "n": 781,
+    "seconds": 31.0
+  },
+  "student_abl_crop128_s2__vimeo_val": {
+    "psnr": 33.79362462638435,
+    "ssim": 0.9515913418099455,
+    "lpips": 0.02960257684613999,
+    "n": 781,
+    "seconds": 28.6
+  },
+  "student_abl_no_aug_s2__vimeo_val": {
+    "psnr": 34.02886740407321,
+    "ssim": 0.9536139559043659,
+    "lpips": 0.029806033770163828,
+    "n": 781,
+    "seconds": 26.6
+  },
+  "student_final_s0__vimeo_val": {
+    "psnr": 34.04707712034257,
+    "ssim": 0.9534965719975216,
+    "lpips": 0.02980452263310418,
+    "n": 781,
+    "seconds": 5.6
+  },
+  "student_final_w075_s0__vimeo_val": {
+    "psnr": 33.58669246326793,
+    "ssim": 0.9483684183082873,
+    "lpips": 0.03560151501109158,
+    "n": 781,
+    "seconds": 9.6
+  },
+  "student_final_w05_s0__vimeo_val": {
+    "psnr": 32.59031127998069,
+    "ssim": 0.9343413937259728,
+    "lpips": 0.047038379405528574,
+    "n": 781,
+    "seconds": 9.2
+  },
+  "student_final_prune30_noft__vimeo_val": {
+    "psnr": 33.662988481997836,
+    "ssim": 0.9491155913788897,
+    "lpips": 0.03255301175123884,
+    "n": 781,
+    "seconds": 38.3
+  },
+  "student_final_prune30__vimeo_val": {
+    "psnr": 34.0173900252573,
+    "ssim": 0.9526761514581883,
+    "lpips": 0.030344732338860727,
+    "n": 781,
+    "seconds": 4.6
+  },
+  "student_final_prune50_noft__vimeo_val": {
+    "psnr": 33.164177788357115,
+    "ssim": 0.9414545212146109,
+    "lpips": 0.0400704992559432,
+    "n": 781,
+    "seconds": 5.8
+  },
+  "student_final_prune50__vimeo_val": {
+    "psnr": 33.586720196752026,
+    "ssim": 0.9488460053707665,
+    "lpips": 0.031538776779683274,
+    "n": 781,
+    "seconds": 4.7
+  },
+  "student_pruned_only_w10__vimeo_val": {
+    "psnr": 30.254906697096196,
+    "ssim": 0.9086660249743053,
+    "lpips": 0.03636256708297282,
+    "n": 781,
+    "seconds": 4.6
+  },
+  "student_pruned_only_w075__vimeo_val": {
+    "psnr": 26.54327518350794,
+    "ssim": 0.7788821213071386,
+    "lpips": 0.10732885018448976,
+    "n": 781,
+    "seconds": 4.4
+  },
+  "student_pruned_only_w05__vimeo_val": {
+    "psnr": 25.947823850507163,
+    "ssim": 0.762480868038539,
+    "lpips": 0.12091392857140638,
+    "n": 781,
+    "seconds": 4.3
+  },
+  "student_final_slim_w10_s0__vimeo_val": {
+    "psnr": 33.98283009400899,
+    "ssim": 0.9519992643220782,
+    "lpips": 0.03060266260289028,
+    "n": 781,
+    "seconds": 5.1
+  },
+  "student_final_slim_w075_s0__vimeo_val": {
+    "psnr": 33.4634215908075,
+    "ssim": 0.9469850486890913,
+    "lpips": 0.037062775072964835,
+    "n": 781,
+    "seconds": 4.2
+  },
+  "student_final_slim_w05_s0__vimeo_val": {
+    "psnr": 32.5151547811706,
+    "ssim": 0.9346389379757772,
+    "lpips": 0.04671615973966394,
+    "n": 781,
+    "seconds": 4.0
   }
 }

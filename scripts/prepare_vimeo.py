@@ -2,6 +2,9 @@
 
     python scripts/check_vimeo.py data/raw/vimeo/vimeo_triplet_subset.zip --subset    # must say OVERALL: PASS
     python scripts/prepare_vimeo.py data/raw/vimeo/vimeo_triplet_subset.zip
+    # or a full copy (official zip / Kaggle mirror): 15,000 train IDs are sampled here with the Colab rule
+    python scripts/check_vimeo.py data/raw/vimeo/archive.zip
+    python scripts/prepare_vimeo.py data/raw/vimeo/archive.zip
 
 Output (same format as the DAVIS caches, so the same CachedTriplets class reads them):
   data/processed/vimeo_train/  frames.npy (N*3, 256, 448, 3) uint8, triplets.npy, ids.json
@@ -25,7 +28,7 @@ from tqdm import tqdm
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "data" / "processed"
 CHECK = ROOT / "results" / "data_checks" / "vimeo_integrity.txt"
-VAL_FRAC, SEED = 0.05, 0
+VAL_FRAC, SEED, N_TRAIN = 0.05, 0, 15000
 H, W = 256, 448
 
 
@@ -66,8 +69,16 @@ def main():
     if "OVERALL: PASS" not in rep or f"source: {Path(sys.argv[1])}" not in rep and f"source: {path}" not in rep:
         sys.exit(f"Run scripts/check_vimeo.py on {sys.argv[1]} first (needs OVERALL: PASS in {CHECK}).")
     src = Src(path)
-    train_all = src.ids("tri_trainlist_subset.txt") if src.zip is None or \
-        (src.prefix + "tri_trainlist_subset.txt") in src.zip.namelist() else src.ids("tri_trainlist.txt")
+    has_subset = (src.p / "tri_trainlist_subset.txt").exists() if src.zip is None else \
+        (src.prefix + "tri_trainlist_subset.txt") in src.zip.namelist()
+    if has_subset:                                     # Colab subset zip: the subset is already chosen
+        train_all = src.ids("tri_trainlist_subset.txt")
+    else:                                              # full copy (e.g. the Kaggle mirror): same rule as the Colab
+        full = src.ids("tri_trainlist.txt")            # notebook, so both routes give the identical 15,000 IDs
+        train_all = sorted(random.Random(SEED).sample(full, N_TRAIN))
+        sub_file = ROOT / "results" / "data_checks" / "vimeo_train_subset_ids.txt"
+        sub_file.write_text("\n".join(train_all) + "\n")
+        print(f"sampled {N_TRAIN} of {len(full)} train triplets (random.Random({SEED}).sample) -> {sub_file}")
     test = src.ids("tri_testlist.txt")
     groups = sorted({i.split("/")[0] for i in train_all})
     random.Random(SEED).shuffle(groups)

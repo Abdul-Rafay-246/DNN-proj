@@ -1,7 +1,7 @@
 # Final student: chosen ablation settings (decided on VAL only, filled in after ablations) + a longer schedule.
-base: student_base.yaml
+base: abl_loss_l1.yaml     # best config on VAL (results/ablations.md): L1 recon, no census, +0.13 dB over base
 name: final
 train:
-  iters: 8000          # ~19.5 min at 6.86 it/s
+  iters: 5000          # cut from 8,000 (approved 2026-12-01): base gained little with length; ~9 min for the L1 config (no census)
   val_every: 1000
   ckpt_every: 1000

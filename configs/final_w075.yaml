@@ -1,0 +1,6 @@
+# Efficiency study (Phase 3): same as the final student, but fewer channels kept per flow block (structured pruning).
+# Trained with the SAME 5,000-iteration schedule as the final model, so the Pareto plot compares like with like.
+base: student_final.yaml
+name: final_w075
+model:
+  width: 0.75

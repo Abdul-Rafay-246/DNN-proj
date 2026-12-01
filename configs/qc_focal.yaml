@@ -1,0 +1,5 @@
+# Same as qc_ce.yaml, but focal loss (gamma 2). The only factor that changes.
+base: qc_ce.yaml
+name: qc_focal
+loss:
+  name: focal

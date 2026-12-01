@@ -6,7 +6,7 @@
 What happens:
   * random crops of DAVIS train triplets with augmentation; bf16 autocast; AdamW with a cosine LR schedule;
   * if loss.distill > 0, the frozen RIFE teacher runs on the same crop and the student also imitates its output;
-  * every train.val_every iterations: PSNR on a FIXED subset of 128 val triplets (full 854x480 frames).
+  * every train.val_every iterations: PSNR on a FIXED subset of 128 val triplets (full frames, 448x256 on Vimeo).
     The best checkpoint by val PSNR is kept (= early stopping on val; the test sets are never touched);
   * at the end: full evaluation of the best checkpoint on VAL only (results/eval/student_<name>__<val>.csv)
     and results/runs/<name>/metrics.json with finished=True (run_all.py uses that to skip finished runs).

@@ -1,0 +1,46 @@
+{
+  "prune30": {
+    "amount": 0.3,
+    "conv_sparsity": 0.3,
+    "val_no_finetune": {
+      "psnr": 33.662988481997836,
+      "ssim": 0.9491155913788897,
+      "lpips": 0.03255301175123884,
+      "n": 781,
+      "seconds": 38.3
+    },
+    "val_finetuned": {
+      "psnr": 34.01739373982487,
+      "ssim": 0.952674941125203,
+      "lpips": 0.030344569805184338,
+      "n": 781,
+      "seconds": 6.1
+    },
+    "finetune_steps": 1529,
+    "finetune_seconds": 180,
+    "lr": 2e-05,
+    "last_loss": -0.3662001520395279
+  },
+  "prune50": {
+    "amount": 0.5,
+    "conv_sparsity": 0.5,
+    "val_no_finetune": {
+      "psnr": 33.164177788357115,
+      "ssim": 0.9414545212146109,
+      "lpips": 0.0400704992559432,
+      "n": 781,
+      "seconds": 5.8
+    },
+    "val_finetuned": {
+      "psnr": 33.586783075760025,
+      "ssim": 0.9488459343183666,
+      "lpips": 0.03153912503947236,
+      "n": 781,
+      "seconds": 5.8
+    },
+    "finetune_steps": 1542,
+    "finetune_seconds": 180,
+    "lr": 2e-05,
+    "last_loss": -0.23868129700422286
+  }
+}

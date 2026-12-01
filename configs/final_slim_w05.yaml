@@ -1,0 +1,7 @@
+# Efficiency variant: final student recipe with the SLIM refinement/uncertainty head (1/4 resolution, 16 channels).
+# Added after the efficiency study showed the full head cost more FLOPs than the pruned blocks saved.
+base: student_final.yaml
+name: final_slim_w05
+model:
+  width: 0.5
+  head: slim

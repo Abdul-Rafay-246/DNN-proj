@@ -1,0 +1,1 @@
+Renamed on 2026-12-01: this is the 1,500-iteration run from scripts/check_short_schedule.py (originally sched1500_abl_no_aug_s0). Same config, seed and schedule as run_all.py, so it is reused as the seed-0 ablation run.
