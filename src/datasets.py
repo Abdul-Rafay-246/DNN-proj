@@ -33,9 +33,23 @@ def to_tensor(x: np.ndarray) -> torch.Tensor:
 class CachedTriplets(Dataset):
     def __init__(self, split: str, crop: int | None = None, augment: str = "none", root: Path | None = None):
         d = (root or DATA / "processed") / split
-        self.frames = np.load(d / "frames.npy", mmap_mode="r")      # memory-mapped: nothing is read yet
+        self.frames_path = d / "frames.npy"
+        self._frames = None                    # opened lazily, see `frames`
         self.triplets = np.load(d / "triplets.npy")
         self.crop, self.augment, self.split = crop, augment, split
+
+    @property
+    def frames(self):
+        """Memory-mapped frames, opened on first use INSIDE each DataLoader worker. On Windows, workers receive
+        a pickled copy of the dataset, and pickling an open memmap would copy the whole array (5.7 GB for train)."""
+        if self._frames is None:
+            self._frames = np.load(self.frames_path, mmap_mode="r")
+        return self._frames
+
+    def __getstate__(self):
+        s = self.__dict__.copy()
+        s["_frames"] = None
+        return s
 
     def __len__(self) -> int:
         return len(self.triplets)
