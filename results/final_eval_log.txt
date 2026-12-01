@@ -1,0 +1,3 @@
+{"time": "2026-12-01T16:29:07", "mode": "analysis", "purpose": "data analysis: input-frame motion/brightness", "git": "no-git", "n_files": 2627}
+{"time": "2026-12-01T16:48:03", "set": "skip", "mode": "analysis", "purpose": "data analysis: input-frame motion (RAFT)", "git": "no-git", "n_files": 3}
+{"time": "2026-12-01T16:48:41", "set": "snu", "mode": "analysis", "purpose": "data analysis: input-frame motion (RAFT)", "git": "no-git", "n_files": 2627}

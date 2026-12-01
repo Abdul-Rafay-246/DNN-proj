@@ -1,0 +1,7 @@
+.venv/
+data/raw/
+data/processed/
+checkpoints/
+__pycache__/
+*.pyc
+results/runs/*/ckpt*.pt
