@@ -14,6 +14,18 @@ py -3.11 -m venv .venv                                   # Python 3.11 (3.10–3
 .venv\Scripts\python.exe -m pip install -r requirements-app.txt   # ~250 MB CPU-only PyTorch + Gradio
 .venv\Scripts\python.exe app.py                          # then open http://127.0.0.1:7860
 ```
+On Linux (Python 3.10–3.12):
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-app.txt
+python -m src.pipeline "videos/my_video.mp4" "videos/my_video_improved.mp4" --csv "videos/my_video_decisions.csv"
+# Or launch the web app:
+python app.py
+```
+Replace `my_video.mp4` with your video's filename. The app requirements select compatible
+NumPy, Pillow, pandas and Matplotlib versions on Python 3.10; the full training requirements need Python 3.11+.
+
 - **Frame tab:** upload two consecutive frames → generated middle frame, uncertainty heatmap, decision.
 - **Video tab:** upload a short clip (first 10 s, ≤ 720p) → 2× frame-rate video and a per-frame decision log.
 - **Speed:** on a CPU about 0.5–1 s per 720p frame, so the 10 s video tab takes a few minutes. On an NVIDIA GPU, install
