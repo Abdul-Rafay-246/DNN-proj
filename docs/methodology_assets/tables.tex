@@ -1,0 +1,47 @@
+% Code-derived dimensions and raw per-run records. SD: ddof=1.
+\newcommand{\MethodVariantRows}{%
+Full & 1 & 192/96/32 & 34,820 & 3,945,476 \\
+Full & 0.75 & 144/72/24 & 34,820 & 2,293,732 \\
+Full & 0.5 & 96/48/16 & 34,820 & 1,092,420 \\
+Slim & 1 & 192/96/32 & 13,556 & 3,924,212 \\
+Slim & 0.75 & 144/72/24 & 13,556 & 2,272,468 \\
+Slim & 0.5 & 96/48/16 & 13,556 & 1,071,156 \\
+}
+
+\newcommand{\MethodQcRows}{%
+IR1 & 16 & 3 & 16 & 16 & 2 & Yes & RE & 56 \\
+IR2 & 16 & 3 & 72 & 24 & 2 & No & RE & 28 \\
+IR3 & 24 & 3 & 88 & 24 & 1 & No & RE & 28 \\
+IR4 & 24 & 5 & 96 & 40 & 2 & Yes & HS & 14 \\
+IR5 & 40 & 5 & 240 & 40 & 1 & Yes & HS & 14 \\
+IR6 & 40 & 5 & 240 & 40 & 1 & Yes & HS & 14 \\
+IR7 & 40 & 5 & 120 & 48 & 1 & Yes & HS & 14 \\
+IR8 & 48 & 5 & 144 & 48 & 1 & Yes & HS & 14 \\
+IR9 & 48 & 5 & 288 & 96 & 2 & Yes & HS & 7 \\
+IR10 & 96 & 5 & 576 & 96 & 1 & Yes & HS & 7 \\
+IR11 & 96 & 5 & 576 & 96 & 1 & Yes & HS & 7 \\
+}
+
+\newcommand{\MethodSeedRows}{%
+Baseline & 33.798 & 33.806 & 33.719 & 33.774 $\pm$ 0.048 \\
+L1 recipe & 33.875 & 33.915 & 33.915 & 33.902 $\pm$ 0.023 \\
+No KD losses & 33.556 & 33.664 & 33.673 & 33.631 $\pm$ 0.065 \\
+128-pixel crops & 33.696 & 33.775 & 33.794 & 33.755 $\pm$ 0.052 \\
+No augmentation & 33.671 & 33.865 & 34.029 & 33.855 $\pm$ 0.179 \\
+}
+
+\newcommand{\MethodQcSeedRows}{%
+Weighted CE & 0.9900 & 0.9950 & 0.9930 & 0.9927 $\pm$ 0.0025 & 0.9933 $\pm$ 0.0029 \\
+Focal & 0.9910 & 0.9890 & 0.9900 & 0.9900 $\pm$ 0.0010 & 0.9908 $\pm$ 0.0014 \\
+}
+
+\newcommand{\MethodFinalRows}{%
+\file{final_s0} & 3.945 & 34.047 & 15.84 & 8.47 \\
+\file{final_w075_s0} & 2.294 & 33.587 & 13.74 & 8.78 \\
+\file{final_w05_s0} & 1.092 & 32.590 & 13.59 & 8.92 \\
+\file{final_slim_w10_s0} & 3.924 & 33.983 & 15.07 & 8.73 \\
+\file{final_slim_w075_s0} & 2.272 & 33.463 & 13.01 & 8.34 \\
+\file{final_slim_w05_s0} & 1.071 & 32.515 & 12.84 & 7.69 \\
+}
+
+\newcommand{\MethodCoreMinutes}{120.32}

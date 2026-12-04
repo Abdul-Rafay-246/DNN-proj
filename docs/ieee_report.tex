@@ -1,0 +1,424 @@
+% Build from repository root with scripts/build_ieee_report.py --compile-only.
+% IEEEtran.cls is vendored unmodified under docs/report_assets/vendor/.
+\documentclass[10pt,conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,array,multirow}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit}
+\usepackage{cite}
+\usepackage{stfloats}
+\usepackage{xurl}
+\usepackage{microtype}
+\usepackage[hidelinks,pdfauthor={Author placeholders},pdftitle={Spend, Preserve, or Review: Video Frame Interpolation under Limited Compute}]{hyperref}
+\graphicspath{{docs/report_assets/}}
+\input{docs/report_assets/tables.tex}
+\newcommand{\file}[1]{\path{#1}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\sg}{\operatorname{sg}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.05}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{8pt plus 2pt minus 2pt}
+\hyphenation{Mobile-Net Farne-back Vimeo}
+\pagestyle{plain}
+\begin{document}
+\title{Spend, Preserve, or Review:\\Video Frame Interpolation under Limited Compute}
+\author{\IEEEauthorblockN{[Author 1 / Student ID] \qquad [Author 2 / Student ID] \qquad [Author 3 / Student ID]}
+\IEEEauthorblockA{Faculty of Computer Science \& Engineering\\
+Ghulam Ishaq Khan Institute of Engineering Sciences and Technology\\
+AI341 Deep Neural Networks --- Fall 2026}}
+\maketitle
+\begin{abstract}
+An offline video editor must decide when to spend neural inference, replace a recorded frame, or request review. We combine a compressed RIFE-derived interpolator, temporal defect classification, and explicit routing/repair guards. Fifteen controlled interpolation runs compare four ablations over three seeds. A frozen CPU follow-up evaluates eleven approaches on all 3,782 Vimeo test triplets: the full student reaches 33.377 dB at 83.26 ms per midpoint; slim saves 25.4\% time for a 0.546 dB loss. Adaptive routing saves no calls on this natural test. Despite strong error ranking ($\rho=0.918$), all 91 duplicate fallbacks reduce reconstruction quality. Separate synthetic repair confirmation reduces harmful clean edits from 3/63 to 0/63, but improved defects fall from 6/9 to 3/9. Shifted QC retains 99.2\% high-cost recall while missing F1 and calibration targets. The evidence favors preserving originals and exposing review decisions, with explicit limits on automatic restoration.
+\end{abstract}
+\begin{IEEEkeywords}
+video interpolation, efficient deep learning, source preservation, uncertainty, quality control
+\end{IEEEkeywords}
+
+\section{Problem, Stakeholders, and Contribution}
+\emph{When should a limited-compute video system spend a neural inference, change an original frame, or ask a person to review it?} Interpolation estimates an unrecorded midpoint; repair replaces an observation. A plausible image can still alter a valid expression or number. For an offline newsroom assistant, the editor prioritizes preserving valid source frames, the reviewer wants defect recall and useful confidence, and the operator wants less time and RAM. Table~\ref{tab:requirements} ranks these conflicting needs. Harmful edits are measured against known clean synthetic references; natural footage needs human annotation.
+
+Our contribution is a measured decision layer: inexpensive spatial routing, class-specific repair evidence, and uncertainty vetoes. The slim head supplies a further cost/quality option. We distinguish raw prediction, selected-subset quality, and actual emitted output. The backbone derives from RIFE~\cite{rife,practical}; no novel interpolation architecture or first use of uncertainty routing is claimed. Pruning~\cite{pruning}, distillation~\cite{kd}, and uncertainty-guided spatial computation~\cite{ugsp} provide context; our whole-pair gates differ from learned spatial pruning. MobileNetV3~\cite{mobilenet}, focal loss~\cite{focal}, temperature scaling~\cite{calibration}, learned error scales~\cite{kendall,ilg}, and Grad-CAM~\cite{gradcam} support the remaining components. PSNR, SSIM~\cite{ssim}, and LPIPS~\cite{lpips} measure reconstruction, not factual authenticity.
+\begin{table*}[!t]
+\centering\small
+\caption{Ranked stakeholder targets and achieved results; each task has its own evidence.}
+\label{tab:requirements}
+\begin{tabularx}{\textwidth}{@{}c P{2cm} P{3.6cm} Y P{1.7cm}@{}}\toprule
+Rank & Stakeholder & Target / need & Achieved value and scope & Assessment\\\midrule
+1 & Editor & Minimize harmful edits; zero observed harm & 3/63 $\to$ 0/63 harmful clean edits, three synthetic clips only. & Limited support\\
+2 & Reviewer & High-cost recall $\geq0.90$ & QC frozen/glitch: ID 0.995; shift 0.992. & Met here\\
+3 & Reviewer & Shift F1 $\geq0.75$; ECE $\leq0.10$ & Macro-F1 0.734; ECE 0.153; codec recall 0.267. & Both missed\\
+4 & Editor & Midpoint quality versus strong baselines & Full: 33.377 dB; +7.770 over average, +1.263 over Farneb\"ack. & Quality gain\\
+5 & Operator & $\leq25$M parameters; $\leq100$ ms/sample & Full VFI 3.95M + QC about 1.5M; 83.26 ms/midpoint, CPU $448\times256$. & Within scope\\
+6 & Operator / reviewer & Less time/RAM; auditable actions & Slim: 25.4\% faster, $-0.546$ dB. Adaptive: no calls saved on test. CSV audit; full-clip buffering remains. & Mixed\\\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Data and Evaluation Boundaries}
+Vimeo-90K~\cite{vimeo} supplies native $448\times256$ endpoint/middle triplets. From 15,000 training-list IDs sampled with seed 0, holding out 781 in four source groups leaves 14,219 training examples. Validation selects recipes, checkpoints, thresholds, and temperature. The official test has 3,782 triplets. Exact test IDs overlap neither training pool nor validation; however, all four validation groups and 73 inferred training groups occur among 78 test groups. This is an ID split, not source-disjoint generalization. The fresh CPU study follows a historical test evaluation: freezing prevents further selection, not prior knowledge of the benchmark.
+
+Archived shifts contain 620 SNU-FILM Hard/Extreme triplets~\cite{snu}, 12 DAVIS clips~\cite{davis}, and $k=3$ triplets on those same DAVIS scenes. Earlier DAVIS test exposure predates locking, including baseline/collapse diagnostics; DAVIS is supporting evidence, not a pristine blind test. RAFT~\cite{raft} input-motion statistics (Fig.~\ref{fig:motion}) distinguish pixel displacement from resolution-normalized motion. Skip shifts both; SNU's raw-pixel increase partly reflects resolution.
+\begin{figure*}[!t]
+\centering\includegraphics[width=\textwidth]{motion.pdf}
+\caption{Archived RAFT motion medians in pixels and percent of image diagonal. SNU resolution explains part of its raw-pixel difference; skip-$k=3$ shifts both measures.}
+\label{fig:motion}
+\end{figure*}
+
+QC labels are balanced injected defects on real content: clean, frozen, blur, compression, glitch. Fixed validation and ID tests have 1,000 examples each (200/class); shifted SNU QC has 300 (60/class). Shift introduces motion blur and real H.264/H.265 instead of training Gaussian blur/JPEG. This measures generator/content shift, not naturally annotated defect prevalence. Routing uses 33 synthetic pairs (11 conditions, three content seeds); separate repair confirmation has three 24-frame clips, seeds 20--22, with 63 clean frames and nine defects. Content seeds and timing repeats are not training seeds.
+
+We separate archived GPU training/shift/QC, fresh CPU midpoint evaluation, synthetic routing/repair, and fixed-checkpoint QC validation reliability redraw. No report build retrains or retunes a model. Vimeo came from a mirror listing an unknown license; dimensional/ID checks cannot prove byte identity or redistribution rights. Its training list has 51,313 entries, one more than the original count. This discrepancy and prior test exposure remain limitations.
+
+\section{Models, Losses, and Decisions}
+\subsection{Compressed Interpolator}
+The frozen Practical-RIFE v4.26 teacher has five flow stages at scales 16/8/4/2/1. The student retains stages 0/2/4 (16/4/1) and its pretrained encoder. Width selection ranks residual-scaled filter $L_1$ importance, aligned to eight channels: full stages use 192/96/32, width .75 uses 144/72/24. A 17-channel refinement input combines endpoints (6), warps (6), mask (1), and flow (4). The full head uses 32 channels, half-resolution processing, three residual blocks; slim uses 16, quarter resolution, and two blocks. Both upsample with transposed convolutions and zero-initialize the final layer.
+\begin{align}
+\widehat I&=\operatorname{clip}[mW(I_L,F_L)+(1-m)W(I_R,F_R)+r,0,1],\label{eq:image}\\
+b&=\exp[\operatorname{clip}(\ell,-10,3)],\qquad u=(HW)^{-1}\sum_p b_p.\label{eq:scale}
+\end{align}
+Here $W$ warps sources, $m$ blends them, $r$ refines RGB, and $b$ predicts error scale, not correctness probability.
+\begin{figure*}[!t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[>=Latex,box/.style={draw,rounded corners=2pt,align=center,font=\small,minimum height=1cm,text width=3.0cm},arrow/.style={->,thick}]
+\node[box,fill=gray!8] (source) at (0,0) {Recorded source frames\\Preserve original copy};
+\node[box,fill=blue!7] (qc) at (4.1,1.4) {Temporal QC\\RGB + absolute difference};
+\node[box,fill=orange!12] (guard) at (8.2,1.4) {Source-edit decision\\Class evidence + risk veto};
+\node[box,fill=gray!8] (edit) at (12.3,1.4) {Keep / propose repair\\Flag for human review};
+\node[box,fill=blue!7] (router) at (4.1,-1.4) {Pair routing\\Tile change + cut signals};
+\node[box,fill=blue!7] (vfi) at (8.2,-1.4) {Average / hold / neural\\Flow, blend, residual, scale};
+\node[box,fill=orange!12] (emit) at (12.3,-1.4) {Midpoint decision\\Insert / flag / fallback};
+\draw[arrow] (source.east) -- ++(.35,0) |- (qc.west);
+\draw[arrow] (source.east) -- ++(.35,0) |- (router.west);
+\draw[arrow] (qc) -- (guard);\draw[arrow] (guard) -- (edit);
+\draw[arrow] (router) -- (vfi);\draw[arrow] (vfi) -- (emit);
+\draw[arrow,dashed] (vfi.north) -- node[right,font=\scriptsize,align=left]{Separate neighbor\\interpolation for repair}(guard.south);
+\end{tikzpicture}}
+\caption{Three separate decisions: spend inference, alter a source frame, or request review. Dashed: neighbor-based repair spans two frame intervals; midpoint risk is not separately calibrated for that gap.}
+\label{fig:system}
+\end{figure*}
+
+\subsection{Training and Temporal QC}
+The baseline combines Charbonnier ($\epsilon=10^{-3}$), $7\times7$ census, teacher-image/flow distillation, and scale learning:
+\begin{equation}
+\mathcal L=\mathcal L_{\rm Charb}+\mathcal L_{\rm census}
++0.5\mathcal L_{\rm KD,img}+0.1\mathcal L_{\rm KD,flow}+0.1\mathcal L_{\rm scale}.\label{eq:loss}
+\end{equation}
+Flow KD compares each retained flow with final teacher flow. For RGB-mean absolute error $e_p$, the Laplace objective is
+\begin{equation}
+\mathcal L_{\rm scale}=\frac1{HW}\sum_p[\sg(e_p)/b_p+\log b_p].\label{eq:nll}
+\end{equation}
+Detaching $e$ blocks its direct image gradient; shared features still receive scale gradients. The chosen final reconstruction uses L1, census weight zero, and unchanged KD/scale terms.
+
+VFI uses AdamW, learning rate $2\times10^{-4}\to2\times10^{-5}$ (cosine, at most 100 warm-up steps), weight decay $10^{-4}$, clip norm 10, batch 12, $256^2$ crops, flips/rotations/temporal reversal, and CUDA BF16. Checkpoint selection uses fixed 128-case validation; reported validation uses all 781. Ablations run 1,500 steps; final variants 5,000, seed 0. An early scratch model collapsed toward averaging (0.25-pixel mean flow versus teacher 7.15); initialization plus flow supervision addressed that attempt, not all possible scratch training.
+
+QC adapts ImageNet MobileNetV3-Small to six channels: normalized current RGB and absolute temporal difference divided by RGB standard deviations. RGB filters are duplicated and halved; a five-class head is fitted. Native $224^2$ crops and joint flips precede synthesized Gaussian blur ($\sigma=1.5$--4), JPEG (quality 5--20), repeats/noisy repeats, or blocks/channel shifts/tears. Costs $(1,2,1,1,2)$ prioritize frozen/glitch errors, not prevalence. CE and focal ($\gamma=2$) each use three runs, 1,500 steps, batch 64, AdamW $10^{-3}$, weight decay $10^{-4}$, OneCycle 10\% warm-up, FP32. Validation F1 chooses the loss family; seed 0 is predefined. Training corruption entropy is not fully seeded (Sec.~\ref{sec:operation}).
+
+\subsection{Spend, Preserve, or Review}
+Let $d$ be global RGB mean change, $d_{\max}$ maximum tile-mean change on an $8\times8$ grid, and $h$ RGB histogram total variation (eight bins/channel). Routing is
+\begin{equation}
+\text{route}=\begin{cases}
+\text{average},&d_{\max}\leq0.003,\\
+\text{hold left},&d\geq0.20\land h\geq0.65,\\
+\text{neural},&\text{otherwise}.
+\end{cases}\label{eq:route}
+\end{equation}
+Tiles guard against small moving objects diluted by a global average. Cut/lighting confusion and periodic motion remain possible. Cheap routes log absent uncertainty, never zero certainty. Frozen validation retained the candidate within a predeclared 0.2 dB loss budget: zero output changes/calls saved, about 3.3\% overhead. It was not promoted as faster.
+
+Neural risk thresholds $\tau_f=0.01274537$, $\tau_r=0.02277132$ are validation 80th/99th percentiles. Below/within/above them the policy inserts, flags, or rejects; rejection still emits a duplicate left frame to preserve timing. QC temperature $T=0.9161884$ minimizes validation NLL; confidence 0.664 is the lowest validation threshold meeting 99.5\% accepted accuracy.
+
+Confident frozen/glitch QC can propose neighbor-based source replacement; blur/compression prompt review. Guards veto candidate scale above $\tau_f$. A freeze additionally requires observed repeat $d_{\max}\leq0.001$; a glitch requires observed/candidate residual greater than twice predicted scale on the QC crop. Weak evidence preserves the original with a flag. A still shot can resemble a freeze, and two-gap repair risk is not independently calibrated. Guards remain experimental and opt-in.
+
+\section{Controlled Training Results}
+The baseline and four one-factor changes---reconstruction recipe, KD (image and flow removed together), crop $256\to128$, and augmentation off---share 1,500 steps and seeds 0/1/2. Table~\ref{tab:ablation} and Fig.~\ref{fig:ablation} report sample SD, not timing/content variation. L1 improves PSNR by 0.127 dB without improving LPIPS; no-KD loses 0.143 dB. No augmentation has larger spread (0.179 versus 0.048 dB), so its best seed is not selected. The final L1/full-augmentation model reaches 34.047 validation dB at a longer budget; this is not a recipe-only gain.
+\begin{table*}[!t]
+\centering
+\caption{Controlled 1,500-step validation ablations: mean $\pm$ sample SD over seeds 0/1/2. All rows share the split and training budget.}
+\label{tab:ablation}
+\begin{tabular}{@{}lcrrr@{}}\toprule
+Recipe & Seeds & PSNR $\uparrow$ (dB) & SSIM $\uparrow$ & LPIPS $\downarrow$\\\midrule
+\AblationRows
+\bottomrule\end{tabular}
+\end{table*}
+\begin{figure*}[!t]
+\centering\includegraphics[width=\textwidth]{ablations.pdf}
+\caption{Individual training seeds (dots), means (diamonds), and sample SD. L1 improves PSNR; removing KD hurts. No-augmentation variance cautions against selecting a lucky seed.}
+\label{fig:ablation}
+\end{figure*}
+\begin{table}[!t]
+\centering
+\caption{QC validation loss comparison: mean $\pm$ sample SD over three training seeds; all other settings fixed.}
+\label{tab:qcloss}
+\small
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Loss & Macro-F1 & High-cost recall & NLL\\\midrule
+\QcSeedRows
+\bottomrule\end{tabular}
+\end{table}
+
+CE wins QC validation F1/NLL (Table~\ref{tab:qcloss}); SD is recomputed from raw runs because the older aggregate used population SD. A 300-step pilot failed longer-run ranking, motivating 1,500-step ablations. The 27 core saved runs (15 ablation, six final, six QC) total 120.3 GPU minutes on RTX 5060 Laptop; full final takes 8.47 minutes, QC roughly four. This excludes failed runs, setup, probes, evaluation, and figures; it does not explain an uncertain nine-hour end-to-end recollection. The CPU follow-up needs no training.
+
+\section{Efficiency and Frozen CPU Comparison}
+\subsection{Compression and Pareto Evidence}
+Structured depth/width pruning and KD are distinct efficiency strategies; slim adds head redesign. Fine-tuning recovery includes ground-truth learning, so only the no-KD ablation isolates teacher supervision. GPU profiling uses batch one, 720p FP16, 20 warm-ups, median 100 synchronized timings; GFLOPs use $448\times256$, validation its saved mixed-precision path, memory allocated MiB. The full head raises GFLOPs above the reference despite fewer parameters. Dense magnitude zeros remove no operations: B dominates E/F on quality/time. Pareto membership differs by objective (Fig.~\ref{fig:eff}); full width .5 is slightly more accurate than slim .5, so those two are a tradeoff.
+\begin{table*}[!t]
+\centering
+\caption{Archived GPU study. A: RIFE; B/C/D: full widths 1/.75/.5; E/F: 30\%/50\% magnitude zeros; G/H/I: slim widths 1/.75/.5.}
+\label{tab:eff}
+\begin{tabular}{@{}crrrrr@{}}\toprule
+ID & Parameters (M) & GFLOPs, $448\times256$ & Validation PSNR (dB) & GPU 720p FP16 (ms) & Peak GPU memory (MiB)\\\midrule
+\EfficiencyRows
+\bottomrule\end{tabular}
+\end{table*}
+\begin{figure*}[!t]
+\centering\includegraphics[width=\textwidth]{efficiency.pdf}
+\caption{Validation quality versus size and GPU latency. IDs: Table~\ref{tab:eff}. Crosses are dominated for that panel\textquotesingle s two objectives; dense magnitude zeros save no measured time.}
+\label{fig:eff}
+\end{figure*}
+
+\subsection{Fair CPU Protocol and Findings}
+All 3,782 test pairs use i3-1315U, 16 GB RAM, FP32, four threads, native $448\times256$. Baselines are duplicate, average, and training-free bidirectional Farneb\"ack~\cite{farneback} with approximate half-flow warps/blending (no learned occlusion handling). Full/slim predictions are reused only for quality-policy comparisons: 41,602 records, eleven methods. Uncached timing uses 100 common pairs, two warm-ups, shuffled order, and three repeats; the table averages each pair's median. All 1,100 timing outputs match quality hashes. Timings exclude I/O, QC, repair, encoding, and metric computation. Total run time is 27 min 56 s, excluding model initialization.
+\begin{table*}[!t]
+\centering
+\caption{Frozen CPU test: quality over all 3,782 pairs; time averaged over 100 pair medians. Policy scores include emitted fallback images.}
+\label{tab:cpu}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Approach & PSNR (dB) & SSIM & CPU latency (ms) & Neural calls/pair\\\midrule
+\CpuRows
+\bottomrule\end{tabular}
+\end{table*}
+\begin{figure*}[!t]
+\centering\includegraphics[width=\textwidth]{cpu.pdf}
+\caption{Fresh CPU means at $448\times256$. Slim trades quality for time; adaptive matches existing-policy quality with overhead.}
+\label{fig:cpu}
+\end{figure*}
+
+Slim saves 25.4\% time for $-0.546$ dB; Farneb\"ack saves 46.8\% for $-1.263$ dB. Full beats flow on 3,344 pairs but loses on 438. With 2,000 seed-0 whole-source-group bootstrap resamples (78 groups, pair-weighted means), the 95\% PSNR-difference intervals versus full are $[-0.571,-0.523]$ for slim and $[-1.317,-1.214]$ for flow. These reflect test-group sampling, not training uncertainty. Latency percentages are machine-specific point estimates.
+
+Adaptive skips zero calls and matches all existing-policy outputs, taking 85.71 versus 82.11 ms (+4.4\%). Static/cut ablations change nothing. Global-only changes one pair (ID 2611): global change 0.00234 hides tile change 0.01076; PSNR drops 50.208 to 48.756 dB. Synthetic fixtures instead save 18.2\% calls and 9.1\% time (21.15 to 19.22 ms), driven by static/cut conditions; saturated perfect-match PSNR is not a natural-quality headline. Fig.~\ref{fig:qualitative} supplements full-test statistics with an index-selected comparison.
+\begin{figure*}[!t]
+\centering\includegraphics[width=\textwidth]{qualitative.pdf}
+\caption{Fixed test index 0 (00001/0389), selected by index. Shared normalized error range $[0,0.10]$, color-clipped above it. Existing display predictions were verified within 0.001 dB; scores are from the original CSV.}
+\label{fig:qualitative}
+\end{figure*}
+
+\section{Robustness, Calibration, and Rejection}
+\subsection{Shift and Input Stress}
+Archived results (Table~\ref{tab:shift}, Fig.~\ref{fig:shift}) use different precision/output paths from the fresh CPU test; 33.40 and 33.377 dB are not averaged. The student remains above averaging under shift, but loses roughly 0.5--0.6 dB to the reference; skipped frames are especially difficult. Reduced multiscale capacity is a hypothesis, not an isolated causal result.
+\begin{table}[!t]
+\centering
+\caption{Archived raw-output shift results. SSIM/LPIPS refer to the student; DAVIS had prior exposure, and skip reuses its scenes.}
+\label{tab:shift}
+\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Set & Student dB & Teacher dB & SSIM & LPIPS\\\midrule
+\ShiftRows
+\bottomrule\end{tabular}
+\end{table}
+\begin{figure}[!t]
+\centering\includegraphics[width=\columnwidth]{shift.pdf}
+\caption{Archived ID/source/temporal shifts. Connections aid reading, not a continuous severity scale. The student remains above averaging; DAVIS has prior-exposure limits.}
+\label{fig:shift}
+\end{figure}
+\begin{figure*}[!t]
+\centering\includegraphics[width=\textwidth]{robustness.pdf}
+\caption{Validation stress on 300 pairs: PSNR change and predicted-scale ratio versus clean. Targets stay clean; photometric losses include target mismatch. Blur/low light reduce scale despite larger error.}
+\label{fig:stress}
+\end{figure*}
+
+Stress uses 300 validation pairs and six families at three levels: blur $\sigma=1/2/3$, gamma $1.5/2/3$, JPEG $50/20/10$, noise $.02/.05/.1$, occlusion side fraction $1/8,1/4,1/3$, exposure $1.1/1.25/1.5$. Severe blur loses 8.44 dB while scale falls to 0.40 times clean; severe low light loses 22.12 dB with scale 0.66 (Fig.~\ref{fig:stress}). Clean targets retain photometric mismatch. Noise .05 favors student 29.19 versus teacher 26.40 dB; quarter occlusion instead costs the student about 4.7 dB. These differences do not establish why training helped. OOD unrelated pairs yield 64\% rejection/72\% flag-or-reject; all pure-noise probes reject. Black frames are easy, not necessarily rejectable. HUD-box PSNR 37.35 does not imply unseen-text recovery. These proxies are not annotated natural cuts.
+
+\subsection{Error Ranking versus Action Utility}
+Observed/predicted MAE rises to 1.5--2 under shift (Table~\ref{tab:uncertainty}). The three-model, 1,500-step ensemble improves skip ranking but costs extra calls and is not training-budget matched to the final model. Selecting the least uncertain 80\% gains 1.30 ID dB only on an easier accepted subset. An older blend-fallback experiment is distinct from the current duplicate action.
+\begin{table}[!t]
+\centering
+\caption{Archived error ranking and scale calibration. MAE ratio: observed/predicted (ideal one); ensemble: three shorter-trained L1 models.}
+\label{tab:uncertainty}
+\small
+\begin{tabular}{@{}lrrr@{}}\toprule
+Set & Scale $\rho$ & Ensemble $\rho$ & MAE ratio\\\midrule
+\UncertaintyRows
+\bottomrule\end{tabular}
+\end{table}
+\begin{figure*}[!t]
+\centering\includegraphics[width=\textwidth]{rejection.pdf}
+\caption{Fresh test: strong error ranking (left, log density) does not justify duplicate replacement. All 91 rejected pairs lose PSNR (right).}
+\label{fig:reject}
+\end{figure*}
+
+Fresh decisions are 2,869 insert, 822 flag, 91 reject. Every duplicate fallback is worse than raw neural output: rejected-case means 26.117 $\to$ 17.272 dB. Overall loss is 0.213 dB (group-bootstrap 95\% interval $[-0.268,-0.161]$), SSIM .9504 $\to$ .9389. Thus $\rho=0.918$ error ranking does not establish fallback utility (Fig.~\ref{fig:reject}); review can remain useful without replacing the prediction.
+
+\subsection{QC Calibration and Review}
+For 15 equal-width confidence bins, ECE is
+\begin{equation}
+\mathrm{ECE}=\sum_{j=1}^{15}\frac{|B_j|}{n}\,|\operatorname{acc}(B_j)-\operatorname{conf}(B_j)|.\label{eq:ece}
+\end{equation}
+Temperature optimizes NLL, not ECE: validation ECE .00566 $\to$ .00674, ID .00671 $\to$ .00821, shift .14461 $\to$ .15298. The fixed-checkpoint validation redraw agrees to rounding without refitting (Fig.~\ref{fig:reliability}).
+\begin{figure}[!t]
+\centering\includegraphics[width=\columnwidth]{reliability.pdf}
+\caption{QC validation reliability with the saved temperature. Only occupied bins appear; low-count bins are noisy. This does not certify shift calibration.}
+\label{fig:reliability}
+\end{figure}
+\begin{figure*}[!t]
+\centering\includegraphics[width=\textwidth]{qc_targets.pdf}
+\caption{Archived QC versus targets (dashed). High-cost recall averages frozen/glitch recall. Shift macro-F1 and ECE miss target.}
+\label{fig:qc_targets}
+\end{figure*}
+\begin{figure*}[!t]
+\centering\includegraphics[width=\textwidth]{qc_confusion.pdf}
+\caption{QC: true classes in rows, predictions in columns; row-normalized colors and counts. Shift codec recall is only 16/60; clean false alarms can prompt harmful edits.}
+\label{fig:qc_confusion}
+\end{figure*}
+
+ID/shift F1 is .985/.734, high-cost recall .995/.992. Shift codec recall is 16/60; 17 codec cases become clean and 16 blur. Nine of 60 clean cases become glitch, four frozen, risking source edits (Figs.~\ref{fig:qc_targets}--\ref{fig:qc_confusion}). At confidence .664, validation accepted accuracy is 99.60\% at 99.2\% coverage; ID 98.69\%/99.6\%; shift only 81.92\%/86.7\%. Validation confidence constraints do not transfer as guarantees. Real-codec/motion-blur training is a proposed controlled fix, not a measured improvement.
+
+\section{Source Preservation and Explainability}
+\subsection{Preservation versus Defect Recovery}
+A 72-frame clean development clip helped design guards: harmful edits 5 $\to$ 0, output MSE $(1.626\to1.334)\times10^{-4}$ (18\% lower), review 61.1\% $\to$ 68.1\%. It is not unseen validation. Separate seeds 20--22 use $320\times180$, six FPS, three speeds. Original repair harms 3/63 clean frames and improves 6/9 defects; risk veto yields 0/63 and 4/9; both guards yield 0/63 and 3/9 (Fig.~\ref{fig:preservation}). Zero observed harm on three correlated clips is not zero risk. Natural midpoint triplets have no source-defect annotations and cannot validate repair.
+\begin{figure*}[!t]
+\centering\includegraphics[width=\textwidth]{preservation.pdf}
+\caption{Separate three-clip repair confirmation: 63 clean frames, nine defects. Both guards reduce harm but lose repairs; full adaptive additionally routes midpoints. Zero observed harm is not zero risk.}
+\label{fig:preservation}
+\end{figure*}
+
+\subsection{Explanation Scope and Negative Controls}
+QC Grad-CAM explains the second observed input's class, not midpoint correctness (Fig.~\ref{fig:cam}). Flow shows sampling and masks show source weighting; scale estimates risk. Masking endpoint tiles and measuring central-output change is an artificial sensitivity intervention, not true error or causal attribution (Fig.~\ref{fig:faithfulness}).
+\begin{figure*}[!t]
+\centering\includegraphics[width=\textwidth]{gradcam.pdf}
+\caption{Archived frozen/glitch QC Grad-CAM. Synthetic block boundaries and wrapped color edges may be generator shortcuts; localization alone does not establish faithfulness.}
+\label{fig:cam}
+\end{figure*}
+\begin{figure*}[!t]
+\centering\includegraphics[width=\textwidth]{faithfulness.pdf}
+\caption{Negative CAM check: top-CAM masking drops probability less than random masking on both examples. Input-tile sensitivity (right) measures output change, not reconstruction error or causality.}
+\label{fig:faithfulness}
+\end{figure*}
+
+In clean/corrupt CPU examples, top-CAM deletion drops class probability .365/.269 versus random .812/.445: gaps $-.447/-.176$ fail the localization control. The corrupt input is called compression (.446) narrowly over glitch (.439). Temporal-channel removal also drops confidence but introduces shift. Wrapped channel-shift borders attract CAM, suggesting a synthetic-generator shortcut; nonwrapping/real defects are future checks. Scale correlates more with gradient magnitude (.681) than pixel error (.623), warning of edge-complexity bias. RAFT-region validation nevertheless gives +8.86 dB over averaging on moving pixels versus +2.52 static: gains are not only easy static blending.
+
+\subsection{Five Distinct Failures}
+Fig.~\ref{fig:failures} and Table~\ref{tab:failure} retain five mechanisms and testable fixes. Flags identify concern, not a validated better fallback. Case D inserts wrong localized digits: missing information and mean-risk dilution defeat confidence. Fixes are proposals for new validation, not post-test gains.
+\begin{figure*}[!t]
+\centering\includegraphics[width=\textwidth]{failures.pdf}
+\caption{Five distinct validation failures. Error colors saturate at normalized RGB error 0.30. Scale panels are independently normalized, so their colors cannot be compared across rows. Diagnoses remain hypotheses.}
+\label{fig:failures}
+\end{figure*}
+\begin{table*}[!t]
+\centering\small
+\caption{Five distinct failures: observations, causal hypotheses, and proposed tests (not completed fixes).}
+\label{tab:failure}
+\begin{tabularx}{\textwidth}{@{}P{1.25cm} P{4.1cm} Y Y@{}}\toprule
+Case & Observation & Plausible mechanism & Proposed validation test\\\midrule
+A: ID 290 & 21.15 dB, flag; stripes behind head smear. & Repetitive correspondence and disoccluded background. & Repetitive/disocclusion crops; occlusion-aware loss.\\
+B: ID 587 & 23.57 dB, flag; doubled legs/hand. & Local articulated motion: flow p95 19.7 px, mean 2.65 px; reduced multiscale capacity. & Restore intermediate flow block; measure thin-region quality and latency.\\
+C: ID 254 & 24.48 dB, flag; lower-third and arm misalign. & Independently moving overlay violates smooth scene motion. & Moving-overlay augmentation or separate layers; annotated overlay scores.\\
+D: ID 58 & 25.03 dB, insert; true dial 12 between endpoints 9 and 14 is wrong. & Missing middle-state information; mean scale 0.01185 dilutes local risk. & Validate percentile/area risk and text-change review; never promise number recovery.\\
+E: ID 406 & 25.53 dB, flag; shiny jacket outline ghosts. & Specular change and disocclusion undermine correspondence. & Specular-motion data or perceptual loss; joint PSNR/LPIPS assessment.\\\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Prototype, Operating Point, and Reproducibility}
+\label{sec:operation}
+Gradio and CLI return processed frames, QC confidence, risk/review advice, explanations, and action CSVs. The buffered constant-rate pipeline emits $2N-1$ frames at twice FPS, defaults to longest side 1280, and drops audio. Experimental repair guards require explicit options. Retain originals, label generated frames, and make edits reversible. No evidentiary truth or unseen-text recovery is claimed.
+
+Input plus midpoint uint8 payload alone is
+\begin{equation}
+M=3WH(2N-1)\text{ bytes}.\label{eq:memory}
+\end{equation}
+720p/30 FPS/60 s approaches 9.95 GB before activations, repair copies, and codecs (Fig.~\ref{fig:memory}). This is not measured peak RAM or a safe-duration limit; streaming is future work.
+\begin{figure}[!t]
+\centering\includegraphics[width=\columnwidth]{memory.pdf}
+\caption{Analytical uint8 input-plus-midpoint payload at 30 FPS. Actual peak RAM is higher; 16 GB physical RAM is not the available process budget.}
+\label{fig:memory}
+\end{figure}
+
+Use full raw for highest measured CPU quality or slim for its 25.4\% saving; natural adaptive speed and unattended source repair are unsupported. Preserve originals and request review when repair evidence is weak. Priorities justify fewer repairs, not a claim of overall superiority. Main limits are source overlap, DAVIS exposure, synthetic labels, single-seed final variants, short training, two-gap calibration, and low-resolution timing. Next controlled studies should address natural clean-frame harm, real-codec QC, intermediate flow scales, local risk, and streaming; none is credited as completed.
+
+Configs/checkpoints, per-run metrics, frozen manifests, and source hashes preserve the evidence. \file{NEW_RUN.md} documents experiments; \file{requirements.txt} and \file{requirements-app.txt} separate training/runtime dependencies. \file{docs/course_analysis.ipynb} executes all three required analysis topics. QC training uses \file{default_rng(None)} outside global/worker seed control; exact corruption replay needs a future seeded generator. Fixed QC evaluation is seeded, while CUDA training can be nondeterministic. Saved checkpoints reproduce frozen evaluations, not exact retraining. Training SD, content seeds, timing repeats, and source-group intervals remain distinct.
+
+\section{Conclusion}
+Spend neural computation when its measured quality gain matters; select slim when time matters more. Replace an original only with defect-specific evidence and a defensible repair. Request review under uncertainty or shift. The router's negative natural-test result and harmful duplicate fallbacks show why a trustworthy editor must evaluate actions, not only predictions.
+
+
+\appendices
+\section{Model Card}
+\label{app:modelcard}
+\textbf{Identity/use.} Full: \file{final_s0/best.pt} (3.945M); slim: \file{final_slim_w075_s0/best.pt} (2.272M); QC: \file{qc_ce_s0/best.pt} (about 1.5M), under \file{checkpoints/}. RIFE-derived VFI and ImageNet-transfer QC support offline preview, defect investigation, and review; outputs are synthetic estimates with provenance. Not for evidentiary/medical reconstruction or factual authentication.
+
+\textbf{Data/metrics/limits.} Vimeo mirror subset; balanced injected QC defects; ID/source-shift protocols as stated above. Tables~\ref{tab:requirements}, \ref{tab:cpu}, \ref{tab:shift} report quality, cost, and failed targets; Fig.~\ref{fig:preservation} bounds repair evidence. Large/thin motion, disocclusion, specular change, changing graphics, low light/blur, and false still-shot freezes remain risks. No demographic fairness audit exists; synthetic balance is not a fairness guarantee.
+
+\textbf{Ethics/terms.} Preserve source, protect personal/copyrighted material, and label generated detail. Practical-RIFE code is MIT; chosen weights require separate terms review. Torchvision code is BSD-3, LPIPS BSD-2; ImageNet weights/datasets have separate terms. Vimeo mirror license is unknown; SNU/DAVIS terms need verification. The FFmpeg wrapper is BSD-2; separate codec binaries include GPL components. Integrity checks grant no redistribution rights. Keep repairs opt-in; measure harm/calibration on new validation and reserve a new untouched test after further tuning.
+
+\section{Requirement Coverage and Evidence}
+\label{app:coverage}
+\begin{table*}[!t]
+\centering\small
+\caption{Course coverage; remaining human and protocol obligations are explicit.}
+\label{tab:coverage}
+\begin{tabularx}{\textwidth}{@{}P{4.2cm} Y P{3.4cm}@{}}\toprule
+Requirement & Evidence & Qualification\\\midrule
+Stakeholders / priorities & Table~\ref{tab:requirements}: editor, reviewer, operator & Conflicts retained\\
+Data / ID and shift baselines & Split audit; Figs.~\ref{fig:motion}, \ref{fig:shift}; Tables~\ref{tab:cpu}, \ref{tab:shift} & Overlap; DAVIS exposure\\
+Baseline / loss / regularization & RIFE transfer; reconstruction/KD; weighted QC & RIFE inherited\\
+Four ablations / three seeds & Table~\ref{tab:ablation}: 15 runs; QC comparison Table~\ref{tab:qcloss} & Finals single-seed\\
+Pruning + KD / Pareto & Structured pruning + KD; Fig.~\ref{fig:eff} & Dense zeros: no gain\\
+Stress / OOD & Fig.~\ref{fig:stress}; unrelated pairs, noise, black, overlays & Clean targets retained\\
+Reliability / ECE / review & Figs.~\ref{fig:reject}--\ref{fig:qc_confusion}; coverage analysis & Shift targets missed\\
+Explanations / five failures & Figs.~\ref{fig:cam}--\ref{fig:failures}; Table~\ref{tab:failure} & Negative CAM retained\\
+Working prototype & \file{app.py}; \file{src/pipeline.py}; \file{src/explain_pair.py} & Live demo pending\\
+Three notebook analyses & \file{docs/course_analysis.ipynb}, executed sections & Saved evidence\\
+Model card / tradeoffs & Appendix~\ref{app:modelcard}; Sec.~\ref{sec:operation} & Repair opt-in\\
+Reproducibility / attribution & Run records, frozen hashes, requirements, references & QC RNG gap\\
+Untuned shifted test & Historical locks retained; no new shift run & Earlier DAVIS exposure\\
+IEEE PDF, $\leq12$ pages & This two-column report, including references/appendices & Includes refs/appendices\\
+Contributions / viva & Table~\ref{tab:contribution} & Fill roles; attend viva\\\bottomrule
+\end{tabularx}
+\end{table*}
+Historical sources: \file{results/runs/}, \file{results/eval/summary.json}, \file{results/efficiency.json}, \file{results/uncertainty/}, and \file{results/qc/}. Fresh frozen CPU evidence: \file{results/course_cpu/vimeo_test_frozen/}; synthetic evidence: other \file{results/course_cpu/} runs. Figures/table hashes: \file{docs/report_assets/evidence_manifest.json}; extra test panels: \file{results/report_figures/vimeo_test_complete/}. Rebuild with \file{venv/bin/python -B scripts/build_ieee_report.py --compile-only}; this reuses assets without training, inference, or Git. Full builder also executes the notebook and uses the fixed QC validation cache.
+
+\section{Contribution Statement}
+\label{app:contributions}
+Names/IDs and actual contributions remain placeholders. Table~\ref{tab:contribution} lists workstreams, not assigned claims. The team must verify roles/terms, demonstrate the app, and attend individual viva; members should defend data boundaries, losses, efficiency, missed targets, and fallback utility.
+\begin{table}[!t]
+\centering
+\caption{Actual contribution statement: team to complete before submission.}
+\label{tab:contribution}
+\small
+\begin{tabularx}{\columnwidth}{@{}Y P{1.35cm}@{}}\toprule
+Actual work and artifacts (verify with team) & Name / ID\\\midrule
+Data acquisition, split integrity, motion analysis & [To fill]\\
+Teacher/student implementation, training, ablations & [To fill]\\
+QC synthesis, training, calibration, shifted evaluation & [To fill]\\
+Compression, runtime profiling, baseline comparisons & [To fill]\\
+Routing/repair guards, CPU evaluation, explanations & [To fill]\\
+Prototype, figures, notebook, report, final verification & [To fill]\\\bottomrule
+\end{tabularx}
+\end{table}
+\begin{thebibliography}{99}
+\bibitem{rife} Z. Huang, T. Zhang, W. Heng, B. Shi, and S. Zhou, ``Real-time intermediate flow estimation for video frame interpolation,'' in \emph{Proc. ECCV}, 2022, pp. 624--642, doi: \href{https://doi.org/10.1007/978-3-031-19781-9_36}{10.1007/978-3-031-19781-9\_36}.
+\bibitem{practical} Z. Huang et al., ``Practical-RIFE,'' implementation and v4.26 reference weights. [Online]. Available: \url{https://github.com/hzwer/Practical-RIFE}. Accessed: Dec. 4, 2026.
+\bibitem{vimeo} T. Xue, B. Chen, J. Wu, D. Wei, and W. T. Freeman, ``Video enhancement with task-oriented flow,'' \emph{Int. J. Comput. Vis.}, vol. 127, no. 8, pp. 1106--1125, 2019.
+\bibitem{snu} M. Choi, H. Kim, B. Han, N. Xu, and K. M. Lee, ``Channel attention is all you need for video frame interpolation,'' in \emph{Proc. AAAI}, vol. 34, no. 7, 2020, pp. 10663--10671, doi: \href{https://doi.org/10.1609/aaai.v34i07.6693}{10.1609/aaai.v34i07.6693}.
+\bibitem{davis} J. Pont-Tuset, F. Perazzi, S. Caelles, P. Arbel\'aez, A. Sorkine-Hornung, and L. Van Gool, ``The 2017 DAVIS challenge on video object segmentation,'' arXiv:1704.00675, 2017.
+\bibitem{farneback} G. Farneb\"ack, ``Two-frame motion estimation based on polynomial expansion,'' in \emph{Proc. SCIA}, LNCS 2749, 2003, pp. 363--370.
+\bibitem{pruning} H. Li, A. Kadav, I. Durdanovic, H. Samet, and H. P. Graf, ``Pruning filters for efficient ConvNets,'' in \emph{Proc. ICLR}, 2017.
+\bibitem{kd} G. Hinton, O. Vinyals, and J. Dean, ``Distilling the knowledge in a neural network,'' arXiv:1503.02531, 2015.
+\bibitem{ugsp} R. Cheng, X. Jiang, R. He, S. Zhou, W. Tan, and B. Yan, ``Uncertainty-guided spatial pruning architecture for efficient frame interpolation,'' in \emph{Proc. ACM Multimedia}, 2023, doi: \href{https://doi.org/10.1145/3581783.3611752}{10.1145/3581783.3611752}.
+\bibitem{mobilenet} A. Howard et al., ``Searching for MobileNetV3,'' in \emph{Proc. ICCV}, 2019, pp. 1314--1324.
+\bibitem{focal} T.-Y. Lin, P. Goyal, R. Girshick, K. He, and P. Doll\'ar, ``Focal loss for dense object detection,'' in \emph{Proc. ICCV}, 2017, pp. 2980--2988, doi: \href{https://doi.org/10.1109/ICCV.2017.324}{10.1109/ICCV.2017.324}.
+\bibitem{calibration} C. Guo, G. Pleiss, Y. Sun, and K. Q. Weinberger, ``On calibration of modern neural networks,'' in \emph{Proc. ICML}, PMLR 70, 2017, pp. 1321--1330.
+\bibitem{kendall} A. Kendall and Y. Gal, ``What uncertainties do we need in Bayesian deep learning for computer vision?'' in \emph{Proc. NeurIPS}, 2017.
+\bibitem{ilg} E. Ilg et al., ``Uncertainty estimates and multi-hypotheses networks for optical flow,'' in \emph{Proc. ECCV}, 2018.
+\bibitem{gradcam} R. R. Selvaraju, M. Cogswell, A. Das, R. Vedantam, D. Parikh, and D. Batra, ``Grad-CAM: Visual explanations from deep networks via gradient-based localization,'' in \emph{Proc. ICCV}, 2017, pp. 618--626.
+\bibitem{ssim} Z. Wang, A. C. Bovik, H. R. Sheikh, and E. P. Simoncelli, ``Image quality assessment: From error visibility to structural similarity,'' \emph{IEEE Trans. Image Process.}, vol. 13, no. 4, pp. 600--612, 2004.
+\bibitem{lpips} R. Zhang, P. Isola, A. A. Efros, E. Shechtman, and O. Wang, ``The unreasonable effectiveness of deep features as a perceptual metric,'' in \emph{Proc. CVPR}, 2018.
+\bibitem{raft} Z. Teed and J. Deng, ``RAFT: Recurrent all-pairs field transforms for optical flow,'' in \emph{Proc. ECCV}, 2020.
+\end{thebibliography}
+\end{document}
