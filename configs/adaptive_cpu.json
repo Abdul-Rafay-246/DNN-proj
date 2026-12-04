@@ -1,0 +1,18 @@
+{
+  "status": "experimental; not calibrated on natural validation footage",
+  "calibration_split": null,
+  "policy": {
+    "static_threshold": 0.003,
+    "cut_change_threshold": 0.20,
+    "cut_hist_threshold": 0.65,
+    "tiles": 8,
+    "static_shortcut": true,
+    "spatial_guard": true,
+    "cut_guard": true,
+    "uncertainty_guard": true,
+    "veto_uncertain_repairs": true,
+    "repair_evidence_guard": true,
+    "repair_residual_threshold": 2.0,
+    "freeze_match_threshold": 0.001
+  }
+}

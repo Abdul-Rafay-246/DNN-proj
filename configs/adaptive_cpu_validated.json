@@ -1,0 +1,55 @@
+{
+  "status": "frozen validation comparison candidate; inspect validation_decision for cost findings",
+  "frozen": true,
+  "frozen_at": "2026-12-04T14:56:24.737565+05:00",
+  "validation_split": "vimeo_val",
+  "validation_run": "results/course_cpu/vimeo_val_20261204",
+  "validation_manifest_sha256": "9cef72b3b1c5b2817e2aa425e32a751c1880def53d9bf6839226f0bb1d20cca8",
+  "validation_results_sha256": "1536c430f1f0be1eb725ebddc7bee4cbcfe4d70afee6a82367362bccfb00d928",
+  "validation_dataset_sha256": {
+    "frames.npy": "d386ce997038404cc494aca0a59a956e18d13c930c40df57956ede44f8a9705d",
+    "triplets.npy": "fd1ee0c6051dab7c4f185514f7a44278355d07ca3e7a803f1620015727896c91",
+    "ids.json": "914df56fc3d8db61fd0f2f1811e68105386a5317756bb15ed584c78af88e4d99",
+    "seqs.json": "a38d3420507a5c055e2fce94b076049ee62b482398e13fc749a038ed4820a2ca"
+  },
+  "student_sha256": "5276913c0b5263f59aa22bf52865d129511de58f7d36d8c3dd69ddc9fd47184c",
+  "slim_sha256": "36b9f62319e699b5ed4977512bff5d46f6b5afb99cb42bfbbca10bede687638c",
+  "uncertainty_sha256": "7befdc6c0bb27bbdc9aea904d378c83991160e49a8076b729d5557cec8014182",
+  "implementation_sha256": {
+    "src/adaptive.py": "104365a2d877ec8a1916586c45e6f646ed56dd1f173296c6cd055b43555c6fbc",
+    "src/baselines.py": "c7d6931ac38fce892f7b7b2b73d08f0416bbf1b8bc2a29c05a12f3b5bc745675",
+    "src/pipeline.py": "3cd288a2721f3a3c5073e428daa6f268a0849f7c09095d420a71a46b98b3bfcc",
+    "src/models/student.py": "9a7e89822da09b822cf2405420d8f3b7a347e0b0c368d24d56ec6f7ac43ffa33",
+    "src/models/teacher.py": "4148cda51d5c65b5d548d0c912e73b456b3ec5b5153077e4260aeb0e85ae7fde"
+  },
+  "scope": "midpoint routing only; QC-driven repair guards remain experimental",
+  "routing_sha256": "cd532462486b99a1de347efb91942b44fb83fb794bea4847332ff65f0a932bc5",
+  "validation_decision": {
+    "rule": "retain predeclared candidate if mean PSNR loss versus existing policy is <= budget; no threshold search",
+    "max_psnr_loss_db": 0.2,
+    "psnr_delta_db": 0.0,
+    "quality_budget_passed": true,
+    "neural_call_reduction_fraction": 0.0,
+    "measured_speedup_vs_existing_policy": 0.9677771482481854,
+    "adaptive_routes": {
+      "student": 781
+    },
+    "quality_pairs": 781,
+    "timing_pairs": 100,
+    "warning": "Passing the quality budget does not establish CPU savings, repair safety or superiority to raw interpolation."
+  },
+  "policy": {
+    "static_threshold": 0.003,
+    "cut_change_threshold": 0.2,
+    "cut_hist_threshold": 0.65,
+    "tiles": 8,
+    "static_shortcut": true,
+    "spatial_guard": true,
+    "cut_guard": true,
+    "uncertainty_guard": true,
+    "veto_uncertain_repairs": true,
+    "repair_evidence_guard": true,
+    "repair_residual_threshold": 2.0,
+    "freeze_match_threshold": 0.001
+  }
+}

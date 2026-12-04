@@ -33,7 +33,7 @@ DEFAULT_VFI = ROOT / "checkpoints" / "final_s0" / "best.pt"
 
 
 class System:
-    def __init__(self, vfi_ckpt=DEFAULT_VFI, device="cuda"):
+    def __init__(self, vfi_ckpt=DEFAULT_VFI, device="cuda", policy=None):
         use_gpu = device == "cuda" and torch.cuda.is_available() and torch.cuda.device_count() > 0
         self.dev = torch.device("cuda" if use_gpu else "cpu")         # no usable GPU -> CPU (slower, same results)
         self.vfi = load_student(vfi_ckpt, self.dev).half() if self.dev.type == "cuda" else load_student(vfi_ckpt, self.dev)
@@ -45,10 +45,15 @@ class System:
             self.qc = build_qc(pretrained=False).to(self.dev)
             load_ckpt(CKPT / self.cal["model"] / "best.pt", self.qc, map_location=self.dev)
             self.qc.eval()
+        self.router = None
+        if policy is not None:
+            from .adaptive import AdaptiveInterpolator, RoutingConfig
+            config = RoutingConfig.load(policy) if isinstance(policy, (str, Path)) else policy
+            self.router = AdaptiveInterpolator(self.interpolate, config)
 
     # ------------------------------------------------------------------ frame generation
     @torch.no_grad()
-    def interpolate(self, f0: np.ndarray, f1: np.ndarray) -> dict:
+    def interpolate(self, f0: np.ndarray, f1: np.ndarray, details=False) -> dict:
         """f0, f1: HxWx3 uint8 RGB. Returns the middle frame, the uncertainty map and the decision."""
         t = lambda f: torch.from_numpy(f).permute(2, 0, 1)[None].to(self.dev).float().div(255)
         a, b = t(f0), t(f1)
@@ -59,20 +64,28 @@ class System:
         bmap = out["log_b"][0, 0].float().exp().cpu().numpy()
         u = float(bmap.mean())
         decision = "reject" if u > self.taus["tau_reject"] else ("flag" if u > self.taus["tau"] else "insert")
-        return {"frame": pred, "b": bmap, "u": u, "decision": decision}
+        result = {"frame": pred, "b": bmap, "u": u, "decision": decision}
+        if details:
+            result.update(flow=out["flow"][0].float().cpu().numpy(),
+                          mask=out["mask"][0, 0].float().cpu().numpy())
+        return result
 
     # ------------------------------------------------------------------ QC
+    @staticmethod
+    def qc_crops(prev, cur):
+        """The exact crop/resize used by QC, shared with its explanation command."""
+        h, w = cur.shape[:2]
+        if min(h, w) >= SIZE:
+            y, x = (h - SIZE) // 2, (w - SIZE) // 2
+            return tuple(np.ascontiguousarray(f[y:y + SIZE, x:x + SIZE]) for f in (prev, cur))
+        import cv2
+        return cv2.resize(prev, (SIZE, SIZE)), cv2.resize(cur, (SIZE, SIZE))
+
     @torch.no_grad()
     def qc_label(self, prev: np.ndarray, cur: np.ndarray) -> tuple[str, float]:
         if self.qc is None:
             return "n/a", 0.0
-        h, w = cur.shape[:2]
-        if min(h, w) >= SIZE:                                             # centre crop at native resolution
-            y, x = (h - SIZE) // 2, (w - SIZE) // 2
-            p, c = (np.ascontiguousarray(f[y:y + SIZE, x:x + SIZE]) for f in (prev, cur))
-        else:                                                             # tiny video: resize up instead
-            import cv2
-            p, c = cv2.resize(prev, (SIZE, SIZE)), cv2.resize(cur, (SIZE, SIZE))
+        p, c = self.qc_crops(prev, cur)
         logits = self.qc(to_input(p, c)[None].to(self.dev)).float() / self.cal["temperature"]
         prob = F.softmax(logits, 1)[0]
         k = int(prob.argmax())
@@ -89,9 +102,26 @@ class System:
             row = {"src": f"input {i}", "qc": lab, "qc_conf": round(conf, 3)}
             if lab in [CLASSES[c] for c in HIGH_COST] and conf >= thr and i + 1 < len(frames):
                 r = self.interpolate(fixed[-1], frames[i + 1])               # across a 2-frame gap: more motion
-                fixed.append(r["frame"])
-                row["action"] = f"auto-repaired ({lab}) by interpolation, u={r['u']:.4f}" + \
-                    (", FLAGGED (repair uncertain)" if r["decision"] != "insert" else "")
+                uncertain = self.router is not None and self.router.config.veto_uncertain_repairs and r["decision"] != "insert"
+                lacks_evidence = False
+                if self.router is not None and self.router.config.repair_evidence_guard:
+                    from .adaptive import repair_evidence, routing_signals
+                    row.update(repair_evidence(r["frame"], frames[i], r["b"], size=SIZE))
+                    if lab == "frozen":
+                        # A repeat is directly observable; do not require a large replacement residual
+                        # when motion itself is small. Compare raw inputs, before any earlier edits.
+                        row["freeze_max_tile_change"] = routing_signals(frames[i - 1], frames[i], self.router.config.tiles)["max_tile_change"]
+                        lacks_evidence = row["freeze_max_tile_change"] > self.router.config.freeze_match_threshold
+                    else:
+                        lacks_evidence = row["repair_evidence_ratio"] <= self.router.config.repair_residual_threshold
+                if uncertain or lacks_evidence:
+                    fixed.append(frames[i])
+                    why = "repair uncertain" if uncertain else ("repeat not verified" if lab == "frozen" else "insufficient residual evidence")
+                    row["action"] = f"kept, FLAGGED: proposed {lab} repair vetoed ({why}, u={r['u']:.4f})"
+                else:
+                    fixed.append(r["frame"])
+                    row["action"] = f"auto-repaired ({lab}) by interpolation, u={r['u']:.4f}" + \
+                        (", FLAGGED (repair uncertain)" if r["decision"] != "insert" else "")
             elif lab != "clean" or conf < thr:
                 fixed.append(frames[i]); row["action"] = "kept, FLAGGED for review" + (" (low QC confidence)" if conf < thr else f" ({lab})")
             else:
@@ -102,13 +132,15 @@ class System:
         for i in range(len(fixed)):
             out.append(fixed[i]); log.append({**qc_rows[i], "out_frame": len(out) - 1, "type": "original"})
             if i + 1 < len(fixed):
-                r = self.interpolate(fixed[i], fixed[i + 1])
+                r = self.router.interpolate(fixed[i], fixed[i + 1]) if self.router else self.interpolate(fixed[i], fixed[i + 1])
                 if r["decision"] == "reject":
-                    out.append(fixed[i]); act = "NOT inserted (uncertainty too high): duplicate of previous, FLAGGED"
+                    cause = "likely scene cut" if r.get("route") == "cut_hold" else "uncertainty too high"
+                    out.append(fixed[i]); act = f"NOT inserted ({cause}): duplicate of previous, FLAGGED"
                 else:
                     out.append(r["frame"]); act = "inserted" + (", FLAGGED for review" if r["decision"] == "flag" else "")
                 log.append({"out_frame": len(out) - 1, "type": "generated", "src": f"between {i} and {i + 1}",
-                            "u": round(r["u"], 5), "action": act})
+                            "u": round(r["u"], 5) if r["u"] is not None else None, "action": act,
+                            **{k: r[k] for k in ("route", "reason", "global_change", "max_tile_change", "hist_distance", "neural_calls") if k in r}})
         return out, log
 
 
@@ -145,9 +177,18 @@ def main():
     ap.add_argument("--max_side", type=int, default=1280)
     ap.add_argument("--csv", default=None)
     ap.add_argument("--vfi", default=str(DEFAULT_VFI))
+    ap.add_argument("--policy", default=None, help="experimental routing config, e.g. configs/adaptive_cpu.json")
+    ap.add_argument("--device", choices=["cpu", "cuda"], default="cuda")
+    ap.add_argument("--threads", type=int, default=None, help="CPU inference threads")
     a = ap.parse_args()
+    if a.threads is not None:
+        if a.threads < 1:
+            ap.error("--threads must be positive")
+        torch.set_num_threads(a.threads)
     frames, fps = read_video(a.inp, a.max_side)
-    sysm = System(a.vfi)
+    if not frames:
+        ap.error("input video contains no decoded frames")
+    sysm = System(a.vfi, device=a.device, policy=a.policy)
     out, log = sysm.process(frames)
     write_video(a.out, out, 2 * fps)
     if a.csv:
@@ -157,6 +198,9 @@ def main():
     print(f"{len(frames)} frames in -> {len(out)} out at {2 * fps:.2f} fps; "
           f"flagged {sum('FLAGGED' in x for x in acts)}, repaired {sum('repaired' in x for x in acts)}, "
           f"not inserted {sum('NOT inserted' in x for x in acts)}")
+    print(f"Video saved: {Path(a.out).resolve()}")
+    if a.csv:
+        print(f"Decision log: {Path(a.csv).resolve()}")
 
 
 if __name__ == "__main__":

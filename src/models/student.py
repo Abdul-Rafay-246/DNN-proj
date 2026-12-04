@@ -1,7 +1,7 @@
 """Student VFI model = a structurally PRUNED RIFE that inherits the teacher's weights, + a new refinement /
 uncertainty head. Trained with distillation.
 
-Why not train from scratch (what we tried first, see NOTES_FOR_VIVA.md "Student collapse"):
+Why not train from scratch (see the pipeline guide and the archived "Student collapse" notes):
   our from-scratch student (2.1M params) collapsed to zero flow + a 50/50 blend, i.e. plain frame averaging.
   Learning to FIND correspondences between frames takes far longer than our budget allows (RIFE trains ~300 epochs
   on 8 GPUs). A 5x higher learning rate or a 10x stronger flow-distillation loss did not change that within 400 steps.
@@ -53,7 +53,7 @@ class RefineHead(nn.Module):
 
 
 class SlimRefineHead(nn.Module):
-    """Efficiency variant (added after the efficiency study, see RESULTS.md): the full head cost 1.98 GFLOPs at
+    """Efficiency variant (see docs/RESULTS.md): the full head cost 1.98 GFLOPs at
     448x256, MORE than the two flow blocks we pruned away. This one works at 1/4 resolution with 16 channels and
     2 residual blocks (~0.3 GFLOPs). Same inputs/outputs; the correction and the uncertainty map become coarser."""
 

@@ -73,8 +73,8 @@ def main():
         (src.prefix + "tri_trainlist_subset.txt") in src.zip.namelist()
     if has_subset:                                     # Colab subset zip: the subset is already chosen
         train_all = src.ids("tri_trainlist_subset.txt")
-    else:                                              # full copy (e.g. the Kaggle mirror): same rule as the Colab
-        full = src.ids("tri_trainlist.txt")            # notebook, so both routes give the identical 15,000 IDs
+    else:                                              # full copy: same rule as the original subset export
+        full = src.ids("tri_trainlist.txt")            # both routes give the identical 15,000 IDs
         train_all = sorted(random.Random(SEED).sample(full, N_TRAIN))
         sub_file = ROOT / "results" / "data_checks" / "vimeo_train_subset_ids.txt"
         sub_file.write_text("\n".join(train_all) + "\n")

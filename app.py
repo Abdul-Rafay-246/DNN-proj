@@ -59,6 +59,33 @@ def video_tab(path):
     return dst, df, summary
 
 
+def explain_frame_tab(img0, img1):
+    if img0 is None or img1 is None:
+        return None, None, None, "Upload two frames first."
+    if img0.shape != img1.shape:
+        return None, None, None, "The two frames must have the same size."
+    import torch
+    from torchvision.utils import flow_to_image
+    from src.explain_pair import explain_qc
+    result = SYS.interpolate(img0[..., :3], img1[..., :3], details=True)
+    flow = flow_to_image(torch.from_numpy(result["flow"][:2])).permute(1, 2, 0).numpy()
+    mask = (np.clip(result["mask"], 0, 1) * 255).round().astype(np.uint8)
+    overlay = None
+    if SYS.qc is not None:
+        crop, cam, diagnostic = explain_qc(SYS, img0[..., :3], img1[..., :3])
+        overlay = (np.clip(crop / 255 * .6 + cm.jet(cam)[..., :3] * .4, 0, 1) * 255).round().astype(np.uint8)
+        message = (f"QC explains the SECOND INPUT: {diagnostic['class']}, confidence {diagnostic['confidence']:.3f}. "
+                   f"CAM deletion/random-control gap: {diagnostic['faithfulness_gap']:+.3f}. "
+                   "A zero/negative gap does not support the localization on this example. ")
+        if not diagnostic["cam_nonzero"]:
+            message += "The Grad-CAM map is all zero; there is no usable localization. "
+    else:
+        message = "QC model is unavailable. "
+    message += ("Flow shows where the midpoint samples the left image. Bright blend-mask pixels favour the left image. "
+                "These maps describe model behavior; the uncertainty heatmap estimates risk and is not an attribution map.")
+    return flow, mask, overlay, message
+
+
 with gr.Blocks(title="Trustworthy frame generation") as demo:
     gr.Markdown("# Trustworthy video frame generation and bad-frame repair\n"
                 "Student model: pruned + distilled RIFE (FP16). Every generated frame comes with an uncertainty estimate; "
@@ -71,6 +98,14 @@ with gr.Blocks(title="Trustworthy frame generation") as demo:
             out, unc = gr.Image(label="generated frame"), gr.Image(label="uncertainty (bright = unsure)")
         msg = gr.Textbox(label="decision")
         go.click(frame_tab, [a, b], [out, unc, msg])
+        with gr.Accordion("Explain the model's behavior", open=False):
+            explain_go = gr.Button("Explain this pair")
+            with gr.Row():
+                flow_view = gr.Image(label="midpoint to left: flow", type="numpy")
+                mask_view = gr.Image(label="blend mask (bright = left)", type="numpy")
+                cam_view = gr.Image(label="QC Grad-CAM on second input crop/resize", type="numpy")
+            explanation = gr.Textbox(label="interpretation and diagnostic")
+            explain_go.click(explain_frame_tab, [a, b], [flow_view, mask_view, cam_view, explanation])
     with gr.Tab("Video"):
         vin = gr.Video(label="input clip (first 10 s used, downscaled to <= 720p)")
         go2 = gr.Button("Process")

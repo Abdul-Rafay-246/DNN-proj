@@ -1,0 +1,164 @@
+{
+  "20": {
+    "original": {
+      "seconds": 1.6905135920001158,
+      "clean_edit_rate": 0.047619047619047616,
+      "clean_harmful_edit_rate": 0.047619047619047616,
+      "defect_edit_recall": 0.6666666666666666,
+      "defect_improvement_rate": 0.6666666666666666,
+      "edit_precision_for_known_defects": 0.6666666666666666,
+      "input_frame_mse_before": 0.0010151090174683002,
+      "input_frame_mse_after": 0.0008010383765698256,
+      "whole_output_mse": 0.0009131382338385633,
+      "review_rate_input_frames": 0.5833333333333334,
+      "edited_input_frames": 3
+    },
+    "uncertainty_veto_only": {
+      "seconds": 1.8223689299998114,
+      "clean_edit_rate": 0.0,
+      "clean_harmful_edit_rate": 0.0,
+      "defect_edit_recall": 0.6666666666666666,
+      "defect_improvement_rate": 0.6666666666666666,
+      "edit_precision_for_known_defects": 1.0,
+      "input_frame_mse_before": 0.0010151090174683002,
+      "input_frame_mse_after": 0.0005424680907708535,
+      "whole_output_mse": 0.0006306688877923582,
+      "review_rate_input_frames": 0.5416666666666666,
+      "edited_input_frames": 2
+    },
+    "repair_veto_only": {
+      "seconds": 1.3652375870001379,
+      "clean_edit_rate": 0.0,
+      "clean_harmful_edit_rate": 0.0,
+      "defect_edit_recall": 0.6666666666666666,
+      "defect_improvement_rate": 0.6666666666666666,
+      "edit_precision_for_known_defects": 1.0,
+      "input_frame_mse_before": 0.0010151090174683002,
+      "input_frame_mse_after": 0.0005424680907708535,
+      "whole_output_mse": 0.0006306688877923582,
+      "review_rate_input_frames": 0.5416666666666666,
+      "edited_input_frames": 2
+    },
+    "adaptive": {
+      "seconds": 1.3809997580001436,
+      "clean_edit_rate": 0.0,
+      "clean_harmful_edit_rate": 0.0,
+      "defect_edit_recall": 0.6666666666666666,
+      "defect_improvement_rate": 0.6666666666666666,
+      "edit_precision_for_known_defects": 1.0,
+      "input_frame_mse_before": 0.0010151090174683002,
+      "input_frame_mse_after": 0.0005424680907708535,
+      "whole_output_mse": 0.0006306688877923582,
+      "review_rate_input_frames": 0.5416666666666666,
+      "edited_input_frames": 2
+    }
+  },
+  "21": {
+    "original": {
+      "seconds": 1.3492587169998842,
+      "clean_edit_rate": 0.047619047619047616,
+      "clean_harmful_edit_rate": 0.047619047619047616,
+      "defect_edit_recall": 0.6666666666666666,
+      "defect_improvement_rate": 0.6666666666666666,
+      "edit_precision_for_known_defects": 0.6666666666666666,
+      "input_frame_mse_before": 0.0013538606147752337,
+      "input_frame_mse_after": 0.0009801258814453224,
+      "whole_output_mse": 0.0011679057259127458,
+      "review_rate_input_frames": 0.625,
+      "edited_input_frames": 3
+    },
+    "uncertainty_veto_only": {
+      "seconds": 1.414949894000074,
+      "clean_edit_rate": 0.0,
+      "clean_harmful_edit_rate": 0.0,
+      "defect_edit_recall": 0.6666666666666666,
+      "defect_improvement_rate": 0.6666666666666666,
+      "edit_precision_for_known_defects": 1.0,
+      "input_frame_mse_before": 0.0013538606147752337,
+      "input_frame_mse_after": 0.0007333323110287893,
+      "whole_output_mse": 0.0009130623157227788,
+      "review_rate_input_frames": 0.625,
+      "edited_input_frames": 2
+    },
+    "repair_veto_only": {
+      "seconds": 1.3551192790000641,
+      "clean_edit_rate": 0.0,
+      "clean_harmful_edit_rate": 0.0,
+      "defect_edit_recall": 0.3333333333333333,
+      "defect_improvement_rate": 0.3333333333333333,
+      "edit_precision_for_known_defects": 1.0,
+      "input_frame_mse_before": 0.0013538606147752337,
+      "input_frame_mse_after": 0.0009784975848864026,
+      "whole_output_mse": 0.0011417981222621165,
+      "review_rate_input_frames": 0.6666666666666666,
+      "edited_input_frames": 1
+    },
+    "adaptive": {
+      "seconds": 1.3236153609996109,
+      "clean_edit_rate": 0.0,
+      "clean_harmful_edit_rate": 0.0,
+      "defect_edit_recall": 0.3333333333333333,
+      "defect_improvement_rate": 0.3333333333333333,
+      "edit_precision_for_known_defects": 1.0,
+      "input_frame_mse_before": 0.0013538606147752337,
+      "input_frame_mse_after": 0.0009784975848864026,
+      "whole_output_mse": 0.0011423199105960753,
+      "review_rate_input_frames": 0.6666666666666666,
+      "edited_input_frames": 1
+    }
+  },
+  "22": {
+    "original": {
+      "seconds": 1.3403935890000866,
+      "clean_edit_rate": 0.047619047619047616,
+      "clean_harmful_edit_rate": 0.047619047619047616,
+      "defect_edit_recall": 0.6666666666666666,
+      "defect_improvement_rate": 0.6666666666666666,
+      "edit_precision_for_known_defects": 0.6666666666666666,
+      "input_frame_mse_before": 0.001673477697446894,
+      "input_frame_mse_after": 0.0009782028735874821,
+      "whole_output_mse": 0.0013653981468257582,
+      "review_rate_input_frames": 0.9583333333333334,
+      "edited_input_frames": 3
+    },
+    "uncertainty_veto_only": {
+      "seconds": 1.3712140499997076,
+      "clean_edit_rate": 0.0,
+      "clean_harmful_edit_rate": 0.0,
+      "defect_edit_recall": 0.0,
+      "defect_improvement_rate": 0.0,
+      "edit_precision_for_known_defects": null,
+      "input_frame_mse_before": 0.001673477697446894,
+      "input_frame_mse_after": 0.001673477697446894,
+      "whole_output_mse": 0.002272262659274968,
+      "review_rate_input_frames": 0.9166666666666666,
+      "edited_input_frames": 0
+    },
+    "repair_veto_only": {
+      "seconds": 1.3532200849999754,
+      "clean_edit_rate": 0.0,
+      "clean_harmful_edit_rate": 0.0,
+      "defect_edit_recall": 0.0,
+      "defect_improvement_rate": 0.0,
+      "edit_precision_for_known_defects": null,
+      "input_frame_mse_before": 0.001673477697446894,
+      "input_frame_mse_after": 0.001673477697446894,
+      "whole_output_mse": 0.002272262659274968,
+      "review_rate_input_frames": 0.9166666666666666,
+      "edited_input_frames": 0
+    },
+    "adaptive": {
+      "seconds": 1.2421633869998914,
+      "clean_edit_rate": 0.0,
+      "clean_harmful_edit_rate": 0.0,
+      "defect_edit_recall": 0.0,
+      "defect_improvement_rate": 0.0,
+      "edit_precision_for_known_defects": null,
+      "input_frame_mse_before": 0.001673477697446894,
+      "input_frame_mse_after": 0.001673477697446894,
+      "whole_output_mse": 0.002273419778035493,
+      "review_rate_input_frames": 0.9166666666666666,
+      "edited_input_frames": 0
+    }
+  }
+}

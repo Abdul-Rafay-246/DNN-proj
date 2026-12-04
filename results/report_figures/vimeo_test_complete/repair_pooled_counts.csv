@@ -1,0 +1,5 @@
+policy,clean_frames,defect_frames,harmful_clean_edits,improved_defects,clean_harmful_edit_rate,defect_improvement_rate,defect_edit_recall,edit_precision_for_known_defects
+original,63,9,3,6,0.047619047619047616,0.6666666666666666,0.6666666666666666,0.6666666666666666
+uncertainty_veto_only,63,9,0,4,0.0,0.4444444444444444,0.4444444444444444,1.0
+repair_veto_only,63,9,0,3,0.0,0.3333333333333333,0.3333333333333333,1.0
+adaptive,63,9,0,3,0.0,0.3333333333333333,0.3333333333333333,1.0

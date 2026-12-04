@@ -1,4 +1,4 @@
-.venv/
+venv/
 data/raw/
 data/processed/
 # checkpoints: everything is ignored (1.7 GB of training saves) EXCEPT the 3 small weight files the web app needs
@@ -15,3 +15,4 @@ checkpoints/qc_ce_s0/*
 __pycache__/
 *.pyc
 results/runs/*/ckpt*.pt
+videos/

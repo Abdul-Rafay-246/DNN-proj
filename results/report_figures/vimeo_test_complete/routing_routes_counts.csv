@@ -1,0 +1,12 @@
+method,average,duplicate,farneback,slim_raw,static_blend,student,student_raw
+duplicate,0,3782,0,0,0,0,0
+average,3782,0,0,0,0,0,0
+farneback,0,0,3782,0,0,0,0
+student,0,0,0,0,0,0,3782
+slim,0,0,0,3782,0,0,0
+student_policy,0,0,0,0,0,3782,0
+adaptive,0,0,0,0,0,3782,0
+no_static,0,0,0,0,0,3782,0
+global_only,0,0,0,0,1,3781,0
+no_cut,0,0,0,0,0,3782,0
+no_uncertainty,0,0,0,0,0,3782,0

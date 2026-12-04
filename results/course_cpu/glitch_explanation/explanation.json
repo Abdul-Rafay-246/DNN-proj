@@ -1,0 +1,65 @@
+{
+  "git": "978c647-dirty",
+  "source": "results/course_cpu/repair_fixtures/heldout_seed20.mp4",
+  "video_index": 12,
+  "shape": [
+    180,
+    320,
+    3
+  ],
+  "qc": {
+    "explained_input": "second endpoint frame (not the generated midpoint)",
+    "class": "compression",
+    "confidence": 0.44556599855422974,
+    "probabilities": {
+      "clean": 0.11048198491334915,
+      "frozen": 0.0043025510385632515,
+      "blur": 0.00022955224267207086,
+      "compression": 0.44556599855422974,
+      "glitch": 0.43941986560821533
+    },
+    "cam_nonzero": true,
+    "masked_fraction": 0.19999601403061223,
+    "top_cam_probability_drop": 0.2692601680755615,
+    "random_probability_drop": 0.44501955196028575,
+    "faithfulness_gap": -0.17575938388472423,
+    "difference_channel_probability_drop": 0.44550350308418274,
+    "interpretation": "A nonzero map and positive faithfulness gap support this one-example localization. Zero maps/negative gaps are reported, not hidden. Masking is an artificial intervention, not proof of causality."
+  },
+  "interpolation": {
+    "u": 0.021295595914125443,
+    "decision": "flag",
+    "tau_flag": 0.012745370157063007,
+    "tau_reject": 0.022771323099732413,
+    "uncertainty_is_not_attribution": true
+  },
+  "routing": {
+    "u": 0.021295595914125443,
+    "decision": "flag",
+    "route": "student",
+    "reason": "motion requires the learned model",
+    "neural_calls": 1,
+    "global_change": 0.02961335889995098,
+    "max_tile_change": 0.23823247849941254,
+    "hist_distance": 0.06822916865348816
+  },
+  "vfi_sensitivity": {
+    "values": [
+      [
+        0.02661365270614624,
+        0.03855473920702934
+      ],
+      [
+        0.025951888412237167,
+        0.04390840604901314
+      ]
+    ],
+    "output_roi_fraction": [
+      0.25,
+      0.25,
+      0.75,
+      0.75
+    ],
+    "meaning": "MAE change in central output ROI after masking each input tile in both endpoints; sensitivity, not ground-truth error"
+  }
+}
