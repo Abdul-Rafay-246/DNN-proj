@@ -1,0 +1,11 @@
+{
+  "indices": [
+    0,
+    945,
+    1890,
+    2835,
+    3781
+  ],
+  "selection": "fixed evenly spaced cache indices; independent of scores",
+  "scope": "five visual baseline comparisons; no model/policy selection; extra display inference excluded from latency"
+}

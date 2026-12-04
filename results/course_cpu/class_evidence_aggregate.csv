@@ -1,0 +1,5 @@
+method,clean_frames,harmful_clean_edits,bad_frames,improved_bad_frames
+adaptive,63,0,9,3
+original,63,3,9,6
+repair_veto_only,63,0,9,3
+uncertainty_veto_only,63,0,9,4

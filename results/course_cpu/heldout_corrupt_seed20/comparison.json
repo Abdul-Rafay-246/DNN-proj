@@ -1,0 +1,98 @@
+{
+  "git": "978c647-dirty",
+  "input": "results/course_cpu/repair_fixtures/heldout_seed20.mp4",
+  "reference": "results/course_cpu/repair_fixtures/heldout_seed20_reference_2x.mp4",
+  "scope": "synthetic clip; known corruption indices; reference independently H.264 encoded",
+  "fps": 6.0,
+  "frames": 24,
+  "resolution": [
+    180,
+    320
+  ],
+  "bad_frames": [
+    4,
+    13,
+    22
+  ],
+  "threads": 4,
+  "policy": {
+    "static_threshold": 0.003,
+    "cut_change_threshold": 0.2,
+    "cut_hist_threshold": 0.65,
+    "tiles": 8,
+    "static_shortcut": true,
+    "spatial_guard": true,
+    "cut_guard": true,
+    "uncertainty_guard": true,
+    "veto_uncertain_repairs": true,
+    "repair_evidence_guard": true,
+    "repair_residual_threshold": 2.0,
+    "freeze_match_threshold": 0.001
+  },
+  "timer_scope": "QC + repair + all midpoint generation, excluding loading/decoding/encoding/metrics",
+  "policy_sha256": "155ff1f4af839466947ee8cae90791503621d487877c7c077a5ef84b5c935152",
+  "manifest_sha256": "4752fc8574d0f9a6f90d72a5d77195111e41655554791a980014e60d62f733fe",
+  "implementation_sha256": {
+    "src/adaptive.py": "104365a2d877ec8a1916586c45e6f646ed56dd1f173296c6cd055b43555c6fbc",
+    "src/pipeline.py": "3cd288a2721f3a3c5073e428daa6f268a0849f7c09095d420a71a46b98b3bfcc",
+    "checkpoints/final_s0/best.pt": "5276913c0b5263f59aa22bf52865d129511de58f7d36d8c3dd69ddc9fd47184c",
+    "checkpoints/qc_ce_s0/best.pt": "71ffd877ae0c3855bd36b7c6652220373222a7427cb1eb6a8e072bcde09760d4"
+  },
+  "experiment_code_sha256": "e65f0e8fc4933c5b1558731ff443aafe422c4ae2b033917f59cc961ac354e4d0",
+  "input_sha256": "720aae739f27fff0226205a98e8f93d5a99dde2c2c63b88a54d9db246428b374",
+  "reference_sha256": "ad42c8298338bb5224d37faeece84a8c0fa720f136a1a840cef6e8303964a939",
+  "variants": {
+    "original": {
+      "seconds": 1.6905135920001158,
+      "clean_edit_rate": 0.047619047619047616,
+      "clean_harmful_edit_rate": 0.047619047619047616,
+      "defect_edit_recall": 0.6666666666666666,
+      "defect_improvement_rate": 0.6666666666666666,
+      "edit_precision_for_known_defects": 0.6666666666666666,
+      "input_frame_mse_before": 0.0010151090174683002,
+      "input_frame_mse_after": 0.0008010383765698256,
+      "whole_output_mse": 0.0009131382338385633,
+      "review_rate_input_frames": 0.5833333333333334,
+      "edited_input_frames": 3
+    },
+    "uncertainty_veto_only": {
+      "seconds": 1.8223689299998114,
+      "clean_edit_rate": 0.0,
+      "clean_harmful_edit_rate": 0.0,
+      "defect_edit_recall": 0.6666666666666666,
+      "defect_improvement_rate": 0.6666666666666666,
+      "edit_precision_for_known_defects": 1.0,
+      "input_frame_mse_before": 0.0010151090174683002,
+      "input_frame_mse_after": 0.0005424680907708535,
+      "whole_output_mse": 0.0006306688877923582,
+      "review_rate_input_frames": 0.5416666666666666,
+      "edited_input_frames": 2
+    },
+    "repair_veto_only": {
+      "seconds": 1.3652375870001379,
+      "clean_edit_rate": 0.0,
+      "clean_harmful_edit_rate": 0.0,
+      "defect_edit_recall": 0.6666666666666666,
+      "defect_improvement_rate": 0.6666666666666666,
+      "edit_precision_for_known_defects": 1.0,
+      "input_frame_mse_before": 0.0010151090174683002,
+      "input_frame_mse_after": 0.0005424680907708535,
+      "whole_output_mse": 0.0006306688877923582,
+      "review_rate_input_frames": 0.5416666666666666,
+      "edited_input_frames": 2
+    },
+    "adaptive": {
+      "seconds": 1.3809997580001436,
+      "clean_edit_rate": 0.0,
+      "clean_harmful_edit_rate": 0.0,
+      "defect_edit_recall": 0.6666666666666666,
+      "defect_improvement_rate": 0.6666666666666666,
+      "edit_precision_for_known_defects": 1.0,
+      "input_frame_mse_before": 0.0010151090174683002,
+      "input_frame_mse_after": 0.0005424680907708535,
+      "whole_output_mse": 0.0006306688877923582,
+      "review_rate_input_frames": 0.5416666666666666,
+      "edited_input_frames": 2
+    }
+  }
+}

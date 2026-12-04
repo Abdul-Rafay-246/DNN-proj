@@ -1,0 +1,10 @@
+{
+  "tau": 0.012745370157063007,
+  "tau_flag": 0.012745370157063007,
+  "tau_reject": 0.022771323099732413,
+  "chosen_on": "vimeo_val",
+  "flag_frac_on_val": 0.2,
+  "reject_quantile_on_val": 0.99,
+  "definition": "u = mean predicted Laplace b of the frame; flag if u > tau_flag; do not insert (blend fallback) if u > tau_reject",
+  "git": "9689a09-dirty"
+}

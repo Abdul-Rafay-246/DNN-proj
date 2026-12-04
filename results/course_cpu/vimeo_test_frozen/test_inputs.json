@@ -1,0 +1,27 @@
+{
+  "split": "vimeo_test",
+  "triplets": 3782,
+  "native_resolution": [
+    448,
+    256
+  ],
+  "test_source_groups": 78,
+  "validation_source_groups": 4,
+  "validation_test_exact_id_overlap": 0,
+  "validation_test_source_group_overlap": [
+    "00012",
+    "00030",
+    "00076",
+    "00077"
+  ],
+  "checks": "RGB uint8 frame header, contiguous triplet indices, bounds, unique IDs and metadata counts passed",
+  "interpretation": "official in-distribution Vimeo test; not a newly source-disjoint or shifted benchmark",
+  "frozen_policy_sha256": "0670eac8010aca67cc8676385c3ffa2408f406416baf16a5b45891cbac60b52b",
+  "test_ids_sha256": "9c73adc46150a0b085c3e0b81cab73c6bc3ab044e6f1da042d3d2e112128bf2a",
+  "validation_ids_sha256": "914df56fc3d8db61fd0f2f1811e68105386a5317756bb15ed584c78af88e4d99",
+  "saved_train_pool_ids": 15000,
+  "inferred_train_ids": 14219,
+  "saved_train_pool_test_exact_overlap": 0,
+  "inferred_train_test_source_group_overlap": 73,
+  "saved_train_pool_sha256": "6e11b2f52f3b102bafb29bcf84f28488d9681c311e45999555ad123d9b4fd8ba"
+}

@@ -1,7 +1,0 @@
-{
-  "chosen_loss": "qc_ce",
-  "model": "qc_ce_s0",
-  "temperature": 0.925449788570404,
-  "reject_conf_threshold": 0.0,
-  "git": "9689a09-dirty"
-}

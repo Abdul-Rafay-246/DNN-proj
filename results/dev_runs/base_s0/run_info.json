@@ -1,9 +1,0 @@
-{
-  "run": "base_s0",
-  "started": "2026-12-01T17:02:04",
-  "git": "8816d5a",
-  "torch": "2.11.0+cu128",
-  "cuda": "12.8",
-  "gpu": "NVIDIA GeForce RTX 5060 Laptop GPU",
-  "os": "Windows-10-10.0.26300-SP0"
-}

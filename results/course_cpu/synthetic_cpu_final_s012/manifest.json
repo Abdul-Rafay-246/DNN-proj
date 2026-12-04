@@ -1,0 +1,175 @@
+{
+  "started": "2026-12-03T23:16:24.875219+05:00",
+  "git": "978c647-dirty",
+  "arguments": {
+    "split": "synthetic",
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "n": 30,
+    "width": 192,
+    "height": 128,
+    "threads": 4,
+    "repeats": 3,
+    "warmup": 2,
+    "methods": [
+      "duplicate",
+      "average",
+      "farneback",
+      "student",
+      "slim",
+      "student_policy",
+      "adaptive",
+      "no_static",
+      "global_only",
+      "no_cut",
+      "no_uncertainty"
+    ],
+    "policy": "/media/sel68/New_Volume/GitHub/DNN-proj/configs/adaptive_cpu.json",
+    "vfi": "/media/sel68/New_Volume/GitHub/DNN-proj/checkpoints/final_s0/best.pt",
+    "slim": "/media/sel68/New_Volume/GitHub/DNN-proj/checkpoints/final_slim_w075_s0/best.pt",
+    "output": "results/course_cpu/synthetic_cpu_final_s012"
+  },
+  "policy": {
+    "static_threshold": 0.003,
+    "cut_change_threshold": 0.2,
+    "cut_hist_threshold": 0.65,
+    "tiles": 8,
+    "static_shortcut": true,
+    "spatial_guard": true,
+    "cut_guard": true,
+    "uncertainty_guard": true,
+    "veto_uncertain_repairs": true,
+    "repair_evidence_guard": true,
+    "repair_residual_threshold": 2.0,
+    "freeze_match_threshold": 0.001
+  },
+  "policy_sha256": "155ff1f4af839466947ee8cae90791503621d487877c7c077a5ef84b5c935152",
+  "student_sha256": "5276913c0b5263f59aa22bf52865d129511de58f7d36d8c3dd69ddc9fd47184c",
+  "slim_sha256": "36b9f62319e699b5ed4977512bff5d46f6b5afb99cb42bfbbca10bede687638c",
+  "experiment_code_sha256": "a1b3bb09dcdb9571d3c8a3c0d07605624253fe8dd81d5713890f59af4ade3bff",
+  "implementation_sha256": {
+    "src/adaptive.py": "104365a2d877ec8a1916586c45e6f646ed56dd1f173296c6cd055b43555c6fbc",
+    "src/baselines.py": "c7d6931ac38fce892f7b7b2b73d08f0416bbf1b8bc2a29c05a12f3b5bc745675",
+    "src/pipeline.py": "3cd288a2721f3a3c5073e428daa6f268a0849f7c09095d420a71a46b98b3bfcc",
+    "src/models/student.py": "9d809a853c87a1713d36e256ef73437e5495a48eb245c84ad88aca88eadcaea6",
+    "src/models/teacher.py": "4148cda51d5c65b5d548d0c912e73b456b3ec5b5153077e4260aeb0e85ae7fde"
+  },
+  "python": "3.10.12 (main, Mar  3 2026, 11:56:32) [GCC 11.4.0]",
+  "torch": "2.11.0+cpu",
+  "numpy": "2.2.6",
+  "opencv": "5.1.0",
+  "platform": "Linux-6.16.3-76061603-generic-x86_64-with-glibc2.35",
+  "processor": "x86_64",
+  "device": "cpu",
+  "threads": 4,
+  "seed_semantics": "independent synthetic content or validation sampling, not training",
+  "timer_scope": "RGB uint8 inputs -> emitted RGB uint8 midpoint; routing, transfers and model included; loading/I-O/metrics excluded",
+  "quality_scope": "all examples including rejected-frame duplicate fallbacks; raw student/slim reported separately",
+  "params_student": 3945476,
+  "params_slim": 2272468,
+  "synthetic_only": true,
+  "status": "complete",
+  "cases": 33,
+  "measurements": 363,
+  "routes": {
+    "duplicate": {
+      "duplicate": 33
+    },
+    "average": {
+      "average": 33
+    },
+    "farneback": {
+      "farneback": 33
+    },
+    "student": {
+      "student_raw": 33
+    },
+    "slim": {
+      "slim_raw": 33
+    },
+    "student_policy": {
+      "student": 33
+    },
+    "adaptive": {
+      "static_blend": 3,
+      "student": 27,
+      "cut_hold": 3
+    },
+    "no_static": {
+      "student": 30,
+      "cut_hold": 3
+    },
+    "global_only": {
+      "static_blend": 6,
+      "student": 24,
+      "cut_hold": 3
+    },
+    "no_cut": {
+      "static_blend": 3,
+      "student": 30
+    },
+    "no_uncertainty": {
+      "static_blend": 3,
+      "student": 27,
+      "cut_hold": 3
+    }
+  },
+  "dominated_on_nonstatic_noncut": {
+    "adaptive": true,
+    "average": false,
+    "duplicate": false,
+    "farneback": false,
+    "global_only": true,
+    "no_cut": true,
+    "no_static": true,
+    "no_uncertainty": true,
+    "slim": true,
+    "student": true,
+    "student_policy": true
+  },
+  "failure_cases": [
+    {
+      "case": "synthetic_s0_low_light",
+      "psnr": 11.868436813354492,
+      "route": "student",
+      "decision": "reject",
+      "panel": "failures/failure_01.png",
+      "diagnosis": "Inspect the error panel and condition; cause/fix requires human review."
+    },
+    {
+      "case": "synthetic_s1_low_light",
+      "psnr": 11.90721321105957,
+      "route": "student",
+      "decision": "reject",
+      "panel": "failures/failure_02.png",
+      "diagnosis": "Inspect the error panel and condition; cause/fix requires human review."
+    },
+    {
+      "case": "synthetic_s2_low_light",
+      "psnr": 12.347626686096191,
+      "route": "student",
+      "decision": "flag",
+      "panel": "failures/failure_03.png",
+      "diagnosis": "Inspect the error panel and condition; cause/fix requires human review."
+    },
+    {
+      "case": "synthetic_s2_rotation",
+      "psnr": 15.12265682220459,
+      "route": "student",
+      "decision": "reject",
+      "panel": "failures/failure_04.png",
+      "diagnosis": "Inspect the error panel and condition; cause/fix requires human review."
+    },
+    {
+      "case": "synthetic_s2_noise",
+      "psnr": 15.370458602905273,
+      "route": "student",
+      "decision": "reject",
+      "panel": "failures/failure_05.png",
+      "diagnosis": "Inspect the error panel and condition; cause/fix requires human review."
+    }
+  ]
+}
