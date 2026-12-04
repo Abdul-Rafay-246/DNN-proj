@@ -23,7 +23,7 @@ from pathlib import Path
 
 # Train list: the paper reports 51,312 triplets, but the list file we checked (Kaggle mirror of the full official set,
 # with the original CSAIL readme) has 51,313 well-formed, unique, sorted IDs. Accepted by the team on 2026-12-01 and
-# recorded in RESULTS.md Limitations. The other checks (images, sizes, no train/test overlap) are unchanged.
+# recorded in docs/RESULTS.md Limitations. Other integrity checks are unchanged.
 EXPECTED = {"tri_trainlist.txt": 51313, "tri_testlist.txt": 3782}
 SIZE = (448, 256)
 ROOT = Path(__file__).resolve().parents[1]

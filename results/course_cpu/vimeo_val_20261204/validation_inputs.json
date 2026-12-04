@@ -1,0 +1,19 @@
+{
+  "split": "vimeo_val",
+  "n_triplets": 781,
+  "native_resolution": [
+    448,
+    256
+  ],
+  "unique_ids": 781,
+  "clip_groups": [
+    "00012",
+    "00030",
+    "00076",
+    "00077"
+  ],
+  "cache_checks": "RGB uint8 shape, triplet bounds, contiguous frame indices, unique IDs and metadata counts passed",
+  "uncertainty_sha256": "7befdc6c0bb27bbdc9aea904d378c83991160e49a8076b729d5557cec8014182",
+  "test_data_opened": false,
+  "scope": "midpoint interpolation and policy routing; QC repair is not evaluated by triplets"
+}

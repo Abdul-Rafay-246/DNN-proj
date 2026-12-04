@@ -1,1 +1,0 @@
-QC runs trained with bf16 autocast. 3 of 7 attempts crashed with 'Fatal Python error: Aborted' in loss.backward()/opt.step() (native abort, likely bf16 depthwise-conv backward on sm_120). Archived; all QC runs re-trained in FP32 (see NOTES_FOR_VIVA.md).

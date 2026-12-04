@@ -1,0 +1,340 @@
+{
+  "sources": [
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/scripts/visualize_new_run.py",
+      "sha256": "4a929a454eb1a0d98bf011f5d871eb63eb6fe2a695d14ae0293492f5030f7e1e"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/course_cpu/synthetic_cpu_final_s012/manifest.json",
+      "sha256": "0b9098383343a3890e1dc65939d360ce6e004eed9a14b84167dda313b7648965"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/course_cpu/synthetic_cpu_final_s012/per_pair.csv",
+      "sha256": "7516859fe434717362797ece2b0caeddba5563f6c0f2ba109ed8fb3bd230bc9b"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/course_cpu/heldout_corrupt_seed20/comparison.json",
+      "sha256": "895347a8324cb6b5f8f98b1dc1e5a70558ebf52c753240a2ac74a49091b520f0"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/course_cpu/heldout_corrupt_seed20/original_input_metrics.csv",
+      "sha256": "6972d478406450c952fa860e4154028ff64848e4de30d3e4647b9233059ae369"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/course_cpu/heldout_corrupt_seed20/uncertainty_veto_only_input_metrics.csv",
+      "sha256": "d6fe77a4bab85ff6fb71d291b65d5bbeac18a35538645033f88b18761dee8a26"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/course_cpu/heldout_corrupt_seed20/repair_veto_only_input_metrics.csv",
+      "sha256": "d6fe77a4bab85ff6fb71d291b65d5bbeac18a35538645033f88b18761dee8a26"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/course_cpu/heldout_corrupt_seed20/adaptive_input_metrics.csv",
+      "sha256": "d6fe77a4bab85ff6fb71d291b65d5bbeac18a35538645033f88b18761dee8a26"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/course_cpu/heldout_corrupt_seed21/comparison.json",
+      "sha256": "e4f0bf1de91cee299642ef4d132eec81126ce668f8b884a72c1aba6a47a089b6"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/course_cpu/heldout_corrupt_seed21/original_input_metrics.csv",
+      "sha256": "393c1a702b9707f21d146b760db914f3a81c3d46438c1e87b5d2813ce56eb030"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/course_cpu/heldout_corrupt_seed21/uncertainty_veto_only_input_metrics.csv",
+      "sha256": "83e27f07ba166f8dffc408f5ce2036862287fb6da5e6e89bef4331fba28813cf"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/course_cpu/heldout_corrupt_seed21/repair_veto_only_input_metrics.csv",
+      "sha256": "7f1d1fb58e7abd24e3adc8768d53e2c1bc0a48595f35e750d07f8dd218518f09"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/course_cpu/heldout_corrupt_seed21/adaptive_input_metrics.csv",
+      "sha256": "7f1d1fb58e7abd24e3adc8768d53e2c1bc0a48595f35e750d07f8dd218518f09"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/course_cpu/heldout_corrupt_seed22/comparison.json",
+      "sha256": "1fc65d0d6a66eff1b3a87857b2f4e08032c828b8fd97fb92893111a9c94461b2"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/course_cpu/heldout_corrupt_seed22/original_input_metrics.csv",
+      "sha256": "1807ff7295578257ef1fa99143c0dbfe151a113905a2ee6096388de00d356bf1"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/course_cpu/heldout_corrupt_seed22/uncertainty_veto_only_input_metrics.csv",
+      "sha256": "e63b0cbd794179e76312b269a44e9646267a7ef2bf4635d2951450258df5bf74"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/course_cpu/heldout_corrupt_seed22/repair_veto_only_input_metrics.csv",
+      "sha256": "e63b0cbd794179e76312b269a44e9646267a7ef2bf4635d2951450258df5bf74"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/course_cpu/heldout_corrupt_seed22/adaptive_input_metrics.csv",
+      "sha256": "e63b0cbd794179e76312b269a44e9646267a7ef2bf4635d2951450258df5bf74"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/abl_crop128_s0/metrics.json",
+      "sha256": "b68cac1c557c90a89c980a08265a143c8f11c61200ac427a3dd5ded94f9a9f38"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/abl_crop128_s0/config.yaml",
+      "sha256": "083bf7a5174ba19a17786794623f46eceda1a40e6127f42b88f4a627844058ef"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/abl_crop128_s0/run_info.json",
+      "sha256": "b6c9c92e34c3733af6d6e09a6d9bd11f7f959f353e7808ce1a5996569d0a400b"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/abl_crop128_s1/metrics.json",
+      "sha256": "3b2c304ce7e538f6f00e67d023d1d76463a768110743bccb38daafe773daa83d"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/abl_crop128_s1/config.yaml",
+      "sha256": "d7cdf0f7d0238698f48fe1724393bfd4410117976312d247faf9e82a572ca661"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/abl_crop128_s1/run_info.json",
+      "sha256": "b1d10feb3650939377952810d7aea1bc3d5f9ebac3dc36a94d92bbc39bafe839"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/abl_crop128_s2/metrics.json",
+      "sha256": "75117ba9f9f40d9e1ef62170761417c01f8ee69edad891a3295254c681bd09e4"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/abl_crop128_s2/config.yaml",
+      "sha256": "5c2eab30a2daefaeac8ac12afdb203a9a1fb312b455b241e3dc0a7059ef90a9b"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/abl_crop128_s2/run_info.json",
+      "sha256": "c83fcfbfb4f86e4cab21a7d79022438949f6da81000d4e4f3c37f101bf504801"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/abl_loss_l1_s0/metrics.json",
+      "sha256": "bbd9c362aa2b3bf637725fd3235fb312adaeef1b73a31e7463a000570381fbe9"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/abl_loss_l1_s0/config.yaml",
+      "sha256": "acd9dc5a5d41791c8767ee8301ffebfa74cb24edd97f0644c15c735c11beb958"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/abl_loss_l1_s0/run_info.json",
+      "sha256": "4d052278096fee3159105ee4391e4e328f78a23d15b2a4e081ab873d0a4639e4"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/abl_loss_l1_s1/metrics.json",
+      "sha256": "07b086cd0f2030387b20dd2f4e34dd3e714b613277c0f4ca555e2ce22ebd7de7"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/abl_loss_l1_s1/config.yaml",
+      "sha256": "2e352205bf14fb686c39e0faaf2f1c4911070d1c54c4e2cdee3f637e58970e16"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/abl_loss_l1_s1/run_info.json",
+      "sha256": "d3d707a0f602a7f909eb08d15ada8599599196ddf9138ca15a4cbbdd2336bbdf"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/abl_loss_l1_s2/metrics.json",
+      "sha256": "eee9c47d0befe32329300ff8f69ed8c9bbfa0e639166597a03577d40a3ffce4b"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/abl_loss_l1_s2/config.yaml",
+      "sha256": "8327d517418ffc1ec03392e01d7edbab46d1ca0c4a96ba76d0f040ef01bf46a0"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/abl_loss_l1_s2/run_info.json",
+      "sha256": "203f36a416a06b3d3d791450e803ec602f6caf99ce068ba10c946fc9b2a8ad6f"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/abl_no_aug_s0/metrics.json",
+      "sha256": "b0046371aa260aa469290ebafcb5929da9f3dc95af63659d4d8b34730ca88cea"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/abl_no_aug_s0/config.yaml",
+      "sha256": "378796ee91a2132bb0b009075ba801addea02f5732a94eb722729915012ef20b"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/abl_no_aug_s0/run_info.json",
+      "sha256": "401dcab664e47757893c447cf917e676896b03cba45af00396a52ecc01f3315a"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/abl_no_aug_s1/metrics.json",
+      "sha256": "a6e4beb1bfccf0827b13be155e46fc71e0843929d2f329732799d9df6dd866d6"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/abl_no_aug_s1/config.yaml",
+      "sha256": "063d0d7d25b081e9d22589c812f304d5a8df8737f69600ab50d34480ab562c74"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/abl_no_aug_s1/run_info.json",
+      "sha256": "6abe4864b6136407a5871b6498b80133ddedcc45d2401f631ff5bd6dd9fa7f9b"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/abl_no_aug_s2/metrics.json",
+      "sha256": "bc9137c2ee454f4f9b1dafb149b337bae425fc4d82569a9b8e60a9cd2a5182b8"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/abl_no_aug_s2/config.yaml",
+      "sha256": "5e56ae6c6fad77a5591ec1bbe5371b5fdc70d92e7cf3411b7bf6c5568704971d"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/abl_no_aug_s2/run_info.json",
+      "sha256": "f271db3dda71bb3d77de491b5a01b76c6e787b22981fb18bd24c555227e2f229"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/abl_no_distill_s0/metrics.json",
+      "sha256": "16294317284c4a2859528ccd3f54a31a2f1cf8bc37b7808f3aa8283c373b9871"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/abl_no_distill_s0/config.yaml",
+      "sha256": "bf4ee19779564703dd3b70bde20b54fe0a00fae886844f0c77026503a8edeebe"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/abl_no_distill_s0/run_info.json",
+      "sha256": "f0ea405fe378bbb166f690195d6fe34aacadb1e4a0d1a427fc87e18e524e17d3"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/abl_no_distill_s1/metrics.json",
+      "sha256": "325f76dc04f7cd662b72b0a9759e716e3364df42d1dcb46046ed13a63ba436e8"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/abl_no_distill_s1/config.yaml",
+      "sha256": "38ae4ecb64a1871278c33ba8230745d365f6b0b3b205c12d484bef880cda64e6"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/abl_no_distill_s1/run_info.json",
+      "sha256": "e698c3e44a51da2354f8925e823585d14b9f5d11e938e97704a1b8b79db8b76b"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/abl_no_distill_s2/metrics.json",
+      "sha256": "af1ea291870e231747c89c663bd05d1505c574da4d91b9f801875ee8caee52fd"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/abl_no_distill_s2/config.yaml",
+      "sha256": "5d994e62b63fc5d250a43fda8295699a3669bb1e99d904b33ae3e11287d438af"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/abl_no_distill_s2/run_info.json",
+      "sha256": "2e32072f8b763e91799eea92372efcb68eed0980cc5613477d80481568d0578e"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/base_s0/metrics.json",
+      "sha256": "5f12f2af0f65d2be780f143cc88deb0fd870598832c6914962c624e5fd6b918f"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/base_s0/config.yaml",
+      "sha256": "6727b3b5232d5f58e524a489e926c73770d0e6db6be5abda8d4489f5cb8bff8a"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/base_s0/run_info.json",
+      "sha256": "890ccb5a8305e5c33e714476eaea5c029566543fb4831620b428bd934e86ddb5"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/base_s1/metrics.json",
+      "sha256": "40433adce858967a5827b1a2923f09962013a50f19e37afd05cb304c4bca258a"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/base_s1/config.yaml",
+      "sha256": "a0c516499dac52a3cefa23c1f0760ed4c6f3e312b9c3534ac12bdf3480ac60eb"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/base_s1/run_info.json",
+      "sha256": "519fd394527e0ca835efdf97d36713de99e9a377fe16b4ddb3fc642b49c7359d"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/base_s2/metrics.json",
+      "sha256": "d55ab0c97c2f2db2d2b1673888d7b0a41cc6026fa49255326155c79d7d55a041"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/base_s2/config.yaml",
+      "sha256": "8dc313bdca46c92c595ea765c056283f71f1cd0fabf8fc2b9a5924c2c914fea2"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/runs/base_s2/run_info.json",
+      "sha256": "354f12a6604bc3b17d30593e85b37f49bd5aae96c6cc15125f245e239851d944"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/eval/summary.json",
+      "sha256": "67f0ed2fc8fa4e74eb6094bcdfe252391e449eede258f8b2fc7a0b31300cfe65"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/qc/qc_results_final.json",
+      "sha256": "a84573fc5d802b37fd8fcfc4ed96157cf4b8cd15552a2139124fa2089942c1aa"
+    },
+    {
+      "path": "/media/sel68/New_Volume/GitHub/DNN-proj/results/efficiency.json",
+      "sha256": "48d0455f11e192367426fdf5e340538719f1b21dd982add6a7181fa8b6d8fc7e"
+    }
+  ],
+  "figures": [
+    {
+      "name": "routing_quality_latency",
+      "caption": "Static and cut fixtures excluded; actual emitted fallbacks are scored. Error bars are sample SD across content/sampling-seed means, not training uncertainty. Latency uses each pair's median timing repeat."
+    },
+    {
+      "name": "routing_pareto",
+      "caption": "Static and cut fixtures excluded; actual emitted fallbacks are scored. The key lists every operating point without overlapping labels. Dominance is computed on point means."
+    },
+    {
+      "name": "condition_psnr",
+      "caption": "All conditions included, averaged over content/sampling seeds. Perfect static matches can inflate PSNR; cut ground truth is a declared left-hold convention."
+    },
+    {
+      "name": "condition_latency",
+      "caption": "All conditions included, averaged over content/sampling seeds. Perfect static matches can inflate PSNR; cut ground truth is a declared left-hold convention."
+    },
+    {
+      "name": "condition_neural_calls",
+      "caption": "All conditions included, averaged over content/sampling seeds. Perfect static matches can inflate PSNR; cut ground truth is a declared left-hold convention."
+    },
+    {
+      "name": "condition_psnr_gain_over_existing_policy",
+      "caption": "Paired per-condition PSNR differences relative to student_policy. Positive values favour the row method; zero identifies equal quality. Static/cut conventions are excluded."
+    },
+    {
+      "name": "routing_routes",
+      "caption": "Observed frequencies on the declared fixture mixture. Routes concern midpoint generation, excluding QC-requested repair calls."
+    },
+    {
+      "name": "routing_decisions",
+      "caption": "Observed frequencies on the declared fixture mixture. Routes concern midpoint generation, excluding QC-requested repair calls."
+    },
+    {
+      "name": "repair_preservation_tradeoff",
+      "caption": "Frame counts are pooled across supplied clips, with explicit denominators. Undefined recall/precision is left undefined. Known-defect edit precision does not establish that an edit improves the defect."
+    },
+    {
+      "name": "repair_quality_review_runtime",
+      "caption": "Each point is one supplied fixture, not a timing repetition. Reference videos are independently encoded. Runtime excludes loading, decoding, encoding and metrics. Larger review workload and changed quality must be considered alongside source preservation."
+    },
+    {
+      "name": "training_ablations",
+      "caption": "Independent training seeds; fixed 1500 iterations. Dots show runs; diamonds and bars show mean and sample SD. Higher PSNR/SSIM and lower LPIPS are preferred. Source provenance is explicit; these are not newly executed training runs."
+    },
+    {
+      "name": "training_validation_progress",
+      "caption": "Thin lines are individual training seeds; thick lines are means at recorded checkpoints. Fixed-subset checkpoint scores differ from final full-validation scores. No unrecorded training-loss curve is invented."
+    },
+    {
+      "name": "natural_baselines",
+      "caption": "Saved raw-prediction comparisons on vimeo_val only, using the shared metric implementation. LPIPS is lower-better. This is separate from frozen-policy emitted-output scoring. Full dataset evaluation seconds are not per-frame latency."
+    },
+    {
+      "name": "qc_confusion",
+      "caption": "Counts and row-normalized recall by true defect class. Shifted footage/corruptions are separate from ID and validation."
+    },
+    {
+      "name": "qc_shift_calibration",
+      "caption": "Saved QC metrics after temperature scaling. ECE is lower-better; macro-F1/recall are higher-better. The dashed targets are project requirements, not inferred confidence intervals. ECE summaries cannot reconstruct a reliability curve; use the original qc_calibration*.png outputs for reliability bins."
+    },
+    {
+      "name": "model_efficiency",
+      "caption": "Saved GPU efficiency study, separate from CPU routing. Quality uses validation FP16 autocast; latency uses pure FP16 at 720p. Read the original study for that precision distinction. Single model variants have no invented seed error bars."
+    }
+  ],
+  "notes": [
+    "Routing source: /media/sel68/New_Volume/GitHub/DNN-proj/results/course_cpu/synthetic_cpu_final_s012; cpu; threads=4; split=synthetic; 192x128; original timer scope: RGB uint8 inputs -> emitted RGB uint8 midpoint; routing, transfers and model included; loading/I-O/metrics excluded. Synthetic content seeds and repeats are not training runs.",
+    "Repair rates pool raw per-input records; repeated copies of the same input are rejected. Timings in repair_per_clip.csv include QC/repair/all midpoint generation, unlike routing-only timing.",
+    "Training records explicitly supplied from /media/sel68/New_Volume/GitHub/DNN-proj/results/runs; counts per config: {'abl_crop128': 3, 'abl_loss_l1': 3, 'abl_no_aug': 3, 'abl_no_distill': 3, 'base': 3}. Inspect run_info.json to identify original hardware/dates. Missing seeds are not inferred.",
+    "Baseline records absent on vimeo_val: ['farneback']. They were omitted, not inferred; run src.evaluate for the missing comparisons."
+  ]
+}

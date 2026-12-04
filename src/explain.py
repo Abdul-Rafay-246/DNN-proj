@@ -25,7 +25,7 @@ from torchvision.utils import flow_to_image
 
 from .analysis_common import FINAL_MODEL, batches, open_eval_split, psnr_per_frame, run, subset
 from .models.student import load_student
-from .utils import RESULTS, ROOT, git_hash
+from .utils import RESULTS, ROOT, get_device, git_hash
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
@@ -76,7 +76,7 @@ def main():
     ap.add_argument("--n", type=int, default=300)
     ap.add_argument("--n_fail", type=int, default=8)
     a = ap.parse_args()
-    dev = torch.device("cuda")
+    dev = get_device()
     ds = open_eval_split(a.split, a.final, purpose="explainability / failure cases (final pass)")
     idx = subset(ds, a.n)
     model = load_student(ROOT / FINAL_MODEL, dev)

@@ -1,0 +1,12 @@
+method,flag,insert,reject
+duplicate,0,33,0
+average,0,33,0
+farneback,0,33,0
+student,0,33,0
+slim,0,33,0
+student_policy,4,17,12
+adaptive,4,14,15
+no_static,4,14,15
+global_only,4,14,15
+no_cut,4,17,12
+no_uncertainty,0,30,3

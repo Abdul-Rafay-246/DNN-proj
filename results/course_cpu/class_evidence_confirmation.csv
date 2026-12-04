@@ -1,0 +1,13 @@
+seed,method,clean_frames,harmful_clean_edits,bad_frames,improved_bad_frames
+20,original,21,1,3,2
+20,uncertainty_veto_only,21,0,3,2
+20,repair_veto_only,21,0,3,2
+20,adaptive,21,0,3,2
+21,original,21,1,3,2
+21,uncertainty_veto_only,21,0,3,2
+21,repair_veto_only,21,0,3,1
+21,adaptive,21,0,3,1
+22,original,21,1,3,2
+22,uncertainty_veto_only,21,0,3,0
+22,repair_veto_only,21,0,3,0
+22,adaptive,21,0,3,0

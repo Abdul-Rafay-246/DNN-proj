@@ -1,0 +1,72 @@
+{
+  "git": "978c647-dirty",
+  "source": "videos/test.mp4",
+  "video_index": 12,
+  "shape": [
+    180,
+    320,
+    3
+  ],
+  "qc": {
+    "explained_input": "second endpoint frame (not the generated midpoint)",
+    "class": "compression",
+    "confidence": 0.8122962117195129,
+    "probabilities": {
+      "clean": 0.17449389398097992,
+      "frozen": 0.0013573381584137678,
+      "blur": 5.421978494268842e-05,
+      "compression": 0.8122962117195129,
+      "glitch": 0.011798388324677944
+    },
+    "cam_nonzero": true,
+    "masked_fraction": 0.19999601403061223,
+    "top_cam_probability_drop": 0.36501097679138184,
+    "random_probability_drop": 0.81217183858098,
+    "faithfulness_gap": -0.44716086178959813,
+    "difference_channel_probability_drop": 0.8107559680938721,
+    "interpretation": "A positive faithfulness gap supports this one-example localization. Zero/negative gaps are reported, not hidden. Masking is an artificial intervention, not proof of causality."
+  },
+  "interpolation": {
+    "u": 0.00468531996011734,
+    "decision": "insert",
+    "tau_flag": 0.012745370157063007,
+    "tau_reject": 0.022771323099732413,
+    "uncertainty_is_not_attribution": true
+  },
+  "routing": {
+    "u": 0.00468531996011734,
+    "decision": "insert",
+    "route": "student",
+    "reason": "motion requires the learned model",
+    "neural_calls": 1,
+    "global_change": 0.01264987327158451,
+    "max_tile_change": 0.12220142781734467,
+    "hist_distance": 0.005052077583968639
+  },
+  "vfi_sensitivity": {
+    "values": [
+      [
+        0.0012515431735664606,
+        0.005213507451117039,
+        0.001431554090231657
+      ],
+      [
+        0.003062908537685871,
+        0.0438544861972332,
+        0.008915849961340427
+      ],
+      [
+        0.0006136528681963682,
+        0.02015622705221176,
+        0.00043827161425724626
+      ]
+    ],
+    "output_roi_fraction": [
+      0.25,
+      0.25,
+      0.75,
+      0.75
+    ],
+    "meaning": "MAE change in central output ROI after masking each input tile in both endpoints; sensitivity, not ground-truth error"
+  }
+}

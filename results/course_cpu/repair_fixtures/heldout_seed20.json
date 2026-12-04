@@ -1,0 +1,29 @@
+{
+  "input": "results/course_cpu/repair_fixtures/heldout_seed20.mp4",
+  "reference": "results/course_cpu/repair_fixtures/heldout_seed20_reference_2x.mp4",
+  "fps": 6.0,
+  "frame_count": 24,
+  "requested_seconds": 4.0,
+  "actual_seconds": 4.0,
+  "width": 320,
+  "height": 180,
+  "speed": 0.7,
+  "seed": 20,
+  "defects": [
+    {
+      "frame": 4,
+      "seconds": 0.6666666666666666,
+      "kind": "freeze"
+    },
+    {
+      "frame": 13,
+      "seconds": 2.1666666666666665,
+      "kind": "glitch"
+    },
+    {
+      "frame": 22,
+      "seconds": 3.6666666666666665,
+      "kind": "freeze"
+    }
+  ]
+}

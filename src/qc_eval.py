@@ -11,7 +11,7 @@ Steps
   3. Rejection: confidence threshold chosen on val as the lowest confidence whose accepted set reaches 99.5% accuracy
      (frames below it go to human review). Reported: coverage and accuracy of accepted frames.
      (First version used 99%, but the classifier is already 99.1% accurate on val, so that rule rejected nothing.
-     Tightened on val only, before any test-set evaluation; see NOTES_FOR_VIVA.md.)
+     Tightened on val only, before any test-set evaluation; see docs/RESULTS.md.)
   4. Confusion matrix, per-class recall, macro recall on high-cost classes (frozen, glitch), macro F1.
   5. Grad-CAM (Selvaraju et al., ICCV 2017) on the last conv block, 3 val examples per class -> does it look at
      the corruption, or at borders?
@@ -30,10 +30,11 @@ import torch
 import torch.nn.functional as F
 
 from .datasets import open_split
+from .attribution import gradcam
 from .models.frame_qc import build_qc
 from .qc_data import CLASSES, HIGH_COST, SIZE, QCSynth, ffmpeg_reencode, make_sample, to_input
 from .train_qc import VAL_N, VAL_SEED, confusion, metrics
-from .utils import CKPT, RESULTS, git_hash, load_ckpt
+from .utils import CKPT, RESULTS, get_device, git_hash, load_ckpt
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
@@ -79,19 +80,6 @@ def logits_of(model, X, dev):
     return torch.cat(out)
 
 
-def gradcam(model, x, cls):
-    """Grad-CAM on the last feature block: weights = mean gradient of the class score per channel."""
-    feats = {}
-    h = model.features[-1].register_forward_hook(lambda m, i, o: feats.__setitem__("a", o))
-    x = x[None].requires_grad_(True)
-    score = model(x)[0, cls]
-    g = torch.autograd.grad(score, feats["a"])[0]
-    h.remove()
-    cam = F.relu((g.mean((2, 3), keepdim=True) * feats["a"]).sum(1))[0]
-    cam = F.interpolate(cam[None, None], size=x.shape[-2:], mode="bilinear")[0, 0]
-    return (cam / (cam.max() + 1e-8)).detach().cpu().numpy()
-
-
 def denorm(x6):
     from .qc_data import MEAN, STD
     return np.clip(x6[:3].permute(1, 2, 0).numpy() * STD + MEAN, 0, 1)
@@ -128,7 +116,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--final", action="store_true")
     a = ap.parse_args()
-    dev = torch.device("cuda")
+    dev = get_device()
     OUT.mkdir(parents=True, exist_ok=True)
     Xv, Yv = fixed_set("vimeo_val", VAL_N, VAL_SEED)
 
