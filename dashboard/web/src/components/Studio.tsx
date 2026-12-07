@@ -53,6 +53,10 @@ export function Studio() {
       setErr("That doesn't look like a video file.")
       return
     }
+    if (f.size > 500 * 1024 * 1024) {
+      setErr("That file is over 500 MB. Trim it to a shorter clip first.")
+      return
+    }
     setErr(null)
     setFile(f)
     setPreview(URL.createObjectURL(f))
@@ -97,15 +101,6 @@ export function Studio() {
     }, 600)
     return () => { alive = false; window.clearInterval(t) }
   }, [job?.id, busy])
-
-  const playBoth = () => {
-    const a = inRef.current, b = outRef.current
-    if (!a || !b) return
-    a.currentTime = 0
-    b.currentTime = 0
-    void a.play()
-    void b.play()
-  }
 
   return (
     <>
@@ -193,19 +188,76 @@ export function Studio() {
         </div>
       ) : null}
 
-      {job?.status === "done" ? <Result job={job} inRef={inRef} outRef={outRef} resultRef={resultRef} playBoth={playBoth} /> : null}
+      {job?.status === "done" ? <Result job={job} inRef={inRef} outRef={outRef} resultRef={resultRef} /> : null}
     </>
   )
 }
 
-function Result({ job, inRef, outRef, resultRef, playBoth }: {
+/**
+ * Plays the before/after pair like a GIF: muted, on a loop, in step. Each loop waits for both
+ * clips to end (their lengths differ by a frame or so) and restarts them together, so they never drift.
+ * Under reduced motion they start paused.
+ */
+function useLoopedPair(inRef: React.RefObject<HTMLVideoElement>, outRef: React.RefObject<HTMLVideoElement>) {
+  const [playing, setPlaying] = React.useState(false)
+  const playingRef = React.useRef(false)
+  const restart = React.useCallback(() => {
+    for (const v of [inRef.current, outRef.current]) {
+      if (!v) continue
+      v.currentTime = 0
+      void v.play().catch(() => {})
+    }
+    playingRef.current = true
+    setPlaying(true)
+  }, [inRef, outRef])
+  const toggle = React.useCallback(() => {
+    const vs = [inRef.current, outRef.current].filter(Boolean) as HTMLVideoElement[]
+    if (playingRef.current) vs.forEach((v) => v.pause())
+    else vs.forEach((v) => void v.play().catch(() => {}))
+    playingRef.current = !playingRef.current
+    setPlaying(playingRef.current)
+  }, [inRef, outRef])
+  React.useEffect(() => {
+    const a = inRef.current, b = outRef.current
+    if (!a || !b) return
+    const ended = new Set<EventTarget>()
+    let wait = 0
+    const onEnd = (e: Event) => {
+      ended.add(e.target!)
+      window.clearTimeout(wait)
+      // both done -> loop together; if the other never ends (failed to load), loop anyway
+      if (ended.size >= 2) { ended.clear(); restart() }
+      else wait = window.setTimeout(() => { ended.clear(); restart() }, 1500)
+    }
+    let ready = 0
+    const onReady = () => {
+      ready += 1
+      if (ready === 2 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) restart()
+    }
+    for (const v of [a, b]) {
+      v.addEventListener("ended", onEnd)
+      if (v.readyState >= 3) onReady()
+      else v.addEventListener("canplaythrough", onReady, { once: true })
+    }
+    return () => {
+      window.clearTimeout(wait)
+      for (const v of [a, b]) {
+        v.removeEventListener("ended", onEnd)
+        v.removeEventListener("canplaythrough", onReady)
+      }
+    }
+  }, [inRef, outRef, restart])
+  return { playing, restart, toggle }
+}
+
+function Result({ job, inRef, outRef, resultRef }: {
   job: Job
   inRef: React.RefObject<HTMLVideoElement>
   outRef: React.RefObject<HTMLVideoElement>
   resultRef: React.RefObject<HTMLDivElement>
-  playBoth: () => void
 }) {
   const tip = useTip()
+  const loop = useLoopedPair(inRef, outRef)
   const log = job.log || []
   const kinds = log.map(kindOf)
   const counts = kinds.reduce((m, k) => ({ ...m, [k]: (m[k] || 0) + 1 }), {} as Record<Kind, number>)
@@ -221,21 +273,22 @@ function Result({ job, inRef, outRef, resultRef, playBoth }: {
         <Reveal tilt={-1}>
           <div className="panel vid" style={{ ["--ar" as string]: ar }}>
             <span className="tag">Before</span>
-            <video ref={inRef} src={`${base}/input.mp4`} controls muted playsInline preload="auto" />
+            <video ref={inRef} src={`${base}/input.mp4`} muted playsInline preload="auto" onClick={loop.toggle} />
             <div className="vid-bar"><b>Input</b><span>{fmt(job.fps_in, 1)} fps · {fmt(job.n_in)} frames</span></div>
           </div>
         </Reveal>
         <Reveal tilt={1} delay={0.1}>
           <div className="panel vid" style={{ ["--ar" as string]: ar }}>
             <span className="tag tag-red">After</span>
-            <video ref={outRef} src={`${base}/output.mp4`} controls muted playsInline preload="auto" />
+            <video ref={outRef} src={`${base}/output.mp4`} muted playsInline preload="auto" onClick={loop.toggle} />
             <div className="vid-bar"><b>Improved</b><span>{fmt(job.fps_out, 1)} fps · {fmt(job.n_out)} frames</span></div>
           </div>
         </Reveal>
       </div>
 
       <div className="actions">
-        <button className="cta" type="button" onClick={playBoth}>Play both</button>
+        <button className="cta" type="button" onClick={loop.toggle} aria-pressed={loop.playing}>{loop.playing ? "Pause both" : "Play both"}</button>
+        <button className="ghost-btn" type="button" onClick={loop.restart}>Restart in sync</button>
         <a className="ghost-btn" href={`${base}/output.mp4`} download>Download improved video</a>
         <a className="ghost-btn" href={`${base}/decisions.csv`} download>Download decision log (CSV)</a>
       </div>

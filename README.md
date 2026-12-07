@@ -24,6 +24,16 @@ at twice the input FPS, buffers the full clip, and does not preserve audio.
 
 Launch the interactive frame/video demo with `python app.py`.
 
+## Web dashboard
+
+```bash
+python dashboard/server.py        # then open http://127.0.0.1:8000
+```
+
+Upload a clip in the browser and get the 2×-FPS video back, shown side by side with the
+input on a synced loop, with the per-frame decision log and the training/testing data stats.
+No Node.js is needed to run it; see [dashboard/README.md](dashboard/README.md) to edit and rebuild the frontend.
+
 ## Generate a controlled demo
 
 ```bash
@@ -70,6 +80,7 @@ See [measured findings](results/course_cpu/CONCLUSIONS.md).
 | Location | Purpose |
 |---|---|
 | `app.py` | Gradio demo. |
+| `dashboard/` | Web dashboard: FastAPI server plus the React frontend (built copy in `web/dist`). |
 | `src/` | Models, training, evaluation, video processing and explanations. |
 | `configs/` | Training recipes and adaptive-policy settings. |
 | `scripts/` | Data preparation, experiment orchestration, audit and figure export. |

@@ -36,5 +36,7 @@ For live reload while editing, keep the Python server running and use `npm run d
 | `web/src/components/Studio.tsx` | Upload, options, progress, before/after, per-frame decision strip and log |
 | `web/src/components/DataStats.tsx` | Dataset splits, motion, training curves, test PSNR, QC recall, uncertainty |
 
-Uploaded clips and results are written to `videos/dashboard_jobs/` (ignored by git).
+Uploaded clips and results are written to `videos/dashboard_jobs/` (ignored by git). Finished jobs are
+cleaned up automatically: the newest 20 are kept, none older than 24 hours. Uploads are limited to 500 MB.
+Job status lives in memory, so restarting the server forgets past results.
 The comic's illustrations load from `kedhar-components.pages.dev`, so the intro needs internet access.

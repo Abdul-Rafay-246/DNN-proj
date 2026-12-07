@@ -186,6 +186,29 @@ JOBS: dict[str, dict] = {}
 GPU_LOCK = threading.Lock()
 _SYSTEMS: dict[str, object] = {}
 
+MAX_UPLOAD_MB = 500          # bigger files are refused before they fill the disk
+KEEP_JOBS = 20               # job folders kept on disk (newest first)
+KEEP_HOURS = 24              # and none older than this
+UNREADABLE = "Couldn't read that file as a video. Try an MP4, MOV, MKV, WebM or AVI file."
+
+
+class UserError(Exception):
+    """A problem with the upload; its message is safe to show on the page."""
+
+
+def cleanup_jobs():
+    """Delete finished job folders beyond the newest KEEP_JOBS or older than KEEP_HOURS. Running jobs are kept."""
+    if not JOBS_DIR.exists():
+        return
+    active = {k for k, j in JOBS.items() if j["status"] not in ("done", "error")}
+    dirs = sorted((p for p in JOBS_DIR.iterdir() if p.is_dir()), key=lambda p: p.stat().st_mtime, reverse=True)
+    cutoff = time.time() - KEEP_HOURS * 3600
+    for i, p in enumerate(dirs):
+        if p.name in active or (i < KEEP_JOBS and p.stat().st_mtime >= cutoff):
+            continue
+        shutil.rmtree(p, ignore_errors=True)
+        JOBS.pop(p.name, None)
+
 
 def _system(model: str):
     if model not in _SYSTEMS:
@@ -200,9 +223,12 @@ def _run(job_id: str):
     try:
         from src.pipeline import read_video, write_video
         job.update(status="reading", message="Reading the frames")
-        frames, fps = read_video(d / job["src_name"], max_side=job["max_side"], max_seconds=job["max_seconds"])
+        try:
+            frames, fps = read_video(d / job["src_name"], max_side=job["max_side"], max_seconds=job["max_seconds"])
+        except Exception as e:
+            raise UserError(UNREADABLE) from e
         if len(frames) < 2:
-            raise ValueError("The video has fewer than two decodable frames.")
+            raise UserError("The video has fewer than two frames that could be decoded. Try a longer clip.")
         h, w = frames[0].shape[:2]
         job.update(n_in=len(frames), fps_in=fps, size=[w, h])
         write_video(d / "input.mp4", frames, fps)
@@ -254,9 +280,15 @@ def _run(job_id: str):
             },
             log=[{k: r.get(k) for k in ("out_frame", "type", "src", "qc", "qc_conf", "u", "action")} for r in log],
         )
-    except Exception as e:  # report, never crash the server
+    except UserError as e:  # a problem with the upload: say what to do, without internals
         traceback.print_exc()
-        job.update(status="error", message=str(e) or e.__class__.__name__)
+        job.update(status="error", message=str(e))
+    except Exception as e:  # report in the server log, never leak paths or tracebacks to the page
+        traceback.print_exc()
+        oom = "out of memory" in str(e).lower()
+        job.update(status="error", message=(
+            "Ran out of memory. Try a smaller size (480px) or fewer seconds." if oom else
+            "Something went wrong while processing. Check the server console for details."))
 
 
 @app.post("/api/jobs")
@@ -266,13 +298,25 @@ async def create_job(file: UploadFile = File(...), model: str = Form("full"),
         raise HTTPException(400, "model must be 'full' or 'slim'")
     max_side = int(min(max(max_side, 160), 1920))
     max_seconds = float(min(max(max_seconds, 1), 60))
+    cleanup_jobs()
     job_id = uuid.uuid4().hex[:12]
     d = JOBS_DIR / job_id
     d.mkdir(parents=True, exist_ok=True)
     suffix = Path(file.filename or "input.mp4").suffix.lower() or ".mp4"
     src_name = "source" + re.sub(r"[^.a-z0-9]", "", suffix)[:6]
+    size, limit = 0, MAX_UPLOAD_MB * 1024 * 1024
     with (d / src_name).open("wb") as f:
-        shutil.copyfileobj(file.file, f)
+        while chunk := file.file.read(1024 * 1024):
+            size += len(chunk)
+            if size > limit:
+                break
+            f.write(chunk)
+    if size > limit:
+        shutil.rmtree(d, ignore_errors=True)
+        raise HTTPException(413, f"That file is over {MAX_UPLOAD_MB} MB. Trim it to a shorter clip first.")
+    if size == 0:
+        shutil.rmtree(d, ignore_errors=True)
+        raise HTTPException(400, "That file is empty.")
     JOBS[job_id] = {"id": job_id, "name": file.filename, "model": model, "max_side": max_side,
                     "max_seconds": max_seconds, "src_name": src_name, "status": "queued",
                     "message": "Waiting for the model", "progress": 0.0}
@@ -332,5 +376,6 @@ if __name__ == "__main__":
     a = ap.parse_args()
     if not DIST.exists():
         print("Frontend not built yet: cd dashboard/web && npm install && npm run build")
-    print(f"Frames dashboard -> http://{a.host}:{a.port}")
+    cleanup_jobs()
+    print(f"Frame Gap dashboard -> http://{a.host}:{a.port}")
     uvicorn.run(app, host=a.host, port=a.port)
