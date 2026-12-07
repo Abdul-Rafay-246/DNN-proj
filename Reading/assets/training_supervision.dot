@@ -1,0 +1,21 @@
+digraph Training {
+  graph [rankdir=TB, bgcolor="white", pad=0.25, nodesep=0.4, ranksep=0.5, fontname="DejaVu Sans", fontsize=18, labelloc=t, label="Student training: inherited weights and separate targets"];
+  node [shape=box, style="rounded,filled", fillcolor="#edf2f7", color="#475569", fontname="DejaVu Sans", fontsize=12, margin="0.18,0.12"];
+  edge [color="#475569", fontname="DejaVu Sans", fontsize=10];
+  pair [label="Augmented endpoint pair\nSame crop / geometric transforms for all triplet images"];
+  teacher [fillcolor="#dbeafe", label="Frozen five-stage teacher\nRGB image I_T + final flow F_T\nNo optimization of teacher weights"];
+  student [fillcolor="#dbeafe", label="Trainable three-stage student\nInherit selected teacher channels + encoder\nNew zero-output refinement head"];
+  gt [label="Recorded middle image I_M\nTraining target; never a network input"];
+  image [fillcolor="#ffedd5", label="Reconstruction\nSelected recipe: L1\nBaseline: Charbonnier + census"];
+  kd [fillcolor="#ffedd5", label="Distillation\n0.5 × image Charbonnier\n0.1 × mean three-stage flow Charbonnier"];
+  scale [fillcolor="#ffedd5", label="Error-scale learning\n0.1 × [stop-gradient(RGB MAE)/b + log(b)]\nGradients still update shared features through b"];
+  update [fillcolor="#dcfce7", label="Sum losses → AdamW student update\nBatch 12; 1,500 ablation or 5,000 final steps\nTeacher absent in deployment"];
+  pair -> teacher; pair -> student;
+  teacher -> student [style=dashed, label="initialization only"];
+  student -> image; gt -> image;
+  student -> kd; teacher -> kd [style=dashed, label="fixed targets"];
+  student -> scale; gt -> scale;
+  image -> update; kd -> update; scale -> update;
+  {rank=same; teacher; student; gt;}
+  {rank=same; image; kd; scale;}
+}

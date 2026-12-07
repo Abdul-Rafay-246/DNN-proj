@@ -1,0 +1,167 @@
+{
+  "date": "2026-12-05",
+  "engine": "pdfLaTeX",
+  "temporary_build_directory": "/tmp/dnn-reading-pdfs-hjlal3u7",
+  "sources_sha256": {
+    "README.md": "26826244ba14665d4a88511418998d65f0b9835ffb3dde7a659ecdf153b8cb1c",
+    "01_problem_and_system.md": "eb97c04d26ca54703d03c9f7fd66ecf9010827694e679fe65211625145080430",
+    "02_data_and_experiment_design.md": "51841202b4cc86960c70a1b65ab58e6a717c0007b53aab46b536e0e8b8c342d0",
+    "03_interpolator_architecture.md": "072f10edb881f5c12617d5da99676349e12839a977c122ee79a68c303a8c2413",
+    "04_learning_and_compression.md": "a0f7f4d15a93e371f1e8b63bfb8fee52642a83d2ae00fcfd09d0928dd34abe6b",
+    "05_temporal_quality_classifier.md": "b17b98820ffe0bb9a10ce4a5174a6c67235797e126a0d345d42399985234303e",
+    "06_routing_repair_and_video_execution.md": "ea705e199e6188a1511ed885c22f858263e712cd45c04ee93e2ae72c11da5d8a",
+    "07_baselines_ablations_and_seeds.md": "ec4a0f911ca786cf752d9f7a954310f9e73d86a3df1b01703ffbbd004512b244",
+    "08_metrics_evaluation_and_findings.md": "d1a36da02012e83e5d1bd0ed2af41bb6d90ffa9df1b93385ce7358f3b30a946b",
+    "09_explainability_and_failure_analysis.md": "9a550a0e6be089a6fbce29352f3942ae1a19c5895705018d3effe23c3553e3d7",
+    "10_setup_and_reproduction.md": "1c53f941220521b403283027ee93826080e1466d839cf2200d5edd08d8546b2f",
+    "11_glossary_and_evidence_index.md": "006700365d17b7fe3632cba966a07406cd3f99ec9e2dcfc6d72c3eb8000db57f",
+    "12_supporting_diagnostics_and_archived_workflow.md": "c131b66c8612bb40511ef41a614778b225560434d32ac215c5c5c5ebe3ba7024"
+  },
+  "notes": [
+    "Vector architecture diagrams rendered from DOT; existing PDF chart siblings preferred.",
+    "Code blocks transliterate mathematical Unicode to ASCII; prose retains mathematical symbols.",
+    "Links between guides target PDF siblings or internal combined-book destinations."
+  ],
+  "outputs": [
+    {
+      "pdf": "00_reading_index.pdf",
+      "pages": 3,
+      "bytes": 221509,
+      "sha256": "cb34b15b5402db22e9045ce03ded93808e225cfe4d937806a9f445d416fca202",
+      "layout_warnings": [],
+      "extracted_words": 959,
+      "images": 1,
+      "tables": 1
+    },
+    {
+      "pdf": "01_problem_and_system.pdf",
+      "pages": 4,
+      "bytes": 252284,
+      "sha256": "ad42d38adb636d7117617f8b52696238570c7fc966c03ae284355d9056925fb3",
+      "layout_warnings": [],
+      "extracted_words": 1195,
+      "images": 1,
+      "tables": 2
+    },
+    {
+      "pdf": "02_data_and_experiment_design.pdf",
+      "pages": 4,
+      "bytes": 287346,
+      "sha256": "068eb557860882594693c53c219147b8bef5cfd38d3c0c4f7489d8410b3cf4c5",
+      "layout_warnings": [],
+      "extracted_words": 1507,
+      "images": 1,
+      "tables": 1
+    },
+    {
+      "pdf": "03_interpolator_architecture.pdf",
+      "pages": 6,
+      "bytes": 348276,
+      "sha256": "3bb146e1dcf76d18cd9848c6112586b003e2d25330735b93c87a52a8297f68b7",
+      "layout_warnings": [],
+      "extracted_words": 2007,
+      "images": 2,
+      "tables": 5
+    },
+    {
+      "pdf": "04_learning_and_compression.pdf",
+      "pages": 5,
+      "bytes": 327786,
+      "sha256": "d065d31c6e35f92d735334363ca1b62ff28ca9fe1231e58ce48fe121945d098e",
+      "layout_warnings": [],
+      "extracted_words": 1941,
+      "images": 1,
+      "tables": 1
+    },
+    {
+      "pdf": "05_temporal_quality_classifier.pdf",
+      "pages": 5,
+      "bytes": 359149,
+      "sha256": "99dccbbdcd82013259d184357aaa8bed331d90fba040a250e04742dc703baee2",
+      "layout_warnings": [],
+      "extracted_words": 1677,
+      "images": 1,
+      "tables": 2
+    },
+    {
+      "pdf": "06_routing_repair_and_video_execution.pdf",
+      "pages": 6,
+      "bytes": 322040,
+      "sha256": "6bbe7cd9841643749835903537787931890e85e5ad4b5a4c4a87df726d7fba73",
+      "layout_warnings": [],
+      "extracted_words": 1857,
+      "images": 2,
+      "tables": 3
+    },
+    {
+      "pdf": "07_baselines_ablations_and_seeds.pdf",
+      "pages": 5,
+      "bytes": 310881,
+      "sha256": "77132364ef9761b45f451087c4dee7afb301da2d3f4a4723b12d4031cf4b368f",
+      "layout_warnings": [],
+      "extracted_words": 1551,
+      "images": 0,
+      "tables": 7
+    },
+    {
+      "pdf": "08_metrics_evaluation_and_findings.pdf",
+      "pages": 6,
+      "bytes": 317591,
+      "sha256": "300f7271b4af769cdbd3adcdfe7540d49cbf336cceab4aefc3e472a981d918ea",
+      "layout_warnings": [],
+      "extracted_words": 2075,
+      "images": 3,
+      "tables": 4
+    },
+    {
+      "pdf": "09_explainability_and_failure_analysis.pdf",
+      "pages": 4,
+      "bytes": 1261473,
+      "sha256": "d5bce2984b97f0317879f5c7ac9c437bb406b2d8accba195e1e420fc7a4142be",
+      "layout_warnings": [],
+      "extracted_words": 1393,
+      "images": 1,
+      "tables": 2
+    },
+    {
+      "pdf": "10_setup_and_reproduction.pdf",
+      "pages": 7,
+      "bytes": 287797,
+      "sha256": "12482550c69daffb936a6ea68af0090e14d9024a339d875e6f2a3c9f5da40e2b",
+      "layout_warnings": [],
+      "extracted_words": 2113,
+      "images": 0,
+      "tables": 2
+    },
+    {
+      "pdf": "11_glossary_and_evidence_index.pdf",
+      "pages": 5,
+      "bytes": 242142,
+      "sha256": "dc2226fd51203179f0d21055bcb5e8736902ec30be786e6f8e1083d99e269cf9",
+      "layout_warnings": [],
+      "extracted_words": 1461,
+      "images": 0,
+      "tables": 4
+    },
+    {
+      "pdf": "12_supporting_diagnostics_and_archived_workflow.pdf",
+      "pages": 5,
+      "bytes": 290246,
+      "sha256": "a94a7af27758f967e57f8397cae428ee7228f09d7532c5ba096b6d25cd2b1583",
+      "layout_warnings": [],
+      "extracted_words": 1805,
+      "images": 0,
+      "tables": 5
+    },
+    {
+      "pdf": "Complete_Reading_Guide.pdf",
+      "pages": 59,
+      "bytes": 1810023,
+      "sha256": "fdc4e997396f0dba39f0a799860a9f0787bf035dcd15f5fe378b8cb32b661924",
+      "layout_warnings": [],
+      "extracted_words": 20414,
+      "images": 13,
+      "tables": 39
+    }
+  ]
+}

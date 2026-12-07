@@ -1,0 +1,20 @@
+digraph Repair {
+  graph [rankdir=TB, bgcolor="white", pad=0.25, nodesep=0.4, ranksep=0.42, fontname="DejaVu Sans", fontsize=18, labelloc=t, label="Source repair with both proposed guards enabled"];
+  node [shape=box, style="rounded,filled", fillcolor="#ffedd5", color="#475569", fontname="DejaVu Sans", fontsize=12, margin="0.18,0.12"];
+  edge [color="#475569", fontname="DejaVu Sans", fontsize=10];
+  qc [fillcolor="#dbeafe", label="For input i > 0: QC(previous kept K_i−1, raw X_i)\nFirst input is kept without QC"];
+  eligible [shape=diamond, style=filled, label="Frozen or glitch\nconfidence ≥ 0.664\nand next raw input exists?"];
+  candidate [fillcolor="#dbeafe", label="Candidate = G(previous kept, next raw)\nReconstruct original input time across a two-interval gap\nObtain RGB, b, and mean scale u"];
+  risk [shape=diamond, style=filled, label="Candidate-risk guard\nu ≤ 0.0127453702?"];
+  evidence [shape=diamond, style=filled, label="Class-specific evidence passes?\nFrozen: raw repeat max-tile change ≤ 0.001\nGlitch: crop MAE(candidate, observed)/mean(b) > 2"];
+  keep [fillcolor="#dcfce7", label="Keep raw X_i; log reason\nReview for defect / low confidence / veto\nConfident clean input simply kept"];
+  replace [fillcolor="#dcfce7", label="Replace input-time pixels with candidate\nLog auto-repair; continue sequentially\nThen perform midpoint generation in pass 2"];
+  qc -> eligible;
+  eligible -> candidate [label="yes"];
+  eligible -> keep [label="no"];
+  candidate -> risk;
+  risk -> keep [label="no"];
+  risk -> evidence [label="yes"];
+  evidence -> keep [label="no"];
+  evidence -> replace [label="yes"];
+}

@@ -1,0 +1,19 @@
+digraph System {
+  graph [rankdir=TB, bgcolor="white", pad=0.25, nodesep=0.35, ranksep=0.42, fontname="DejaVu Sans", fontsize=18, labelloc=t, label="Video system: preserve, generate, review"];
+  node [shape=box, style="rounded,filled", fillcolor="#edf2f7", color="#475569", fontname="DejaVu Sans", fontsize=12, margin="0.18,0.12"];
+  edge [color="#475569", fontname="DejaVu Sans", fontsize=10];
+  video [label="Input video\nDecode RGB, read FPS, optional longest-side reduction"];
+  qc [fillcolor="#dbeafe", label="Pass 1: inspect observed input slots\nTemporal MobileNetV3-Small QC\nCurrent RGB + absolute temporal difference"];
+  repair [fillcolor="#ffedd5", label="Confident frozen / glitch with a following neighbor?\nPropose G(previous kept, next raw)\nOptional candidate-risk and class-evidence vetoes"];
+  kept [fillcolor="#dcfce7", label="Kept source sequence K\nPreserved or repaired pixels at original times"];
+  routing [fillcolor="#ffedd5", label="Pass 2: midpoint processing for adjacent kept images\nOptional cut hold / static average / neural routing\nNeural risk: insert, flag, or duplicate fallback"];
+  output [fillcolor="#dcfce7", label="Output: 2N−1 images at 2 × input FPS\nH.264 video; audio is not copied"];
+  log [fillcolor="#dcfce7", label="CSV: one row per output time slot\nSource, action, QC, risk, route, review reasons"];
+  weights [fillcolor="#dbeafe", label="Reusable student G\nFull width 1.0\nRGB + error-scale prediction"];
+  video -> qc -> repair -> kept -> routing -> output;
+  repair -> log [label="input decisions"];
+  routing -> log [label="midpoint decisions"];
+  weights -> repair [label="repair candidate"];
+  weights -> routing [label="when neural route chosen"];
+  {rank=same; output; log;}
+}
