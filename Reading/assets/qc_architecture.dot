@@ -1,0 +1,15 @@
+digraph QC {
+  graph [rankdir=TB, bgcolor="white", pad=0.25, nodesep=0.35, ranksep=0.4, fontname="DejaVu Sans", fontsize=18, labelloc=t, label="Temporal quality classifier: 1,523,413 parameters"];
+  node [shape=box, style="rounded,filled", fillcolor="#dbeafe", color="#475569", fontname="DejaVu Sans", fontsize=12, margin="0.18,0.12"];
+  edge [color="#475569", fontname="DejaVu Sans", fontsize=10];
+  frames [fillcolor="#edf2f7", label="Previous P + current C\nJoint native crop to 224² during training\nCenter crop or resize during application inference"];
+  input [label="Six input channels\n[(C−ImageNet mean)/std, |C−P|/std]\nDifference is not mean-centered"];
+  stem [label="MobileNetV3-Small, ImageNet initialization\nStem Conv 6→16, 3×3 stride 2 + BN + HardSwish\nRGB weights copied twice and scaled by 0.5"];
+  early [label="IR1–IR3: output widths 16 / 24 / 24\nGrid 56² → 28² → 28²\nExpansion, depthwise convolution, projection"];
+  middle [label="IR4–IR8: output widths 40 / 40 / 40 / 48 / 48\nGrid 14²; SE channel gates where configured\nSee guide for all expansion and kernel values"];
+  late [label="IR9–IR11: output width 96, grid 7²\nFinal 1×1 Conv 96→576 + BN + HardSwish"];
+  head [label="Global average pool → 576\nLinear 576→1024 → HardSwish → Dropout(0.2)\nLinear 1024→5 logits; all backbone layers fine-tuned"];
+  calibration [fillcolor="#ffedd5", label="Validation-fitted confidence processing\nsoftmax(logits / 0.9161884)\nAcceptance threshold: 0.664"];
+  out [fillcolor="#dcfce7", label="Class + confidence\nClean / frozen / blur / compression / glitch\nEligible labels can request repair; others request review"];
+  frames -> input -> stem -> early -> middle -> late -> head -> calibration -> out;
+}

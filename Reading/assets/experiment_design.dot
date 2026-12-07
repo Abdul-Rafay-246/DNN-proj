@@ -1,0 +1,21 @@
+digraph Experiments {
+  graph [rankdir=TB, bgcolor="white", pad=0.25, nodesep=0.4, ranksep=0.48, fontname="DejaVu Sans", fontsize=18, labelloc=t, label="Different studies establish different claims"];
+  node [shape=box, style="rounded,filled", fillcolor="#edf2f7", color="#475569", fontname="DejaVu Sans", fontsize=12, margin="0.18,0.12"];
+  edge [color="#475569", fontname="DejaVu Sans", fontsize=10];
+  pool [label="15,000 sampled Vimeo training-list IDs\nSeed-0 split by source group"];
+  train [label="14,219 training triplets\nNo training/validation source-group overlap"];
+  val [label="781 validation triplets / four groups\nSelection, checkpoints, confidence/risk thresholds"];
+  models [fillcolor="#dbeafe", label="Recorded optimization\n15 VFI ablations + 6 final variants + 6 QC = 27\nPlus two masked fine-tunes = 29 jobs"];
+  freeze [fillcolor="#ffedd5", label="Frozen midpoint candidate after validation\nSave model/config/implementation/calibration hashes\n0.2 dB quality budget is not a speed guarantee"];
+  test [fillcolor="#dcfce7", label="Official Vimeo test: 3,782 triplets / 78 groups\n11 frozen approaches; quality on all cases\nUncached timing: 100 cases × 3 repeats\nIDs disjoint, but source groups overlap training/validation"];
+  repair [fillcolor="#dcfce7", label="Separate synthetic repair confirmation\nSeeds 20/21/22; 63 clean slots + 9 defects\nPreservation versus correction tradeoff"];
+  historical [fillcolor="#dcfce7", label="Separate archived context\nGPU efficiency, QC ID/shift, SNU/DAVIS/skip\nExisting test knowledge / prior-exposure caveats"];
+  pool -> train; pool -> val;
+  train -> models [label="weights learned"];
+  val -> models [label="recipe / checkpoint selection"];
+  models -> freeze [label="reuse selected weights"];
+  val -> freeze [label="natural routing comparison"];
+  freeze -> test;
+  models -> repair [label="same weights; no new training"];
+  models -> historical [label="archived evaluation"];
+}
