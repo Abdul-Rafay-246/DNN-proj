@@ -330,7 +330,54 @@ estimate of its mean absolute error.
 the time. Replacing them all with blends would drop overall PSNR from 34.05 to 32.64 dB. Uncertain frames go to a
 human; only OOD-level uncertainty stops insertion.
 
+**Threshold sensitivity** (source: `results/uncertainty/threshold_sensitivity.json`; τ_flag taken at other val
+percentiles, then applied to the per-frame results of each set). "Unflagged" is the share of frames with u ≤ τ_flag;
+"gain" is the PSNR of the unflagged frames minus the PSNR of all frames.
+
+| τ_flag (val percentile) | τ_flag | Vimeo test: unflagged / gain | SNU: unflagged / gain | DAVIS: unflagged / gain | Skip: unflagged / gain |
+|---|---|---|---|---|---|
+| 60th | 0.0100 | 56.5% / +2.69 dB | 32.6% / +4.65 dB | 23.4% / +5.79 dB | 8.2% / +2.98 dB |
+| 70th | 0.0112 | 66.2% / +2.11 dB | 39.7% / +3.91 dB | 34.1% / +4.74 dB | 12.7% / +3.24 dB |
+| **80th (deployed)** | **0.0127** | **75.7% / +1.55 dB** | **50.8% / +3.04 dB** | **43.3% / +4.00 dB** | **15.4% / +3.48 dB** |
+| 90th | 0.0155 | 86.4% / +0.90 dB | 63.9% / +2.27 dB | 56.9% / +3.24 dB | 22.6% / +2.84 dB |
+| 95th | 0.0177 | 92.1% / +0.54 dB | 71.1% / +1.84 dB | 65.6% / +2.46 dB | 29.4% / +2.78 dB |
+
+The trade-off is smooth, so the 80th percentile is a **reviewer-workload setting** (about one in-distribution frame in
+five is flagged), not a fragile optimum. τ_reject (99th percentile) only removes the extreme tail, where scene cuts and
+broken inputs lie.
+
 **OOD check, scene cuts built from val pairs:** 85% are not inserted and 91% are flagged or not inserted.
+
+## Video-level check and end-to-end speed (source: `results/temporal_eval.json`, `scripts/temporal_eval.py`)
+Triplet scores ignore flicker between consecutive generated frames, so whole clips were converted too. Set: the 8 DAVIS
+**development** clips in `data/processed/val` (854×480; not a locked set). Every odd frame is dropped and regenerated
+from its two even neighbours (276 generated frames), so each one has a ground truth.
+
+**Temporal error** TE = mean |(O_t − O_{t−1}) − (G_t − G_{t−1})| over all consecutive output frames, in gray levels
+(0–255). It is 0 when the output video changes over time exactly as the real video does; flicker, judder and frozen
+motion all raise it.
+
+| Method | PSNR of generated frames | TE ↓ |
+|---|---|---|
+| Duplicate | 20.24 dB | 14.60 |
+| Frame averaging | 22.40 dB | 12.19 |
+| RIFE v4.26 teacher | 27.74 dB | 6.33 |
+| **Student F1.0 (every frame inserted)** | **27.34 dB** | **6.89** |
+| Student F1.0 + deployed policy (rejected → duplicate) | 26.38 dB | 8.62 |
+
+These pairs span a 2-frame gap (large motion), so the policy decided insert 114 / flag 83 / do not insert 79 (29%).
+Replacing a refused frame with a duplicate **raises** temporal error from 6.89 to 8.62: refusal trades a doubtful frame
+for visible judder. This supports flagging uncertain frames for review rather than refusing them.
+
+**End-to-end speed** of the deployed `System.process` (QC, repair, 2× generation and decisions; FP16 on the RTX 5060
+Laptop GPU; after a warm-up clip; frames already in memory, so decoding is excluded):
+
+| Measure | Value |
+|---|---|
+| Input / output frames | 284 / 560 (854×480) |
+| Processing time per input frame | **21.0 ms** |
+| Output frames per second, processing only | 94 |
+| Output frames per second, including H.264 encoding | 53 |
 
 ## Robustness and OOD (source: `results/robustness_vimeo_val.json`, `results/figures/robustness_vimeo_val.png`; **val**, 300 triplets)
 The corruption is applied to the two input frames; the ground truth stays clean. PSNR in dB.
@@ -455,6 +502,9 @@ These DAVIS test_id numbers were computed **before** DAVIS test_id was locked. T
   `results/failure_cases/README.md`. None was applied after the test evaluation.
 - **QC data are synthetic.** The test shift (real codecs, motion blur) shows the gap (macro-F1 73.4%). Grad-CAM shows
   one synthesis shortcut: the channel-shift glitch wraps around the image border via `np.roll`.
+- **The duplicate fallback causes judder.** On whole clips with large motion, refused frames replaced by duplicates
+  raise the temporal error (6.89 → 8.62, `results/temporal_eval.json`). The fallback protects against presenting a
+  doubtful frame as real, not against visible artefacts.
 - **Perceptual quality.** The student's LPIPS is consistently worse than the teacher's (0.031 vs 0.020 on test_id); the L1
   objective favours slightly soft outputs.
 - **The DAVIS test result matches the DAVIS-era check.** The final Vimeo-trained student scores 27.14 on DAVIS test; the
