@@ -1,0 +1,29 @@
+\begin{tikzpicture}[node distance=4mm and 4.5mm]
+% ---------------- stage 1: bad-frame QC and repair
+\node[io, text width=17mm] (vid) {Input video\\frames $I_{t-1}, I_t, I_{t+1}$};
+\node[blk, text width=22mm, right=of vid] (qc) {Temporal QC classifier\\MobileNetV3-Small\\(frame $+\,|I_t-I_{t-1}|$)};
+\node[dec, text width=21mm, right=of qc] (qcd) {High-cost defect?\\frozen / glitch with\\confidence $\geq 0.664$};
+\node[blk, text width=20mm, right=7mm of qcd, yshift=6mm] (rep) {Repair $I_t$:\\interpolate $I_{t-1}, I_{t+1}$};
+\node[grey, text width=20mm, right=7mm of qcd, yshift=-6mm] (keep) {Keep $I_t$\\(flag if blur, codec\\or low confidence)};
+\node[io, text width=17mm, right=7mm of rep, yshift=-6mm] (clean) {Checked frame\\sequence};
+\draw[arr] (vid) -- (qc); \draw[arr] (qc) -- (qcd);
+\draw[arr] (qcd.east) -- ++(2.5mm,0) |- node[lab, pos=0.75, above] {yes} (rep.west);
+\draw[arr] (qcd.east) -- ++(2.5mm,0) |- node[lab, pos=0.75, below] {no} (keep.west);
+\draw[arr] (rep.east) -- ++(2.5mm,0) |- (clean.west); \draw[arr] (keep.east) -- ++(2.5mm,0) |- (clean.west);
+% ---------------- stage 2: frame generation with uncertainty
+\node[blk, text width=22mm, below=21mm of qc] (vfi) {Student VFI network\\(pruned + distilled\\RIFE, 3.95M)};
+\node[io, text width=17mm, left=of vfi] (pair) {Consecutive pair\\$(I_t, I_{t+1})$};
+\node[blk, text width=21mm, right=of vfi] (unc) {Frame risk\\$u=\mathrm{mean}(b)$\\(predicted MAE)};
+\node[dec, text width=20mm, right=7mm of unc] (pol) {$u \leq \tau_f$: insert\\$\tau_f < u \leq \tau_r$: insert + flag\\$u > \tau_r$: do not insert};
+\node[io, text width=17mm, right=7mm of pol] (out) {2$\times$ FPS video\\+ decision log};
+\draw[arr] (pair) -- (vfi); \draw[arr] (vfi) -- (unc); \draw[arr] (unc) -- (pol); \draw[arr] (pol) -- (out);
+% ---------------- stage boxes
+\begin{scope}[on background layer]
+\node[sec, fit=(vid)(qc)(qcd)(rep)(keep)(clean)] (s1) {};
+\node[sec, fit=(pair)(vfi)(unc)(pol)(out)] (s2) {};
+\end{scope}
+\node[sectitle] at (s1.north west) {Stage 1 --- bad-frame quality control and repair (keep / auto-repair / flag)};
+\node[sectitle] at (s2.north west) {Stage 2 --- 2$\times$ frame generation with an uncertainty-gated decision};
+\coordinate (mid) at ($(s1.south)!0.5!(s2.north)$);
+\draw[arr] (clean.south) -- (clean.south |- mid) -- ($(s2.west |- mid)+(-3mm,0)$) |- (pair.west);
+\end{tikzpicture}

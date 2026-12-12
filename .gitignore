@@ -16,3 +16,6 @@ __pycache__/
 *.pyc
 results/runs/*/ckpt*.pt
 videos/
+# local Python environment and LaTeX build output
+.venv/
+report/main.pdf

@@ -1,0 +1,27 @@
+\begin{tikzpicture}[node distance=3.6mm and 6mm]
+% inputs and shared encoder (left)
+\node[io, text width=16mm] (in) {$I_0,\ I_1$\\RGB, padded\\to $\times64$};
+\node[blk, text width=17mm, right=of in] (enc) {Shared encoder\\3$\rightarrow$4 ch\\(Fig.~\ref{fig:blocks}a)};
+% coarse-to-fine column (middle)
+\node[blk, text width=24mm, right=9mm of enc, yshift=21mm] (b0) {\textbf{IFBlock 0}\\scale 1/16, $C{=}192$\\$\rightarrow F$, mask, features};
+\node[grey, text width=24mm, below=of b0] (w1) {warp $I_0,I_1,f_0,f_1$ by $F$};
+\node[blk, text width=24mm, below=of w1] (b1) {\textbf{IFBlock 1}\\scale 1/4, $C{=}96$\\$F \mathrel{+}= \Delta F$};
+\node[grey, text width=24mm, below=of b1] (w2) {warp $I_0,I_1,f_0,f_1$ by $F$};
+\node[blk, text width=24mm, below=of w2] (b2) {\textbf{IFBlock 2}\\scale 1/1, $C{=}32$\\$F \mathrel{+}= \Delta F$, mask $m$};
+% output path (right)
+\node[blk, text width=22mm, right=36mm of b2] (bl) {Warp + blend\\$J=m\,W_0+(1-m)\,W_1$};
+\node[blk, text width=20mm, above=of bl] (rh) {Refinement \&\\uncertainty head\\(17 ch, Fig.~\ref{fig:headsqc}a)};
+\node[io, text width=18mm, above=7mm of rh, xshift=-11mm] (o1) {frame\\$\hat I=J+r$};
+\node[io, text width=18mm, above=7mm of rh, xshift=11mm] (o2) {error scale $b$\\$\rightarrow$ risk $u=\overline{b}$};
+% arrows
+\draw[arr] (in) -- (enc);
+\draw[arr] (enc.east) -- ++(3mm,0) |- node[lab, pos=0.75, above] {$I, f$} (b0.west);
+\draw[arr] (b0) -- (w1); \draw[arr] (w1) -- (b1); \draw[arr] (b1) -- (w2); \draw[arr] (w2) -- (b2);
+\draw[darr] (enc.east) -- ++(3mm,0) |- (w1.west); \draw[darr] (enc.east) -- ++(3mm,0) |- (w2.west);
+\draw[arr] (b2) -- node[lab, above] {$F,\ m$} (bl);
+\draw[arr] (bl) -- (rh);
+\draw[arr] (rh.north) -- ++(0,3mm) -| (o1.south); \draw[arr] (rh.north) -- ++(0,3mm) -| (o2.south);
+% brace for the coarse-to-fine stages
+\draw[decorate, decoration={brace, amplitude=7pt}, draw=bracec, line width=0.8pt]
+  ($(b0.north east)+(2mm,0)$) -- node[bracelab, right=4mm, text width=18mm, align=left] {coarse-to-fine\\flow estimation\\(3 of the\\teacher's 5)} ($(b1.south east)+(2mm,0)$);
+\end{tikzpicture}

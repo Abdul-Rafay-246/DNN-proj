@@ -1,0 +1,37 @@
+\begin{tikzpicture}[node distance=3mm and 3mm]
+% ---------------- (a) encoder
+\node[io, text width=13mm] (ei) {RGB\\$3{\times}H{\times}W$};
+\node[blk, text width=17mm, right=of ei] (e1) {Conv 3$\times$3, s2\\3$\rightarrow$16\\LeakyReLU};
+\node[blk, text width=17mm, right=of e1] (e2) {Conv 3$\times$3\\16$\rightarrow$16\\LeakyReLU};
+\node[blk, text width=17mm, right=of e2] (e3) {Conv 3$\times$3\\16$\rightarrow$16\\LeakyReLU};
+\node[blk, text width=17mm, right=of e3] (e4) {Transposed conv\\4$\times$4, s2\\16$\rightarrow$4};
+\node[io, text width=17mm, right=of e4] (eo) {features $f$\\$4{\times}H{\times}W$\\(6{,}116 params)};
+\foreach \a/\b in {ei/e1,e1/e2,e2/e3,e3/e4,e4/eo} \draw[arr] (\a) -- (\b);
+\node[sectitle, anchor=south west] at ($(ei.north west)+(0,1.5mm)$) {(a) Shared endpoint encoder --- same weights for $I_0$ and $I_1$, inherited from the teacher};
+% ---------------- (b) IFBlock
+\node[io, text width=15mm, below=17mm of ei] (ii) {inputs: 15 ch\\(stage 0) or\\24 ch + flow};
+\node[blk, text width=15mm, right=of ii] (i1) {Resize $\times\frac1s$\\flow $\div s$\\(+ prior flow)};
+\node[blk, text width=15mm, right=of i1] (i2) {Conv 3$\times$3, s2\\$\rightarrow C/2$\\LeakyReLU};
+\node[blk, text width=15mm, right=of i2] (i3) {Conv 3$\times$3, s2\\$C/2\rightarrow C$\\LeakyReLU};
+\node[blk, text width=15mm, right=of i3] (i4) {ResConv\\$\times 8$\\($C\rightarrow C$)};
+\node[blk, text width=15mm, right=of i4] (i5) {Transp. conv\\4$\times$4, s2\\$C\rightarrow 52$};
+\node[blk, text width=15mm, right=of i5] (i6) {Pixel shuffle\\$\times2$\\$52\rightarrow13$};
+\node[blk, text width=15mm, right=of i6] (i7) {Resize $\times s$\\flow $\times s$};
+\node[io, text width=11mm, right=4mm of i7, yshift=8mm] (oa) {$\Delta F$ (4)};
+\node[io, text width=11mm, right=4mm of i7] (ob) {mask (1)};
+\node[io, text width=11mm, right=4mm of i7, yshift=-8mm] (oc) {feat (8)};
+\foreach \a/\b in {ii/i1,i1/i2,i2/i3,i3/i4,i4/i5,i5/i6,i6/i7} \draw[arr] (\a) -- (\b);
+\draw[arr] (i7.east) -- ++(1.5mm,0) |- (oa.west); \draw[arr] (i7) -- (ob); \draw[arr] (i7.east) -- ++(1.5mm,0) |- (oc.west);
+\node[sectitle, anchor=south west] at ($(ii.north west)+(0,1.5mm)$) {(b) IFBlock at stage scale $s$ --- channel width $C\in\{192,96,32\}$ at width 1.0};
+\draw[brace] ($(i2.south west)+(0,-1.5mm)$) -- node[bracelab, below=3mm] {working at $\frac{1}{4s}$ resolution} ($(i4.south east)+(0,-1.5mm)$);
+% ---------------- (c) residual unit
+\node[io, text width=7mm, below=13mm of i5, xshift=-22mm] (rx) {$x$};
+\node[blk, text width=14mm, right=5mm of rx] (rc) {Conv 3$\times$3\\$C\rightarrow C$};
+\node[blk, text width=11mm, right=4mm of rc] (rb) {$\odot\,\beta$\\(per channel)};
+\node[blk, circle, minimum size=6mm, inner sep=0pt, right=4mm of rb] (rp) {$+$};
+\node[blk, text width=13mm, right=4mm of rp] (rl) {LeakyReLU\\(0.2)};
+\node[io, text width=7mm, right=4mm of rl] (ry) {$x'$};
+\draw[arr] (rx) -- (rc); \draw[arr] (rc) -- (rb); \draw[arr] (rb) -- (rp); \draw[arr] (rp) -- (rl); \draw[arr] (rl) -- (ry);
+\draw[arr] (rx.north) -- ++(0,3.5mm) -| node[lab, pos=0.25, above] {identity (residual connection)} (rp.north);
+\node[sectitle, anchor=east] at ($(rx.west)+(-2mm,0)$) {(c) ResConv unit:};
+\end{tikzpicture}

@@ -1,0 +1,24 @@
+\begin{tikzpicture}[node distance=4mm and 5mm]
+\node[io, text width=19mm] (trip) {Vimeo triplet\\$(I_0,\ I_{gt},\ I_1)$};
+\node[blk, text width=21mm, right=of trip] (aug) {Augment: 256$^2$ crop,\\h/v flip, rot90,\\time reversal};
+\node[teach, text width=25mm, right=9mm of aug, yshift=11mm] (tea) {\textbf{Frozen teacher}\\RIFE v4.26, 5 IFBlocks\\(5.66M, no gradients)};
+\node[blk, text width=25mm, right=9mm of aug, yshift=-11mm] (stu) {\textbf{Student} (trainable)\\encoder + 3 IFBlocks\\+ refine/uncertainty head};
+\node[io, text width=15mm, right=6mm of tea] (tout) {$\hat I_T,\ F_T$};
+\node[io, text width=15mm, right=6mm of stu] (sout) {$\hat I,\ F_{1..3},\ b$};
+\node[loss, text width=27mm, right=8mm of tout, yshift=2mm] (lkd) {$\mathcal L_{\mathrm{KD}}$: $0.5\,\|\hat I-\hat I_T\|_1$\\$+\,0.1\sum_k\|F_k-F_T\|_1$};
+\node[loss, text width=27mm, below=3mm of lkd] (lrec) {$\mathcal L_{\mathrm{rec}}$: $\|\hat I - I_{gt}\|_1$};
+\node[loss, text width=27mm, below=3mm of lrec] (lnll) {$\mathcal L_{\mathrm{NLL}}$: $0.1\left(\tfrac{|e|}{b}+\log b\right)$};
+\node[blk, circle, minimum size=7mm, inner sep=0pt, right=6mm of lrec, font=\small] (sum) {$\Sigma$};
+\node[dec, text width=21mm, right=6mm of sum] (opt) {AdamW, LR $2{\times}10^{-4}\!\to\!2{\times}10^{-5}$\\cosine, clip 10,\\bf16, 5{,}000 steps};
+\draw[arr] (trip) -- (aug);
+\draw[arr] (aug.east) -- ++(3mm,0) |- (tea.west); \draw[arr] (aug.east) -- ++(3mm,0) |- (stu.west);
+\draw[arr] (tea) -- (tout); \draw[arr] (stu) -- (sout);
+\draw[arr] (tout.east) -- ++(2mm,0) |- (lkd.west);
+\draw[arr] (sout.east) -- ++(3mm,0) |- (lkd.west);
+\draw[arr] (sout.east) -- ++(3mm,0) |- (lrec.west);
+\draw[arr] (sout.east) -- ++(3mm,0) |- (lnll.west);
+\draw[arr] (lkd.east) -| (sum.north); \draw[arr] (lrec) -- (sum); \draw[arr] (lnll.east) -| (sum.south);
+\draw[arr] (sum) -- (opt);
+\draw[arr] (opt.south) -- ++(0,-12mm) -| node[lab, pos=0.25, below] {gradient update (student only)} (stu.south);
+\draw[darr, draw=bracec] (tea.south) -- node[lab, right, text width=30mm, align=left] {initialise by structured pruning:\\keep blocks 0, 2, 4 and the top\\channels by $|\beta|\cdot\|W\|_1$} (stu.north);
+\end{tikzpicture}

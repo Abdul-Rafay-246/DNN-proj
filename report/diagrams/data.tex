@@ -1,0 +1,17 @@
+\begin{tikzpicture}[node distance=3.2mm and 3mm]
+\node[io, text width=30mm] (zip) {Vimeo-90K triplet set\\(448$\times$256, 73{,}191 triplets)};
+\node[blk, text width=30mm, below=of zip] (chk) {Integrity check: list sizes,\\image size, no test ID in train};
+\node[blk, text width=30mm, below=of chk] (sub) {15{,}000 train IDs\\(random, seed 0)};
+\node[blk, text width=30mm, below=of sub] (grp) {Split by \emph{clip group}\\(no near-duplicate leakage)};
+\node[io, text width=14mm, below left=4mm and -13mm of grp] (tr) {\textbf{train}\\14{,}219};
+\node[io, text width=14mm, below right=4mm and -13mm of grp] (va) {\textbf{val} 781\\all tuning};
+\node[io, text width=24mm, right=5mm of chk] (te) {\textbf{test\_id} 3{,}782\\official test list};
+\node[teach, text width=24mm, below=5mm of te] (sh) {SNU-FILM Hard+Extreme 620\\DAVIS test (12 clips) 735\\Skip-frame $k{=}3$: 687};
+\node[dec, text width=24mm, below=of sh] (lock) {SHA-256 hash lock\\read only with \texttt{-{}-final}};
+\node[io, text width=24mm, below=of lock] (once) {Evaluated \textbf{once},\\every access logged};
+\draw[arr] (zip) -- (chk); \draw[arr] (chk) -- (sub); \draw[arr] (sub) -- (grp);
+\draw[arr] (grp.south) -- ++(0,-1.5mm) -| (tr.north); \draw[arr] (grp.south) -- ++(0,-1.5mm) -| (va.north);
+\draw[arr] (chk.east) -- (te.west);
+\draw[arr] (sh) -- (lock); \draw[arr] (lock) -- (once);
+\node[lab, above=0.5mm of sh] {locked shifted sets (never tuned on)};
+\end{tikzpicture}
