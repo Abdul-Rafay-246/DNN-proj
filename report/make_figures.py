@@ -64,17 +64,19 @@ def fig_motion():
             ("davis_test", "DAVIS test"), ("snu_hard", "SNU Hard"), ("snu_extreme", "SNU Extreme"), ("skip_k3", "Skip $k$=3")]
     role = {"vimeo_train": LIGHT, "vimeo_val": LIGHT, "vimeo_test": "#9DC3E6", "davis_test": ORANGE,
             "snu_hard": ORANGE, "snu_extreme": ORANGE, "skip_k3": RED}
-    fig, axs = plt.subplots(1, 2, figsize=(TWO, 1.55))
-    for ax, f, lab in [(axs[0], lambda v: v["motion_px"]["median"], "median motion (pixels)"),
-                       (axs[1], lambda v: v["motion_pct_diag"]["median"], "median motion (% of image diagonal)")]:
-        vals = [f(d[k]) for k, _ in keys]
-        bars = ax.bar(range(len(keys)), vals, color=[role[k] for k, _ in keys], edgecolor=NAVY, linewidth=0.5, width=0.7)
-        label_bars(ax, bars, "{:.1f}" if "pixels" in lab else "{:.2f}", dy=max(vals) * 0.02)
-        ax.set_xticks(range(len(keys)), [n for _, n in keys], rotation=25, ha="right")
-        ax.set_ylabel(lab); ax.set_ylim(0, max(vals) * 1.18)
-    axs[1].legend(handles=[Patch(fc=LIGHT, ec=NAVY, lw=.5, label="train / val"), Patch(fc="#9DC3E6", ec=NAVY, lw=.5, label="in-distribution test"),
-                           Patch(fc=ORANGE, ec=NAVY, lw=.5, label="locked: source/resolution shift"),
-                           Patch(fc=RED, ec=NAVY, lw=.5, label="locked: motion shift")], loc="upper left", ncol=1)
+    fig, ax = plt.subplots(figsize=(ONE, 1.75))
+    pct = [d[k]["motion_pct_diag"]["median"] for k, _ in keys]
+    px = [d[k]["motion_px"]["median"] for k, _ in keys]
+    bars = ax.bar(range(len(keys)), pct, color=[role[k] for k, _ in keys], edgecolor=NAVY, linewidth=0.5, width=0.7)
+    for b_, v, p_ in zip(bars, pct, px):
+        ax.text(b_.get_x() + b_.get_width() / 2, v + 0.05, f"{v:.2f}%\n{p_:.1f} px", ha="center", va="bottom",
+                fontsize=5.4, color="#303030", linespacing=0.95)
+    ax.set_xticks(range(len(keys)), [n for _, n in keys], rotation=30, ha="right")
+    ax.set_ylabel("median motion\n(% of image diagonal)"); ax.set_ylim(0, max(pct) * 1.32)
+    ax.legend(handles=[Patch(fc=LIGHT, ec=NAVY, lw=.5, label="train / val"), Patch(fc="#9DC3E6", ec=NAVY, lw=.5, label="in-distr. test"),
+                       Patch(fc=ORANGE, ec=NAVY, lw=.5, label="locked: source/res. shift"),
+                       Patch(fc=RED, ec=NAVY, lw=.5, label="locked: motion shift")], loc="upper left", fontsize=5.8,
+              handlelength=1.0, borderaxespad=0.1)
     N["motion"] = {k: {"px": d[k]["motion_px"]["median"], "diag": d[k]["motion_pct_diag"]["median"],
                        "n": d[k]["n_triplets_total"], "res": d[k]["resolutions"][:2]} for k, _ in keys}
     save(fig, "motion")
@@ -410,7 +412,7 @@ def fig_panels():
     fig, axs = plt.subplots(2, 4, figsize=(TWO, 2.55))
     panels = [(q["avg"], f"Input overlay (I$_0$+I$_1$)/2\naverage: {q['psnr_a']:.2f} dB"), (q["gt"], "Ground truth (middle frame)"),
               (q["teacher"], f"RIFE teacher: {q['psnr_t']:.2f} dB"), (q["pred"], f"Our student: {q['psnr']:.2f} dB"),
-              (q["flow"], "Student flow t$\\rightarrow$0 (colour = direction)"), (q["mask"], "Blend mask (bright = I$_0$)"),
+              (q["flow"], "Student flow t$\\rightarrow$0 (color = direction)"), (q["mask"], "Blend mask (bright = I$_0$)"),
               (q["err"], "|error| of student"), (q["b"], f"Predicted error scale $b$ (u = {q['u']:.4f})")]
     for ax, (im, t) in zip(axs.flat, panels):
         kw = {}
@@ -439,7 +441,7 @@ def fig_panels():
     save(fig, "failures")
 
 
-# ------------------------------------------------------------------ 12b. from-scratch baseline vs pruned initialisation
+# ------------------------------------------------------------------ 12b. from-scratch baseline vs pruned initialization
 def fig_scratch():
     import zipfile
     z = zipfile.ZipFile(RES / "archive" / "development_history.zip")

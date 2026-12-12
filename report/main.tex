@@ -41,7 +41,7 @@ AI341 Deep Neural Networks --- Semester Project (Complex Computing Problem), Fal
 \maketitle
 
 \begin{abstract}
-A synthesised in-between frame can double a video's frame rate, but it can also show content that never happened. We build a post-production assistant that decides, for every frame, to \emph{keep}, \emph{auto-repair} or \emph{flag for review}. Its interpolator (3.95M parameters) is obtained by structurally pruning a frozen RIFE teacher from five to three flow blocks and repairing it with knowledge distillation; a new head predicts a per-pixel error scale whose frame mean gates insertion. A six-channel MobileNetV3-Small detects frozen, blurred, compressed and glitched frames. On Vimeo-90K test the student reaches 33.40\,dB PSNR, $+7.79$\,dB over frame averaging and 0.07\,dB below the teacher, at 15.8\,ms per 720p frame. On three hash-locked shifted sets it stays 1.0--4.6\,dB above averaging, and its uncertainty still ranks errors ($\rho$ 0.45--0.92), so fewer unreviewed frames are inserted as data gets harder (76\%$\rightarrow$15\%). Defect recall on high-cost classes is 99.5\%, but macro-F1 on unseen real codecs is 73.4\% (target 75\%).
+A synthesized in-between frame can double a video's frame rate, but it can also show content that never happened. We build a post-production assistant that decides, for every frame, to \emph{keep}, \emph{auto-repair} or \emph{flag for review}. Its interpolator (3.95M parameters) is obtained by structurally pruning a frozen RIFE teacher from five to three flow blocks and repairing it with knowledge distillation; a new head predicts a per-pixel error scale whose frame mean gates insertion. A six-channel MobileNetV3-Small detects frozen, blurred, compressed and glitched frames. On Vimeo-90K test the student reaches 33.40\,dB PSNR, $+7.79$\,dB over frame averaging and 0.07\,dB below the teacher, at 15.8\,ms per 720p frame. On three hash-locked shifted sets it stays 1.0--4.6\,dB above averaging, and its uncertainty still ranks errors ($\rho$ 0.45--0.92), so fewer unreviewed frames are inserted as data gets harder (76\%$\rightarrow$15\%). Defect recall on high-cost classes is 99.5\%, but macro-F1 on unseen real codecs is 73.4\% (target 75\%).
 \end{abstract}
 \begin{IEEEkeywords}
 video frame interpolation, knowledge distillation, structured pruning, uncertainty estimation, calibration, quality control
@@ -49,11 +49,11 @@ video frame interpolation, knowledge distillation, structured pruning, uncertain
 
 %=====================================================================
 \section{Introduction and Problem Statement}
-A broadcast or newsroom post-production desk often receives low-frame-rate or damaged clips: 30\,fps phone footage that must be shown at 60\,fps, or recordings with frozen (duplicated) frames, encoder glitches, blur and heavy compression. Video frame interpolation (VFI) can synthesise the missing middle frame between two real frames and can also rebuild a damaged frame from its neighbours. The risk is that a convincing synthetic frame may show content that never happened---a wrong number on a scoreboard, a doubled limb---and in a news context that is worse than a visible artefact.
+A broadcast or newsroom post-production desk often receives low-frame-rate or damaged clips: 30\,fps phone footage that must be shown at 60\,fps, or recordings with frozen (duplicated) frames, encoder glitches, blur and heavy compression. Video frame interpolation (VFI) can synthesize the missing middle frame between two real frames and can also rebuild a damaged frame from its neighbors. The risk is that a convincing synthetic frame may show content that never happened---a wrong number on a scoreboard, a doubled limb---and in a news context that is worse than a visible artifact.
 
-The decision our system supports is therefore \emph{per frame}: keep the original, automatically repair it, or flag it for a human reviewer; and for each generated frame, insert it, insert it with a flag, or refuse to insert it. Beyond accuracy, the system must respect a compute budget and must \emph{know when it is unsure}. This report reviews related work (Sec.~\ref{sec:rw}) and then follows the five project phases: requirements (Sec.~\ref{sec:req}), data and baselines (Sec.~\ref{sec:data}), model design and ablations (Secs.~\ref{sec:method},~\ref{sec:results}), optimisation under constraint (Sec.~\ref{sec:eff}), and robustness, calibration, explainability and failures (Secs.~\ref{sec:unc}--\ref{sec:fail}).
+The decision our system supports is therefore \emph{per frame}: keep the original, automatically repair it, or flag it for a human reviewer; and for each generated frame, insert it, insert it with a flag, or refuse to insert it. Beyond accuracy, the system must respect a compute budget and must \emph{know when it is unsure}. This report reviews related work (Sec.~\ref{sec:rw}) and then follows the five project phases: requirements (Sec.~\ref{sec:req}), data and baselines (Sec.~\ref{sec:data}), model design and ablations (Secs.~\ref{sec:method},~\ref{sec:results}), optimization under constraint (Sec.~\ref{sec:eff}), and robustness, calibration, explainability and failures (Secs.~\ref{sec:unc}--\ref{sec:fail}).
 
-\textbf{Contributions.} (1) A compact interpolator built by \emph{structured pruning} of the Practical-RIFE v4.26 teacher~\cite{rife,practical} plus \emph{knowledge distillation}~\cite{kd}, with a zero-initialised refinement and Laplace-uncertainty head~\cite{kendall,ilg}. (2) A validation-chosen insert/flag/reject policy, and the finding that the cheap fallback is never better than the uncertain frame. (3) A six-channel MobileNetV3-Small~\cite{mobilenet} bad-frame classifier with temperature scaling~\cite{calibration}. (4) A leakage-aware protocol with hash-locked shifted test sets, and a full trade-off study. We do not claim a new interpolation architecture; RIFE is cited and its MIT-licensed code is reused.
+\textbf{Contributions.} (1) A compact interpolator built by \emph{structured pruning} of the Practical-RIFE v4.26 teacher~\cite{rife,practical} plus \emph{knowledge distillation}~\cite{kd}, with a zero-initialized refinement and Laplace-uncertainty head~\cite{kendall,ilg}. (2) A validation-chosen insert/flag/reject policy, and the finding that the cheap fallback is never better than the uncertain frame. (3) A six-channel MobileNetV3-Small~\cite{mobilenet} bad-frame classifier with temperature scaling~\cite{calibration}. (4) A leakage-aware protocol with hash-locked shifted test sets, and a full trade-off study. We do not claim a new interpolation architecture; RIFE is cited and its MIT-licensed code is reused.
 
 %=====================================================================
 \section{Related Work}\label{sec:rw}
@@ -80,17 +80,18 @@ Rank & Stakeholder & Requirement & Target & Achieved & Met\\\midrule
 3 & Editor & Rejecting the 20\% most uncertain frames improves kept quality & $>0$\,dB & $+1.30$\,dB on Vimeo test (+1.34 SNU, +1.60 DAVIS, +0.74 skip) & \yes\\
 4 & Editor & Student beats the best non-learned baseline (Vimeo test) & $\geq +2$\,dB & $+7.79$\,dB over frame averaging; $-0.07$\,dB vs. teacher & \yes\\
 5 & Reviewer & QC macro-F1 on shifted corruptions (unseen codecs, motion blur) & $\geq 75\%$ & 73.4\% (codec recall only 26.7\%) & \no\\
-6 & Reviewer & QC calibration error (ECE, 15 bins) after temperature scaling & $\leq 0.10$ & 0.008 in-distribution; 0.153 on the shifted set & \yes/\no\\
+6a & Reviewer & QC calibration error (ECE, 15 bins, after temperature scaling), in distribution & $\leq 0.10$ & 0.008 & \yes\\
+6b & Reviewer & The same, on the shifted set & $\leq 0.10$ & 0.153 & \no\\
 7 & Operator & Model budget (VFI + QC) & $\leq 25$M & 3.95M + 1.52M parameters & \yes\\
-8 & Operator & Inference cost per frame & $\leq 100$\,ms & 15.8\,ms (720p, FP16 GPU); 83.3\,ms (448$\times$256, 4-thread CPU) & \yes\\\bottomrule
+8 & Operator & Inference cost per frame & $\leq 100$\,ms & 15.8\,ms (720p, FP16 GPU); 83.3\,ms (448$\times$256, 4-thread CPU); full pipeline 21.0\,ms per 480p input frame & \yes\\\bottomrule
 \end{tabularx}
 \end{table*}
 
 %=====================================================================
 \section{Data, Splits and Distribution Shift}\label{sec:data}
-\textbf{In-distribution data.} Vimeo-90K triplets~\cite{vimeo} provide $(I_0, I_{gt}, I_1)$ at 448$\times$256: the model sees the outer frames and must produce the middle one. The official server was unreachable, so we used a Kaggle mirror of the full set and accepted it only after an integrity check (list sizes, every image present at 448$\times$256, no test ID in the training list). Within the compute budget we sampled 15{,}000 training IDs with a fixed seed. Fig.~\ref{fig:data} summarises the protocol.
+\textbf{In-distribution data.} Vimeo-90K triplets~\cite{vimeo} provide $(I_0, I_{gt}, I_1)$ at 448$\times$256: the model sees the outer frames and must produce the middle one. The official server was unreachable, so we used a Kaggle mirror of the full set and accepted it only after an integrity check (list sizes, every image present at 448$\times$256, no test ID in the training list). Within the compute budget we sampled 15{,}000 training IDs with a fixed seed. Fig.~\ref{fig:data} summarizes the protocol.
 
-\textbf{Leakage.} Vimeo IDs look like \texttt{00042/0371}; clips in one 5-digit group are cut from neighbouring material. Validation therefore holds out \emph{whole groups} (4 groups, 781 triplets; 14{,}219 remain for training), so no near-duplicate crosses the train/val boundary. All tuning---checkpoints, ablation winners, thresholds, temperature---used validation only. The official test list (3{,}782 triplets) is split at clip level by its authors, so 73 of its 78 groups also appear in training; we report it honestly as an \emph{in-distribution} test, not a source-disjoint one.
+\textbf{Leakage.} Vimeo IDs look like \texttt{00042/0371}; clips in one 5-digit group are cut from neighboring material. Validation therefore holds out \emph{whole groups} (4 groups, 781 triplets; 14{,}219 remain for training), so no near-duplicate crosses the train/val boundary. All tuning---checkpoints, ablation winners, thresholds, temperature---used validation only. The official test list (3{,}782 triplets) is split at clip level by its authors, so 73 of its 78 groups also appear in training; we report it honestly as an \emph{in-distribution} test, not a source-disjoint one.
 
 \begin{figure}[!t]
 \centering
@@ -99,23 +100,23 @@ Rank & Stakeholder & Requirement & Target & Achieved & Met\\\midrule
 \label{fig:data}
 \end{figure}
 
-\textbf{Locked shifted test sets.} We use two independent shift axes: \emph{source/resolution}---SNU-FILM Hard+Extreme~\cite{snu} (620 triplets, mostly 1280$\times$720 YouTube/GoPro) and 12 held-out DAVIS clips~\cite{davis} (735 triplets, 854$\times$480)---and \emph{motion}---a skip-frame set built from the same 12 DAVIS clips with frames $(t{-}3, t, t{+}3)$ (687 triplets). The skip distance $k{=}3$ was chosen \emph{before locking} from a motion probe on input frames only. Each set's files are hashed into \texttt{LOCKED\_SHIFT.txt}; the evaluation code refuses to open them without \texttt{-{}-final}, and every access is logged.
+\textbf{Locked shifted test sets.} We use two independent shift axes: \emph{source/resolution}---SNU-FILM Hard+Extreme~\cite{snu} (620 triplets, mostly 1280$\times$720 YouTube/GoPro) and 12 held-out DAVIS clips~\cite{davis} (735 triplets, 854$\times$480)---and \emph{motion}---a skip-frame set built from the same 12 DAVIS clips with frames $(t{-}3, t, t{+}3)$ (687 triplets). The skip distance $k{=}3$ was chosen \emph{before locking} from a motion probe on input frames only. Each set's files are hashed into \texttt{LOCKED\_SHIFT.txt}; the evaluation code refuses to open them without \texttt{-{}-final}, and every access is logged. One caveat: frames of the 12 DAVIS test clips were viewed during early debugging, before locking; no training, tuning or design decision used them.
 
-\textbf{Shift analysis.} Fig.~\ref{fig:motion} measures motion with an independent optical-flow network (RAFT~\cite{raft}) between the two input frames. In raw pixels every shifted set moves more than the training data (SNU Extreme 2.1$\times$, skip 5.9$\times$). Normalised by the image diagonal, however, SNU-FILM moves \emph{less} than Vimeo (0.45--0.94\% vs.\ 1.10\%): it is mainly a resolution/camera shift. Only the skip set is a motion shift on both measures (3.42\%, 3.1$\times$ training).
+\textbf{Shift analysis.} Fig.~\ref{fig:motion} measures motion with an independent optical-flow network (RAFT~\cite{raft}) between the two input frames. In raw pixels every shifted set moves more than the training data (SNU Extreme 2.1$\times$, skip 5.9$\times$). Normalized by the image diagonal, however, SNU-FILM moves \emph{less} than Vimeo (0.45--0.94\% vs.\ 1.10\%): it is mainly a resolution/camera shift. Only the skip set is a motion shift on both measures (3.42\%, 3.1$\times$ training).
 
-\begin{figure*}[!t]
-\centering\includegraphics[width=\textwidth]{motion.pdf}
-\caption{Median input motion per set (RAFT), in pixels (left) and as a percentage of the image diagonal (right). SNU-FILM is a resolution shift, the skip set a genuine motion shift.}
+\begin{figure}[!t]
+\centering\includegraphics[width=\columnwidth]{motion.pdf}
+\caption{Median input motion per set (RAFT): bars as a percentage of the image diagonal, labels also in pixels. SNU-FILM is a resolution shift, the skip set a genuine motion shift.}
 \label{fig:motion}
-\end{figure*}
+\end{figure}
 
-\textbf{QC data.} The defect classifier uses five balanced classes synthesised from real consecutive Vimeo frames: \emph{clean}; \emph{frozen} (exact or near-duplicate of the previous frame); \emph{blur} (Gaussian, $\sigma$ 1.5--4); \emph{compression} (JPEG quality 5--20); and \emph{glitch} (random blocks, channel shift, tearing). Its \emph{shifted} test applies corruptions never seen in training---motion-blur kernels and real H.264/H.265 re-encodes via FFmpeg---to SNU-FILM content (300 samples).
+\textbf{QC data.} The defect classifier uses five balanced classes synthesized from real consecutive Vimeo frames: \emph{clean}; \emph{frozen} (exact or near-duplicate of the previous frame); \emph{blur} (Gaussian, $\sigma$ 1.5--4); \emph{compression} (JPEG quality 5--20); and \emph{glitch} (random blocks, channel shift, tearing). Its \emph{shifted} test applies corruptions never seen in training---motion-blur kernels and real H.264/H.265 re-encodes via FFmpeg---to SNU-FILM content (300 samples).
 
 \textbf{Class imbalance.} The QC classes are deliberately \emph{balanced} (200 per class in validation and test), whereas real footage is overwhelmingly clean. Balancing gives every defect enough examples to learn, but it means accuracy and precision on real streams will be lower than measured here: even a 1\% false-glitch rate is many false repairs on a long clip. We therefore weight the two classes that trigger automatic edits (frozen, glitch) $\times2$ in the loss, report per-class recall rather than accuracy, and route low-confidence predictions to review instead of repairing.
 
 %=====================================================================
 \section{System Overview}
-Fig.~\ref{fig:system} shows the deployed pipeline. Stage~1 classifies every input frame from the frame and its difference to the previous frame; a confident frozen or glitch prediction triggers repair by interpolating the neighbours, while other defects are kept and flagged. Stage~2 interpolates every consecutive pair; the frame-level risk $u$ selects insert, insert-and-flag, or do-not-insert (a duplicate keeps the timing). Every action is written to a per-frame CSV log, and originals are never overwritten.
+Fig.~\ref{fig:system} shows the deployed pipeline. Stage~1 classifies every input frame from the frame and its difference to the previous frame; a confident frozen or glitch prediction triggers repair by interpolating the neighbors, while other defects are kept and flagged. Stage~2 interpolates every consecutive pair; the frame-level risk $u$ selects insert, insert-and-flag, or do-not-insert (a duplicate keeps the timing). Every action is written to a per-frame CSV log, and originals are never overwritten. Repair itself calls the student on the neighboring frames (dashed arrow).
 
 \begin{figure*}[!t]
 \centering
@@ -130,7 +131,7 @@ Fig.~\ref{fig:system} shows the deployed pipeline. Stage~1 classifies every inpu
 Non-learned baselines are \emph{duplicate} ($\hat I = I_0$) and \emph{frame averaging} ($\hat I = (I_0+I_1)/2$); a classical optical-flow baseline (Farneb\"ack~\cite{farneback}) is added in the CPU study. The reference is the frozen Practical-RIFE v4.26 network~\cite{practical}: a shared feature encoder followed by five IFBlocks that estimate intermediate optical flow coarse-to-fine at scales 1/16, 1/8, 1/4, 1/2 and 1/1 (widths 192/128/96/64/32; 5.66M parameters).
 
 \subsection{Student Architecture}
-\emph{Optical flow} is a per-pixel displacement field. For the middle frame we predict four channels $F=[F_{M\rightarrow0}, F_{M\rightarrow1}]$: for every output pixel, where to sample each input. \emph{Backward warping} $W_i=\mathrm{warp}(I_i, F_{M\rightarrow i})$ then fetches colours with bilinear sampling, which leaves no holes.
+\emph{Optical flow} is a per-pixel displacement field. For the middle frame we predict four channels $F=[F_{M\rightarrow0}, F_{M\rightarrow1}]$: for every output pixel, where to sample each input. \emph{Backward warping} $W_i=\mathrm{warp}(I_i, F_{M\rightarrow i})$ then fetches colors with bilinear sampling, which leaves no holes.
 
 Fig.~\ref{fig:student} gives the broad structure. Both inputs pass through the same small encoder (Fig.~\ref{fig:blocks}a), which produces four learned feature channels per image. Three IFBlocks then refine the flow coarse-to-fine: block~0 sees the raw frames and features at 1/16 resolution (where a 32-pixel motion becomes a 2-pixel one); blocks 1 and 2 see the inputs already warped by the current flow, plus the previous mask and eight latent channels, and predict a flow \emph{correction} $\Delta F$ at 1/4 and full resolution.
 
@@ -155,44 +156,44 @@ With final mask logit $a$, $m=\sigma(a)$ chooses per pixel which warped frame to
 \hat I &= \mathrm{clip}\big(m\,W_0 + (1-m)\,W_1 + r,\ 0,\ 1\big),\label{eq:img}\\
 b &= \exp\big(\mathrm{clip}(\ell,-10,3)\big),\qquad u=\tfrac{1}{HW}\textstyle\sum_p b_p .\label{eq:b}
 \end{align}
-Its last layer is zero-initialised, so training starts exactly from the pruned network's blend ($r{=}0$, $b{=}1$). Inputs are padded to multiples of 64 and outputs cropped back.
+Its last layer is zero-initialized, so training starts exactly from the pruned network's blend ($r{=}0$, $b{=}1$). Inputs are padded to multiples of 64 and outputs cropped back.
 
-\subsection{Structured Pruning and Initialisation}
-Our Phase-2 baseline was a 2.1M-parameter RIFE-style student trained \emph{from scratch} with the same losses and budget (developed on DAVIS before the move to Vimeo). It \emph{collapsed to frame averaging} (Fig.~\ref{fig:scratch}): 22.3\,dB against 22.4\,dB for plain averaging, a mean flow of 0.25\,px against the teacher's 7.15\,px, and a constant 0.5 blend mask. Stronger flow distillation, a 5$\times$ learning rate and removing augmentation did not fix it---learning correspondences from scratch needs far more than a few GPU-hours. Initialising from the pruned teacher instead reached 27.4\,dB after only 500 steps. We therefore build the student by \emph{structured pruning} of the teacher.
+\subsection{Structured Pruning and Initialization}
+Our Phase-2 baseline was a 2.1M-parameter RIFE-style student trained \emph{from scratch} with the same losses and budget (developed on DAVIS before the move to Vimeo). It \emph{collapsed to frame averaging} (Fig.~\ref{fig:scratch}): 22.3\,dB against 22.4\,dB for plain averaging, a mean flow of 0.25\,px against the teacher's 7.15\,px, and a constant 0.5 blend mask. Stronger flow distillation, a 5$\times$ learning rate and removing augmentation did not fix it---learning correspondences from scratch needs far more than a few GPU-hours. Initializing from the pruned teacher instead reached 27.4\,dB after only 500 steps. We therefore build the student by \emph{structured pruning} of the teacher.
 
 \begin{figure}[!t]
 \centering\includegraphics[width=\columnwidth]{scratch.pdf}
-\caption{Phase-2 baseline (DAVIS validation, development era): students trained from scratch collapse to averaging (orange), while initialising from the pruned teacher works after 500 steps (blue). Labels in the bars give the mean predicted flow.}
+\caption{Phase-2 baseline (DAVIS validation, development era): students trained from scratch collapse to averaging (orange), while initializing from the pruned teacher works after 500 steps (blue). Labels in the bars give the mean predicted flow.}
 \label{fig:scratch}
 \end{figure} \emph{Depth:} keep IFBlocks 0, 2, 4 (scales 16, 4, 1). \emph{Width:} in each kept block, keep the $\lfloor wC\rceil$ channels with the highest importance
 \begin{equation}
 \mathcal{I}_c=\textstyle\sum_{j=1}^{8} |\beta_{j,c}|\;\big\|W_{j,c}\big\|_1 ,\label{eq:imp}
 \end{equation}
-summed over the block's eight residual convolutions, and copy the corresponding weights. Whole channels are removed, so the network is genuinely smaller. Width $w\in\{1, 0.75, 0.5\}$ gives 3.95M, 2.29M and 1.09M parameters. The encoder is copied unchanged.
+summed over the block's eight residual convolutions, and copy the corresponding weights. Whole channels are removed, so the network is genuinely smaller. Width $w\in\{1, 0.75, 0.5\}$ gives 3.95M, 2.29M and 1.09M parameters. The encoder is copied unchanged. Variants are named by head and width: \textbf{F1.0} (full head, $w{=}1$) is the final student; S$w$ uses the slim head of Sec.~\ref{sec:eff}.
 
 \subsection{Training with Knowledge Distillation}
-Fig.~\ref{fig:train} gives the broad training flow. Each step draws a batch of 12 random 256$^2$ crops (augmented by flips, 90$^\circ$ rotations and temporal reversal), runs the frozen teacher and the student, and minimises
+Fig.~\ref{fig:train} gives the broad training flow. Each step draws a batch of 12 random 256$^2$ crops (augmented by flips, 90$^\circ$ rotations and temporal reversal), runs the frozen teacher and the student, and minimizes
 \begin{equation}
 \mathcal L=\underbrace{\|\hat I-I_{gt}\|_1}_{\text{reconstruction}}
 +0.5\underbrace{\|\hat I-\hat I_T\|_1}_{\text{output KD}}
 +0.1\underbrace{\textstyle\sum_k\|F_k-F_T\|_1}_{\text{flow KD}}
 +0.1\,\mathcal L_{\mathrm{NLL}},\label{eq:loss}
 \end{equation}
-where flow distillation pulls every stage's flow $F_k$ towards the teacher's final flow $F_T$. The uncertainty head is trained with the Laplace negative log-likelihood~\cite{kendall,ilg}
+where flow distillation pulls every stage's flow $F_k$ toward the teacher's final flow $F_T$. The uncertainty head is trained with the Laplace negative log-likelihood~\cite{kendall,ilg}
 \begin{equation}
 \mathcal L_{\mathrm{NLL}}=\tfrac{1}{HW}\textstyle\sum_p \big(\mathrm{sg}(e_p)/b_p+\log b_p\big),\quad e_p=|\hat I_p-I_{gt,p}|,\label{eq:nll}
 \end{equation}
-whose minimiser is $b_p=\mathbb E[e_p]$: $b$ learns the \emph{expected absolute error} at each pixel. The stop-gradient $\mathrm{sg}$ keeps the uncertainty term from distorting the image. Optimisation uses AdamW (LR $2{\times}10^{-4}$ with warm-up and cosine decay to $2{\times}10^{-5}$, weight decay $10^{-4}$), gradient clipping at 10 and bf16 mixed precision; the best checkpoint is chosen on a fixed 128-triplet validation subset. Ablations run 1{,}500 steps; final models 5{,}000 steps (8.5 min on an RTX 5060 Laptop GPU). The base recipe used Charbonnier + census losses; the ablations (Sec.~\ref{sec:abl}) replaced them with plain L1.
+whose minimizer is $b_p=\mathbb E[e_p]$: $b$ learns the \emph{expected absolute error} at each pixel. The stop-gradient $\mathrm{sg}$ keeps the uncertainty term from distorting the image. Optimization uses AdamW (LR $2{\times}10^{-4}$ with warm-up and cosine decay to $2{\times}10^{-5}$, weight decay $10^{-4}$), gradient clipping at 10 and bf16 mixed precision; the best checkpoint is chosen on a fixed 128-triplet validation subset. Ablations run 1{,}500 steps; final models 5{,}000 steps (8.5 min on an RTX 5060 Laptop GPU). The base recipe used Charbonnier + census losses; the ablations (Sec.~\ref{sec:abl}) replaced them with plain L1.
 
 \begin{figure*}[!t]
 \centering
 \adjustbox{max width=\textwidth}{\input{diagrams/training.tex}}
-\caption{Training flow. The frozen teacher supervises the student's output and every stage's flow (knowledge distillation) in addition to the ground truth; the uncertainty head learns from the Laplace NLL. The student is initialised from the teacher by structured pruning (dashed).}
+\caption{Training flow. The frozen teacher supervises the student's output and every stage's flow (knowledge distillation) in addition to the ground truth; the uncertainty head learns from the Laplace NLL. The student is initialized from the teacher by structured pruning (dashed).}
 \label{fig:train}
 \end{figure*}
 
 \subsection{Uncertainty-Gated Decision Policy}
-Since $u$ estimates the frame's mean absolute error, it is directly interpretable. Two thresholds are set on validation and then frozen: $\tau_f=0.0127$ (80th percentile of val $u$) and $\tau_r=0.0228$ (99th percentile). Frames with $u\le\tau_f$ are inserted; $\tau_f<u\le\tau_r$ are inserted and flagged for review; $u>\tau_r$ are not inserted. We chose two thresholds because on validation the model's frame beat a blend in 99.4\% of the 20\% most uncertain cases: replacing them all would have lowered PSNR from 34.05 to 32.64\,dB.
+Since $u$ estimates the frame's mean absolute error, it is directly interpretable. Two thresholds are set on validation and then frozen: $\tau_f=0.0127$ (80th percentile of val $u$) and $\tau_r=0.0228$ (99th percentile). $\tau_f$ is a workload setting: it sends about one in-distribution frame in five to the reviewer, a load an editor can check, and more on harder footage. $\tau_r$ refuses only the extreme tail, where scene cuts and broken inputs lie (Sec.~\ref{sec:rob}). Frames with $u\le\tau_f$ are inserted; $\tau_f<u\le\tau_r$ are inserted and flagged for review; $u>\tau_r$ are not inserted. We chose two thresholds because on validation the model's frame beat a blend in 99.4\% of the 20\% most uncertain cases: replacing them all would have lowered PSNR from 34.05 to 32.64\,dB.
 
 \subsection{Bad-Frame QC Classifier}
 Fig.~\ref{fig:headsqc}b shows the classifier. MobileNetV3-Small~\cite{mobilenet} (ImageNet weights) receives six channels---the current frame and $|I_t-I_{t-1}|$, which makes a frozen frame visibly all-zero---through a stem whose RGB filters are copied into both halves and halved, preserving the activation scale. Crops are 224$^2$ at native resolution, so blur and blocking stay visible. We compare class-weighted cross-entropy (frozen and glitch weighted $\times2$, as they trigger automatic edits) against focal loss~\cite{focal} ($\gamma{=}2$), three seeds each (1{,}500 steps, batch 64, AdamW $10^{-3}$, one-cycle schedule, FP32). Temperature $T$ is fitted on validation NLL~\cite{calibration}; frames whose calibrated confidence is below 0.664 (the lowest threshold giving 99.5\% accuracy on validation) are sent to review.
@@ -231,8 +232,10 @@ Skip $k{=}3$ & 19.10/.523/.287 & 20.63/.605/.173 & \textbf{20.13}/.584/.220\\\bo
 
 
 
+\textbf{Video-level check.} Triplet scores ignore flicker between consecutive generated frames, so we also converted whole clips: in the eight DAVIS development clips (854$\times$480) every odd frame was dropped and regenerated (276 frames). The temporal error $\mathrm{TE}=\overline{|\Delta O_t-\Delta G_t|}$, where $\Delta$ is the change between consecutive frames of the output $O$ and the real video $G$ (gray levels; 0 means the output changes over time exactly like the real video), is 6.89 for the student vs.\ 6.33 for the teacher, 12.19 for averaging and 14.60 for duplication (PSNR 27.34 vs.\ 27.74\,dB). With the deployed policy, 29\% of these large-motion pairs are refused and duplicated, which raises TE to 8.62: refusal trades a doubtful frame for visible judder, a further reason to prefer flagging.
+
 \subsection{Controlled Ablations}\label{sec:abl}
-Four single-factor ablations of the base recipe were run with seeds 0/1/2 (15 runs, identical 1{,}500-step budget; Fig.~\ref{fig:abl}). A pilot showed that 300-step runs give a different ranking (Spearman $\rho=0.00$ vs.\ 1{,}500 steps), so short runs were rejected. We test each change against the base with Welch's $t$-test over the three seeds. \emph{Removing distillation} (both KD terms) costs $-0.14$\,dB ($p=0.04$) and worsens LPIPS---distillation helps even with ground truth available. \emph{Plain L1} instead of Charbonnier + census gains $+0.13$\,dB ($p=0.03$) and trains 35\% faster: census mainly helps learn motion from scratch, which our teacher initialisation already provides. 128$^2$ crops ($-0.02$, $p=0.66$) and no augmentation ($+0.08$, $p=0.52$, spread $\pm$0.18) are not significant; with only three seeds, small effects cannot be resolved. The final recipe is therefore L1 + distillation, 256$^2$ crops and full augmentation, trained for 5{,}000 steps: 34.05\,dB on validation.
+Four single-factor ablations of the base recipe were run with seeds 0/1/2 (15 runs, identical 1{,}500-step budget; Fig.~\ref{fig:abl}). A pilot showed that 300-step runs give a different ranking (Spearman $\rho=0.00$ vs.\ 1{,}500 steps), so short runs were rejected. We test each change against the base with Welch's $t$-test over the three seeds. \emph{Removing distillation} (both KD terms) costs $-0.14$\,dB ($p=0.04$) and worsens LPIPS---distillation helps even with ground truth available. \emph{Plain L1} instead of Charbonnier + census gains $+0.13$\,dB ($p=0.03$) and trains 35\% faster: census mainly helps learn motion from scratch, which our teacher initialization already provides. 128$^2$ crops ($-0.02$, $p=0.66$) and no augmentation ($+0.08$, $p=0.52$, spread $\pm$0.18) are not significant; with only three seeds, small effects cannot be resolved. The final recipe is therefore L1 + distillation, 256$^2$ crops and full augmentation, trained for 5{,}000 steps: 34.05\,dB on validation.
 
 \begin{figure}[!t]
 \centering\includegraphics[width=\columnwidth]{ablations.pdf}
@@ -241,12 +244,12 @@ Four single-factor ablations of the base recipe were run with seeds 0/1/2 (15 ru
 \end{figure}
 
 %=====================================================================
-\section{Optimisation Under Constraint}\label{sec:eff}
-We combine four efficiency strategies: \emph{structured pruning} (depth and width), \emph{knowledge distillation}, a \emph{smaller-head} search, and FP16 inference; unstructured \emph{magnitude pruning} (30\%/50\% of convolution weights via \texttt{torch.nn.utils.prune} plus a 3-minute fine-tune) is the control. Table~\ref{tab:eff} and Fig.~\ref{fig:eff} summarise the study.
+\section{Optimization Under Constraint}\label{sec:eff}
+We combine four efficiency strategies: \emph{structured pruning} (depth and width), \emph{knowledge distillation}, a \emph{smaller-head} search, and FP16 inference; unstructured \emph{magnitude pruning} (30\%/50\% of convolution weights via \texttt{torch.nn.utils.prune} plus a 3-minute fine-tune) is the control. Table~\ref{tab:eff} and Fig.~\ref{fig:eff} summarize the study.
 
 \begin{table}[!t]
 \centering\small
-\caption{Efficiency study (RTX 5060 Laptop GPU; batch-1 latency: median of 100 runs after 20 warm-ups). F = full head, S = slim head, P = magnitude-pruned F1.0.}
+\caption{Efficiency study (RTX 5060 Laptop GPU; batch-1 latency: median of 100 runs after 20 warm-ups). F/S = full/slim head with width $w$; P = magnitude-pruned F1.0.}
 \label{tab:eff}
 \setlength{\tabcolsep}{2.6pt}
 \begin{tabular}{@{}lrrrrr@{}}\toprule
@@ -270,17 +273,19 @@ S0.5 & 1.07M & 1.84 & 32.52 & 12.8 & 79\\\bottomrule
 
 \textbf{Distillation repairs pruning.} Copying the pruned teacher weights without training gives 30.3/26.5/26.0\,dB at widths 1.0/0.75/0.5; distillation fine-tuning recovers $+3.8$/$+7.0$/$+6.6$\,dB (Fig.~\ref{fig:eff}, right).
 
-\textbf{A smaller model was not automatically faster.} Our first students had 30--81\% fewer parameters but were only 1.05--1.23$\times$ faster than the teacher, and the full-width student actually had \emph{more} FLOPs (5.33 vs.\ 5.10). A per-module FLOP count found the cause: removing two IFBlocks saved 1.75\,GFLOPs, but our new head costs 1.98\,GFLOPs because it runs at half resolution and is not pruned. We therefore designed a \emph{slim head} (quarter resolution, 16 channels, 0.30\,GFLOPs). It costs only 0.07--0.13\,dB and turns compression into speed: 1.18--1.33$\times$ the teacher's batched throughput and 1.45--1.58$\times$ on CPU. The speed-up stays below the FLOP reduction because the unpruned encoder, the warps and per-layer launch overhead do not shrink with width. It was added after the ablations and is reported as a separate variant.
+\textbf{A smaller model was not automatically faster.} Our first students had 30--81\% fewer parameters but were only 1.05--1.23$\times$ faster than the teacher, and F1.0 has \emph{more} FLOPs (Table~\ref{tab:eff}). A per-module FLOP count found the cause: removing two IFBlocks saved 1.75\,GFLOPs, but our new head costs 1.98\,GFLOPs because it runs at half resolution and is not pruned. We therefore designed a \emph{slim head} (quarter resolution, 16 channels, 0.30\,GFLOPs). It costs only 0.07--0.13\,dB and turns compression into speed: 1.18--1.33$\times$ the teacher's batched throughput and 1.45--1.58$\times$ on CPU. Speed-ups stay below the FLOP reduction because the encoder, warps and launch overhead do not shrink with width.
 
-\textbf{Dominated designs.} Magnitude-pruned models (P30, P50) are dominated: zeros inside dense tensors save no time on a GPU, and P50 loses 0.46\,dB. F0.5 is dominated by S0.5 on speed. \textbf{FP16} costs 0.03\,dB (pure FP16 vs.\ FP32) and is 1.2--1.6$\times$ faster at 720p. All models meet the course budgets (at most 5.7M parameters, at most 17\,ms per 720p frame). Compression did not hurt the uncertainty ranking: Spearman $\rho$ is 0.90--0.96 for every compressed student.
+\textbf{Dominated designs.} Magnitude-pruned models (P30, P50) are dominated: zeros inside dense tensors save no time on a GPU, and P50 loses 0.46\,dB. F0.5 is dominated by S0.5 on speed. \textbf{FP16} costs 0.03\,dB (pure FP16 vs.\ FP32) and is 1.2--1.6$\times$ faster at 720p. Compression did not hurt the uncertainty ranking: Spearman $\rho$ is 0.90--0.96 for every compressed student.
 
-\textbf{Frozen CPU comparison.} On the full Vimeo test set on a 4-thread laptop CPU (FP32, 448$\times$256), the full student needs 83.3\,ms per frame and scores 33.38\,dB (the GPU table's 33.40\,dB used FP16 autocast; same model, different precision path). The slim w0.75 student saves 25.4\% time for $-0.55$\,dB, and Farneb\"ack flow saves 46.8\% for $-1.26$\,dB (group-bootstrap 95\% interval $[-1.32, -1.21]$\,dB). An adaptive router that skips static pairs and holds scene cuts saved no network calls on this natural test (+4.4\% overhead).
+\textbf{End to end.} The complete deployed pipeline (QC, repair, generation and decisions; FP16 GPU) processed the eight 854$\times$480 clips of Sec.~\ref{sec:results} at 21.0\,ms per input frame, i.e.\ 94 output frames/s, or 53 frames/s including H.264 encoding (decoding excluded).
+
+\textbf{Frozen CPU comparison.} On the full Vimeo test set on a 4-thread laptop CPU (FP32, 448$\times$256), F1.0 needs 83.3\,ms per frame and scores 33.38\,dB (the GPU table's 33.40\,dB used FP16 autocast; same model, different precision path). S0.75 saves 25.4\% time for $-0.55$\,dB, and Farneb\"ack flow saves 46.8\% for $-1.26$\,dB (group-bootstrap 95\% interval $[-1.32, -1.21]$\,dB). An adaptive router that skips static pairs and holds scene cuts saved no network calls on this natural test (+4.4\% overhead).
 
 
 
 %=====================================================================
 \section{Uncertainty, Error-Scale Calibration and Rejection}\label{sec:unc}
-\textbf{Ranking and calibration.} On validation the predicted frame error ranks the true error with Spearman $\rho=0.914$ (test 0.918) and its \emph{error scale} is almost perfectly calibrated (we use ``error-scale calibration'' for the interpolator and ``confidence calibration'' (ECE) for the classifier): observed/predicted MAE is 0.98 on validation and 1.02 on test (Fig.~\ref{fig:unc}, middle). The sparsification curve (left) nearly follows the oracle (AUSE 0.00022), and a 3-seed deep ensemble is no better (0.00025) at three times the cost. Keeping the 80\% most certain frames raises PSNR by $+1.30$\,dB on test (right).
+\textbf{Ranking and calibration.} On validation the predicted frame error ranks the true error with Spearman $\rho=0.914$ (test 0.918) and its \emph{error scale} is almost perfectly calibrated (we use ``error-scale calibration'' for the interpolator and ``confidence calibration'' (ECE) for the classifier): observed/predicted MAE is 0.98 on validation and 1.02 on test (Fig.~\ref{fig:unc}, middle). The sparsification curve (left) nearly follows the oracle (AUSE 0.00022), and a 3-seed deep ensemble is no better (0.00025) at three times the cost. Keeping the 80\% most certain frames raises PSNR by $+1.30$\,dB on test (right). \emph{Threshold sensitivity:} moving $\tau_f$ from the 70th to the 90th validation percentile raises the unflagged share on test from 66\% to 86\% while the PSNR gain of unflagged over all frames falls from $+2.11$ to $+0.90$\,dB (DAVIS: 34\%$\rightarrow$57\%, $+4.74\rightarrow+3.24$\,dB). The trade-off is smooth, so the 80th percentile is a workload choice, not a fragile optimum.
 
 \begin{figure*}[!t]
 \centering\includegraphics[width=\textwidth]{uncertainty.pdf}
@@ -294,13 +299,13 @@ S0.5 & 1.07M & 1.84 & 32.52 & 12.8 & 79\\\bottomrule
 \label{fig:shiftdec}
 \end{figure}
 
-\textbf{Behaviour under shift.} With thresholds frozen on validation, the system automatically becomes more cautious as data becomes harder (Fig.~\ref{fig:shiftdec}): unflagged insertions fall from 76\% (Vimeo) to 51\% (SNU), 43\% (DAVIS) and 15\% (skip), where 57\% of frames are not inserted; on SNU-FILM the coverage is 66\% for Hard but 36\% for Extreme. The ranking degrades gracefully ($\rho$ 0.70/0.77/0.45). However, the error scale becomes over-confident under shift (observed/predicted MAE 1.51--1.97), and at extreme motion the ensemble ranks much better than the head ($\rho$ 0.74 vs.\ 0.45).
+\textbf{Behavior under shift.} With thresholds frozen on validation, the system automatically becomes more cautious as data becomes harder (Fig.~\ref{fig:shiftdec}): unflagged insertions fall from 76\% (Vimeo) to 15\% (skip), while the ranking degrades gracefully ($\rho$ 0.70/0.77/0.45). However, the error scale becomes over-confident under shift (observed/predicted MAE 1.51--1.97), and at extreme motion the ensemble ranks much better than the head ($\rho$ 0.74 vs.\ 0.45).
 
 \textbf{The fallback lesson.} Ranking errors is not the same as having a better action. On test, all 91 rejected frames were \emph{worse} when replaced by a duplicate (mean $-8.85$\,dB), and the policy lowers overall PSNR by 0.21\,dB. The value of rejection is therefore not higher PSNR but \emph{not presenting a doubtful synthetic frame as real}: uncertain frames should go to a reviewer rather than be silently swapped.
 
 %=====================================================================
 \section{Robustness and Out-of-Distribution Inputs}\label{sec:rob}
-Fig.~\ref{fig:rob} applies six corruption families at three levels to the two input frames (300 validation triplets; the target stays clean). JPEG and blur cost the student and teacher equally. The student is \emph{more} robust to noise than the teacher (29.19 vs.\ 26.40\,dB at $\sigma{=}0.05$; we hypothesise, without testing, that distillation and augmentation make it smoother) but \emph{less} robust to occlusion (27.75 vs.\ 32.07\,dB at a 1/4-size patch on test), consistent with its reduced multi-scale capacity. A blind spot: blur and low light \emph{lower} the predicted uncertainty while PSNR collapses, because $b$ measures how well the inputs agree, not how degraded they are; the QC classifier is the safeguard for such inputs.
+Fig.~\ref{fig:rob} applies six corruption families at three levels to the two input frames (300 validation triplets; the target stays clean). JPEG and blur cost the student and teacher equally. The student is \emph{more} robust to noise than the teacher (29.19 vs.\ 26.40\,dB at $\sigma{=}0.05$; we hypothesize, without testing, that distillation and augmentation make it smoother) but \emph{less} robust to occlusion (27.75 vs.\ 32.07\,dB at a 1/4-size patch on test), consistent with its reduced multi-scale capacity. A blind spot: blur and low light \emph{lower} the predicted uncertainty while PSNR collapses, because $b$ measures how well the inputs agree, not how degraded they are; the QC classifier is the safeguard for such inputs.
 
 \begin{figure*}[!t]
 \centering\includegraphics[width=\textwidth]{robustness.pdf}
@@ -312,11 +317,11 @@ Fig.~\ref{fig:rob} applies six corruption families at three levels to the two in
 
 %=====================================================================
 \section{Bad-Frame QC Results}\label{sec:qc}
-Cross-entropy beat focal loss on validation macro-F1 ($0.993\pm0.002$ vs.\ $0.990\pm0.001$) and NLL (0.029 vs.\ 0.086); its seed-0 model is the deployed classifier. In distribution (Fig.~\ref{fig:qc}, left) it reaches 0.985 macro-F1 and 99.5\% high-cost recall, with a confidence-calibration error (ECE) of 0.008 after temperature scaling ($T{=}0.92$; before: 0.007). Under shift (middle) high-cost recall stays at 99.2\%, but macro-F1 drops to 73.4\%, missing the 75\% target: real codec damage is recognised as compression only 16/60 times (often called clean or blur), and 9/60 clean SNU frames are mistaken for glitches. ECE rises to 0.153, and accuracy of the frames the classifier decides alone falls from 98.7\% to 81.9\%. The cheapest fix is to add real codec re-encodes and motion-blur kernels to the training synthesis.
+Cross-entropy beat focal loss on validation macro-F1 ($0.993\pm0.002$ vs.\ $0.990\pm0.001$) and NLL (0.029 vs.\ 0.086); its seed-0 model is the deployed classifier. In distribution (Fig.~\ref{fig:qc}, left) it reaches 0.985 macro-F1 and 99.5\% high-cost recall, with a confidence-calibration error (ECE) of 0.008 after temperature scaling ($T{=}0.92$; before: 0.007). Under shift (middle) high-cost recall stays at 99.2\%, but macro-F1 drops to 73.4\%, missing the 75\% target: real codec damage is recognized as compression only 16/60 times (often called clean or blur), and 9/60 clean SNU frames are mistaken for glitches. ECE rises to 0.153, and accuracy of the frames the classifier decides alone falls from 98.7\% to 81.9\%. The cheapest fix is to add real codec re-encodes and motion-blur kernels to the training synthesis.
 
 \begin{figure*}[!t]
 \centering\includegraphics[width=\textwidth]{qc.pdf}
-\caption{QC classifier: confusion matrices in distribution and on the shifted set (counts; colour = row-normalised), and ECE before/after temperature scaling.}
+\caption{QC classifier: confusion matrices in distribution and on the shifted set (counts; color = row-normalized), and ECE before/after temperature scaling.}
 \label{fig:qc}
 \end{figure*}
 
@@ -335,13 +340,13 @@ Cross-entropy beat focal loss on validation macro-F1 ($0.993\pm0.002$ vs.\ $0.99
 
 \begin{figure*}[!t]
 \centering\includegraphics[width=\textwidth]{qualitative.pdf}
-\caption{A validation example (top: input overlay, ground truth, teacher, student). Bottom: the student's flow (colour encodes direction; the walking people move), its blend mask (it switches source at the people's edges---occlusions), its true error, and its predicted error scale $b$, which highlights the same moving edges.}
+\caption{A validation example (top: input overlay, ground truth, teacher, student). Bottom: the student's flow (color encodes direction; the walking people move), its blend mask (it switches source at the people's edges---occlusions), its true error, and its predicted error scale $b$, which highlights the same moving edges.}
 \label{fig:qual}
 \end{figure*}
 
 \textbf{Is the uncertainty an edge detector?} At pixel level $b$ correlates slightly more with the image gradient (Spearman 0.68) than with the true error (0.62), so locally it is partly an edge detector; at frame level, which is what the decision uses, it ranks errors well ($\rho=0.91$).
 
-\textbf{QC classifier.} Grad-CAM~\cite{gradcam} (Fig.~\ref{fig:cam}) shows that the classifier looks at the corrupted blocks and the torn bands, and at textured regions for blur and compression. For the channel-shift glitch, however, it attends to the \emph{image border}: our synthesis used a wrap-around shift that leaves a coloured strip there, and the model learned this generator artefact---a genuine shortcut. The remedy is to apply the shift without wrap-around.
+\textbf{QC classifier.} Grad-CAM~\cite{gradcam} (Fig.~\ref{fig:cam}) shows that the classifier looks at the corrupted blocks and the torn bands, and at textured regions for blur and compression. For the channel-shift glitch, however, it attends to the \emph{image border}: our synthesis used a wrap-around shift that leaves a colored strip there, and the model learned this generator artifact---a genuine shortcut. The remedy is to apply the shift without wrap-around.
 
 \begin{figure*}[!t]
 \centering\includegraphics[width=\textwidth]{gradcam.pdf}
@@ -362,7 +367,7 @@ Fig.~\ref{fig:fail} and Table~\ref{tab:fail} present five distinct failure mecha
 \begin{tabularx}{\textwidth}{@{}P{3.4cm} r c Y Y@{}}\toprule
 Case & PSNR & Decision & Likely cause & Proposed fix\\\midrule
 A: striped backdrop & 21.2 & flag & Repetitive texture and disocclusion: many stripe positions match (aperture problem). & Repetitive/disoccluded training crops; occlusion-aware loss on the mask.\\
-B: fast thin limbs & 23.6 & flag & Fast non-rigid motion (p95 flow 19.7\,px) needing the pruned mid-scale blocks. & Keep a 1/8-scale IFBlock; weight the loss towards high-motion pixels.\\
+B: fast thin limbs & 23.6 & flag & Fast non-rigid motion (p95 flow 19.7\,px) needing the pruned mid-scale blocks. & Keep a 1/8-scale IFBlock; weight the loss toward high-motion pixels.\\
 C: moving lower-third & 24.5 & flag & An overlay graphic moves independently of the scene. & Overlay augmentation; treat on-screen graphics as a separate layer.\\
 D: changing dial digits & 25.0 & \textbf{insert} & New content in neither input; frame-mean $u$ dilutes a small severe region. & Decide on a high percentile of $b$ (or its area above a threshold).\\
 E: specular jacket & 25.5 & flag & Specular highlights move differently from the surface; busy background. & Specular-motion data; perceptual (LPIPS) loss against edge blur.\\\bottomrule
@@ -389,33 +394,33 @@ E: specular jacket & 25.5 & flag & Specular highlights move differently from the
 
 
 
-\textbf{Final operating point.} We deploy the full-head w1.0 student in FP16 (best quality, 15.8\,ms per 720p frame; the slim w0.75 model is the documented fallback when throughput matters, $-0.55$\,dB for 25\% less CPU time). Generated frames use the validation thresholds $\tau_f=0.0127$ (flag) and $\tau_r=0.0228$ (do not insert); flagged frames are inserted but shown to the reviewer, because the duplicate fallback never improved quality. The QC classifier uses $T=0.92$ and sends predictions below 0.664 confidence to review; automatic repair is limited to confident frozen/glitch predictions, with the repair guards available as an option. Each choice protects a stakeholder: the flag threshold protects the editor from silent hallucinations, the high-cost class weights and review threshold serve the reviewer, and FP16 with a 3.95M model meets the operator's budget with a wide margin.
+\textbf{Final operating point.} We deploy F1.0 in FP16 (best quality, 15.8\,ms per 720p frame; S0.75 is the documented fallback when throughput matters, $-0.55$\,dB for 25\% less CPU time). Generated frames use the validation thresholds $\tau_f,\tau_r$; flagged frames are inserted but shown to the reviewer, because the duplicate fallback never improved quality and causes judder. The QC classifier uses $T=0.92$ and sends predictions below 0.664 confidence to review; automatic repair is limited to confident frozen/glitch predictions, with the repair guards available as an option. Each choice protects a stakeholder: the flag threshold the editor, the class weights and review threshold the reviewer, and FP16 with a 3.95M model the operator.
 
-\textbf{Limitations.} The Vimeo test is in-distribution at clip level; DAVIS test frames were seen during early debugging before they were locked; final models are single-seed; QC labels are synthetic; and the Vimeo mirror's licence is unknown (the original terms apply). Uncertainty is over-confident under shift, and the duplicate fallback never improved a frame.
+\textbf{Limitations.} The Vimeo test is in-distribution at clip level; DAVIS test frames were viewed before locking (Sec.~\ref{sec:data}); final models are single-seed; QC labels are synthetic; and the Vimeo mirror's license is unknown (the original terms apply). Uncertainty is over-confident under shift.
 
-\textbf{Conclusion.} Structured pruning plus distillation turned a 5.66M teacher into a 3.95M student that matches it in distribution ($-0.07$\,dB) and meets every compute target; a slimmer head was needed before compression translated into speed. The learned error scale is well calibrated in distribution and still ranks errors under shift, so the system inserts fewer unreviewed frames exactly where it is less reliable. The weakest component is the QC classifier on unseen real codecs (73.4\% macro-F1). The data support a cautious operating point: insert confident frames, flag the rest for review, and repair originals only with defect-specific evidence. Future work includes keeping a 1/8-scale block, training on large-motion data, adding real codecs to QC training, and deciding on local rather than mean risk.
+\textbf{Conclusion.} Structured pruning plus distillation turned a 5.66M teacher into a 3.95M student that matches it in distribution ($-0.07$\,dB) and meets every compute target; a slimmer head was needed before compression translated into speed. The learned error scale is calibrated in distribution and still ranks errors under shift, so fewer unreviewed frames are inserted where the model is less reliable. The weakest component is the QC classifier on unseen real codecs (73.4\% macro-F1). The data support a cautious operating point: insert confident frames, flag the rest for review, and repair originals only with defect-specific evidence. Future work includes keeping a 1/8-scale block, training on large-motion data, adding real codecs to QC training, and deciding on local rather than mean risk.
 
 %=====================================================================
 \begin{thebibliography}{99}\footnotesize
 \bibitem{rife} Z. Huang, T. Zhang, W. Heng, B. Shi, and S. Zhou, ``Real-time intermediate flow estimation for video frame interpolation,'' in \emph{Proc. ECCV}, 2022, pp. 624--642.
-\bibitem{practical} Z. Huang \emph{et al.}, ``Practical-RIFE'' (v4.26 weights, MIT licence). [Online]. Available: \url{https://github.com/hzwer/Practical-RIFE}
+\bibitem{practical} Z. Huang \emph{et al.}, ``Practical-RIFE'' (v4.26 weights, MIT license). [Online]. Available: \url{https://github.com/hzwer/Practical-RIFE}
 \bibitem{kd} G. Hinton, O. Vinyals, and J. Dean, ``Distilling the knowledge in a neural network,'' arXiv:1503.02531, 2015.
-\bibitem{kendall} A. Kendall and Y. Gal, ``What uncertainties do we need in Bayesian deep learning for computer vision?'' in \emph{Proc. NeurIPS}, 2017.
-\bibitem{ilg} E. Ilg \emph{et al.}, ``Uncertainty estimates and multi-hypotheses networks for optical flow,'' in \emph{Proc. ECCV}, 2018.
+\bibitem{kendall} A. Kendall and Y. Gal, ``What uncertainties do we need in Bayesian deep learning for computer vision?'' in \emph{Proc. NeurIPS}, 2017, pp. 5574--5584.
+\bibitem{ilg} E. Ilg \emph{et al.}, ``Uncertainty estimates and multi-hypotheses networks for optical flow,'' in \emph{Proc. ECCV}, 2018, pp. 652--667.
 \bibitem{mobilenet} A. Howard \emph{et al.}, ``Searching for MobileNetV3,'' in \emph{Proc. ICCV}, 2019, pp. 1314--1324.
 \bibitem{calibration} C. Guo, G. Pleiss, Y. Sun, and K. Q. Weinberger, ``On calibration of modern neural networks,'' in \emph{Proc. ICML}, 2017, pp. 1321--1330.
 \bibitem{vimeo} T. Xue, B. Chen, J. Wu, D. Wei, and W. T. Freeman, ``Video enhancement with task-oriented flow,'' \emph{Int. J. Comput. Vis.}, vol. 127, no. 8, pp. 1106--1125, 2019.
 \bibitem{snu} M. Choi, H. Kim, B. Han, N. Xu, and K. M. Lee, ``Channel attention is all you need for video frame interpolation,'' in \emph{Proc. AAAI}, 2020, pp. 10663--10671.
 \bibitem{davis} J. Pont-Tuset \emph{et al.}, ``The 2017 DAVIS challenge on video object segmentation,'' arXiv:1704.00675, 2017.
-\bibitem{raft} Z. Teed and J. Deng, ``RAFT: Recurrent all-pairs field transforms for optical flow,'' in \emph{Proc. ECCV}, 2020.
+\bibitem{raft} Z. Teed and J. Deng, ``RAFT: Recurrent all-pairs field transforms for optical flow,'' in \emph{Proc. ECCV}, 2020, pp. 402--419.
 \bibitem{farneback} G. Farneb\"ack, ``Two-frame motion estimation based on polynomial expansion,'' in \emph{Proc. SCIA}, 2003, pp. 363--370.
 \bibitem{focal} T.-Y. Lin, P. Goyal, R. Girshick, K. He, and P. Doll\'ar, ``Focal loss for dense object detection,'' in \emph{Proc. ICCV}, 2017, pp. 2980--2988.
-\bibitem{lpips} R. Zhang, P. Isola, A. A. Efros, E. Shechtman, and O. Wang, ``The unreasonable effectiveness of deep features as a perceptual metric,'' in \emph{Proc. CVPR}, 2018.
+\bibitem{lpips} R. Zhang, P. Isola, A. A. Efros, E. Shechtman, and O. Wang, ``The unreasonable effectiveness of deep features as a perceptual metric,'' in \emph{Proc. CVPR}, 2018, pp. 586--595.
 \bibitem{gradcam} R. R. Selvaraju \emph{et al.}, ``Grad-CAM: Visual explanations from deep networks via gradient-based localization,'' in \emph{Proc. ICCV}, 2017, pp. 618--626.
 \bibitem{pruning} H. Li, A. Kadav, I. Durdanovic, H. Samet, and H. P. Graf, ``Pruning filters for efficient ConvNets,'' in \emph{Proc. ICLR}, 2017.
 \bibitem{dain} W. Bao, W.-S. Lai, C. Ma, X. Zhang, Z. Gao, and M.-H. Yang, ``Depth-aware video frame interpolation,'' in \emph{Proc. CVPR}, 2019, pp. 3703--3712.
 \bibitem{ifrnet} L. Kong \emph{et al.}, ``IFRNet: Intermediate feature refine network for efficient frame interpolation,'' in \emph{Proc. CVPR}, 2022, pp. 1969--1978.
-\bibitem{film} F. Reda, J. Kontkanen, E. Tabellion, D. Sun, C. Pantofaru, and B. Curless, ``FILM: Frame interpolation for large motion,'' in \emph{Proc. ECCV}, 2022.
+\bibitem{film} F. Reda, J. Kontkanen, E. Tabellion, D. Sun, C. Pantofaru, and B. Curless, ``FILM: Frame interpolation for large motion,'' in \emph{Proc. ECCV}, 2022, pp. 250--266.
 \bibitem{ugsp} R. Cheng, X. Jiang, R. He, S. Zhou, W. Tan, and B. Yan, ``Uncertainty-guided spatial pruning architecture for efficient frame interpolation,'' in \emph{Proc. ACM Multimedia}, 2023.
 \end{thebibliography}
 
@@ -426,13 +431,13 @@ E: specular jacket & 25.5 & flag & Specular highlights move differently from the
 \centering\footnotesize
 \setlength{\tabcolsep}{2.5pt}
 \begin{tabularx}{\columnwidth}{@{}P{1.55cm} Y@{}}\toprule
-Models & VFI student \texttt{final\_s0} (3.95M; slim w0.75: 2.27M); QC \texttt{qc\_ce\_s0} (1.52M). PyTorch, FP16 on GPU / FP32 on CPU.\\
+Models & VFI student \texttt{final\_s0} (F1.0, 3.95M; fallback S0.75, 2.27M); QC \texttt{qc\_ce\_s0} (1.52M). PyTorch, FP16 on GPU / FP32 on CPU.\\
 Intended use & Offline 2$\times$ frame-rate conversion and defect triage for editors, with every generated or repaired frame logged and reviewable.\\
 Not for & Evidentiary, forensic or medical reconstruction; recovering text/numbers; unattended source repair.\\
 Data & Vimeo-90K mirror (15k-triplet subset); synthetic QC defects on real frames; shift: SNU-FILM, DAVIS, skip-frame.\\
 Metrics & PSNR/SSIM/LPIPS; Spearman $\rho$, AUSE, MAE calibration; QC macro-F1, high-cost recall, ECE (Tables~\ref{tab:req},\ref{tab:main}).\\
 Limits & Large motion, disocclusion, repetitive/specular texture, changing graphics, low light/blur (uncertainty drops), real codecs for QC, over-confidence under shift.\\
-Licences & RIFE code MIT; torchvision BSD-3; LPIPS BSD-2; FFmpeg binary includes GPL codecs (used as a tool). Vimeo-90K obtained from a Kaggle mirror whose listed licence is unknown (original research terms apply); SNU-FILM and DAVIS research terms.\\
+Licenses & RIFE code MIT; torchvision BSD-3; LPIPS BSD-2; FFmpeg binary includes GPL codecs (used as a tool). Vimeo-90K via a Kaggle mirror of unknown license (original research terms apply); SNU-FILM, DAVIS research terms.\\
 Ethics & Label synthetic frames, keep originals, protect personal content; no demographic fairness audit was performed.\\\bottomrule
 \end{tabularx}
 \end{table}

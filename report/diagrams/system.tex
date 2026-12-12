@@ -7,6 +7,7 @@
 \node[dec, text width=22mm, right=of vfi] (dec) {\textbf{Decision module}\\frame risk $u=\overline{b}$\\$\rightarrow$ insert / flag / reject};
 \node[io, text width=19mm, right=of dec] (out) {2$\times$ FPS video\\+ per-frame\\decision log};
 \foreach \a/\b in {vid/qc,qc/rep,rep/vfi,vfi/dec,dec/out} \draw[arr] (\a) -- (\b);
+\draw[darr] (vfi.north) to[out=110, in=70] node[lab, above, pos=0.5] {repair calls the student on $(I_{t-1}, I_{t+1})$} (rep.north);
 \node[sectitle, anchor=south west] at ($(vid.north west)+(0,2mm)$) {(a) System modules};
 % ---------------- (b) uncertainty number line for the decision module
 \def\L{150}% axis length (mm) for u in [0, 0.035]

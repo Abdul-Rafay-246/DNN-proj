@@ -1,0 +1,109 @@
+{
+ "set": "DAVIS val (8 development clips, 854x480), even frames in, odd frames generated",
+ "methods": {
+  "duplicate": {
+   "psnr": 20.24072112956612,
+   "te": 14.603439240796225,
+   "te_gen": 14.603439240796225,
+   "n_generated": 276
+  },
+  "average": {
+   "psnr": 22.4030756054181,
+   "te": 12.190438661405018,
+   "te_gen": 12.190438661405018,
+   "n_generated": 276
+  },
+  "teacher": {
+   "psnr": 27.735744920002954,
+   "te": 6.328857753532273,
+   "te_gen": 6.328857753532273,
+   "n_generated": 276
+  },
+  "student": {
+   "psnr": 27.337212693817243,
+   "te": 6.888034637485232,
+   "te_gen": 6.888034637485232,
+   "n_generated": 276
+  },
+  "student_policy": {
+   "psnr": 26.38173703032035,
+   "te": 8.62469186953136,
+   "te_gen": 8.62469186953136,
+   "n_generated": 276,
+   "decisions": {
+    "insert": 114,
+    "flag": 83,
+    "reject": 79
+   }
+  }
+ },
+ "end_to_end": {
+  "device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+  "resolution": "854x480",
+  "in_frames": 284,
+  "out_frames": 560,
+  "process_s": 5.96687479999855,
+  "encode_s": 4.621826299999157,
+  "ms_per_input_frame_process": 21.01012253520616,
+  "output_fps_process": 93.85147481226456,
+  "output_fps_with_encode": 52.88656226211932,
+  "per_clip": [
+   {
+    "clip": "breakdance",
+    "in_frames": 42,
+    "out_frames": 83,
+    "process_s": 0.824674600000435,
+    "encode_s": 0.9783886999994138
+   },
+   {
+    "clip": "breakdance-flare",
+    "in_frames": 36,
+    "out_frames": 71,
+    "process_s": 0.7678426999991643,
+    "encode_s": 0.5212554999998247
+   },
+   {
+    "clip": "car-roundabout",
+    "in_frames": 38,
+    "out_frames": 75,
+    "process_s": 0.8938436000007641,
+    "encode_s": 0.5705103000000236
+   },
+   {
+    "clip": "dance-jump",
+    "in_frames": 30,
+    "out_frames": 59,
+    "process_s": 0.5904312999991816,
+    "encode_s": 0.4786604000000807
+   },
+   {
+    "clip": "dogs-jump",
+    "in_frames": 33,
+    "out_frames": 65,
+    "process_s": 0.6007785000001604,
+    "encode_s": 0.45507139999972424
+   },
+   {
+    "clip": "drift-straight",
+    "in_frames": 25,
+    "out_frames": 49,
+    "process_s": 0.5903029999990395,
+    "encode_s": 0.49362850000034086
+   },
+   {
+    "clip": "kite-walk",
+    "in_frames": 40,
+    "out_frames": 79,
+    "process_s": 0.7161773999996512,
+    "encode_s": 0.5650226999987353
+   },
+   {
+    "clip": "skate-park",
+    "in_frames": 40,
+    "out_frames": 79,
+    "process_s": 0.9828237000001536,
+    "encode_s": 0.5592888000010134
+   }
+  ]
+ }
+}
