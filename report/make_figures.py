@@ -158,7 +158,7 @@ def fig_efficiency():
                        edgecolor=color[k] if n in dom else NAVY, lw=0.8, zorder=3)
             off = {"F1.0": (4, 2), "P30": (4, -8), "P50": (4, -3), "S0.75": (4, -9), "F0.75": (4, 3), "S0.5": (-16, 4), "F0.5": (4, 2)}.get(short[n], (4, 3))
             if "parameters" in xl: off = {"F1.0": (-14, 4), "S1.0": (5, -7), "P30": (5, 3), "F0.75": (-17, 3), "S0.75": (5, -7), "F0.5": (5, 2), "S0.5": (5, -8)}.get(short[n], off)
-            ax.annotate(short[n], (c, p), xytext=off, textcoords="offset points", fontsize=5.8, color="#404040")
+            ax.annotate(short[n], (c, p), xytext=off, textcoords="offset points", fontsize=6.5, color="#404040")
         ax.set_xlabel(xl); ax.set_ylabel("val PSNR (dB)")
     axs[0].set_title("Pareto: quality vs speed", fontsize=8); axs[1].set_title("Pareto: quality vs size", fontsize=8)
     axs[1].legend(handles=[plt.Line2D([], [], marker=marker[k], ls="", color=color[k], mec=NAVY, label=l) for k, l in
@@ -271,13 +271,13 @@ def fig_shift_decisions():
         ax.text(ins[i] / 2, i, f"{ins[i]:.0f}%", ha="center", va="center", fontsize=6, color="white")
         if rej[i] > 6: ax.text(ins[i] + fl[i] + rej[i] / 2, i, f"{rej[i]:.0f}%", ha="center", va="center", fontsize=6, color="white")
     ax.set_yticks(y, [n for _, n in sets]); ax.invert_yaxis(); ax.set_xlim(0, 100); ax.set_xlabel("share of generated frames (%)")
-    ax.legend(ncol=3, loc="lower center", bbox_to_anchor=(0.5, 1.0), fontsize=5.8, handlelength=0.9, columnspacing=0.8); ax.grid(axis="y", visible=False)
+    ax.legend(ncol=3, loc="lower center", bbox_to_anchor=(0.5, 1.0), fontsize=6.4, handlelength=0.9, columnspacing=0.7); ax.grid(axis="y", visible=False)
     ax = axs[1]
     ax.barh(y - 0.18, rho, 0.34, color=BLUE, edgecolor=NAVY, lw=.4, label="head $b$")
     ax.barh(y + 0.18, rho_e, 0.34, color=GREEN, edgecolor=NAVY, lw=.4, label="3-seed ens.")
     ax.axvline(0.4, color=RED, ls="--", lw=.7); ax.text(0.42, -0.55, "target", fontsize=5.6, color=RED)
     ax.set_yticks(y, [""] * len(sets)); ax.invert_yaxis(); ax.set_xlim(0, 1); ax.set_xlabel("Spearman $\\rho$(u, error)")
-    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=5.8, handlelength=0.9, columnspacing=0.8); ax.grid(axis="y", visible=False)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.5, 1.0), ncol=2, fontsize=6.4, handlelength=0.9, columnspacing=0.7); ax.grid(axis="y", visible=False)
     N["shift_unc"] = {k: {"insert": i, "flag": f_, "reject": r, "rho": a, "rho_ens": b, "calib": c}
                       for (k, _), i, f_, r, a, b, c in zip(sets, ins, fl, rej, rho, rho_e, calib)}
     N["snu_modes_cov"] = J("uncertainty/snu.json").get("by_mode")
@@ -354,7 +354,7 @@ def fig_qc():
 def fig_repair():
     agg = pd.read_csv(RES / "course_cpu/class_evidence_aggregate.csv").set_index("method")
     order = [("original", "No guards"), ("uncertainty_veto_only", "Uncertainty\nveto"), ("repair_veto_only", "Evidence\nguard"), ("adaptive", "Both\nguards")]
-    fig, ax = plt.subplots(figsize=(ONE, 1.6))
+    fig, ax = plt.subplots(figsize=(ONE, 1.35))
     x = np.arange(len(order))
     h = [agg.loc[k, "harmful_clean_edits"] for k, _ in order]; g = [agg.loc[k, "improved_bad_frames"] for k, _ in order]
     b1 = ax.bar(x - 0.19, h, 0.36, color=RED, edgecolor=NAVY, lw=.4, label="harmful edits of clean frames (of 63)")
@@ -422,7 +422,7 @@ def fig_panels():
     # failure cases (validation, from results/explain/vimeo_val.json): 5 distinct mechanisms
     cases = [(290, "A: repetitive stripes + disocclusion"), (587, "B: fast thin limbs"), (254, "C: moving lower-third graphic"),
              (58, "D: changing dial digits (missed)"), (406, "E: specular jacket vs busy wall")]
-    fig, axs = plt.subplots(len(cases), 4, figsize=(TWO, 4.9))
+    fig, axs = plt.subplots(len(cases), 4, figsize=(TWO, 4.4))
     for r_, (i, name) in enumerate(cases):
         c = infer(i)
         dec = "reject" if c["u"] > taus["tau_reject"] else ("flag" if c["u"] > taus["tau"] else "insert")
@@ -439,6 +439,32 @@ def fig_panels():
     save(fig, "failures")
 
 
+# ------------------------------------------------------------------ 12b. from-scratch baseline vs pruned initialisation
+def fig_scratch():
+    import zipfile
+    z = zipfile.ZipFile(RES / "archive" / "development_history.zip")
+    dev = json.loads(z.read("results/dev_runs/summary_dev.json"))
+    s = J("eval/summary.json")
+    rows = [("Dupl.", s["duplicate__davis_val"]["psnr"], "#BFBFBF", ""), ("Avg.", s["average__davis_val"]["psnr"], GREY, ""),
+            ("Scratch\nCharb.+cen.", dev["student_base_s0__val"]["psnr"], "#F4B183", "0.25 px"),
+            ("Scratch\nL1", dev["student_abl_loss_l1_s0__val"]["psnr"], "#F4B183", ""),
+            ("Scratch\n+flow KD", dev["student_verify_flowdistill__val"]["psnr"], "#F4B183", "0.20 px"),
+            ("Pruned\nw0.5", dev["student_verify_w0.5__val"]["psnr"], "#8FAADC", "4.7 px"),
+            ("Pruned\nw1.0", dev["student_verify_w1.0__val"]["psnr"], BLUE, "5.7 px"),
+            ("Teacher", s["teacher__davis_val"]["psnr"], ORANGE, "7.15 px")]
+    fig, ax = plt.subplots(figsize=(ONE, 1.85))
+    x = np.arange(len(rows))
+    bars = ax.bar(x, [r[1] for r in rows], 0.68, color=[r[2] for r in rows], edgecolor=NAVY, lw=.45)
+    for b, r in zip(bars, rows):
+        ax.text(b.get_x() + b.get_width() / 2, r[1] + 0.25, f"{r[1]:.1f}", ha="center", fontsize=6.3)
+        if r[3]: ax.text(b.get_x() + b.get_width() / 2, 18.6, r[3], ha="center", fontsize=5.8, color="white" if r[2] in (BLUE, ORANGE) else NAVY)
+    ax.axhline(s["average__davis_val"]["psnr"], color=GREY, ls="--", lw=.7)
+    ax.set_xticks(x, [r[0] for r in rows], fontsize=6); ax.set_ylim(18, 29.5); ax.set_ylabel("DAVIS val PSNR (dB)")
+    ax.text(len(rows) - 0.5, 18.25, "mean flow", fontsize=5.6, ha="right", color=NAVY, va="bottom") if False else None
+    N["scratch"] = {r[0].replace("\n", " "): r[1] for r in rows}
+    save(fig, "scratch")
+
+
 # ------------------------------------------------------------------ 13. QC Grad-CAM (VALIDATION, fixed QC val set)
 def fig_gradcam():
     import torch
@@ -451,7 +477,7 @@ def fig_gradcam():
     model = load(J("qc/calibration.json")["model"], dev).float()
     X, Y = fixed_set("vimeo_val", VAL_N, VAL_SEED)
     want = [("frozen", 0), ("blur", 0), ("compression", 0), ("glitch", 0), ("glitch", 2), ("glitch", 1)]
-    fig, axs = plt.subplots(2, len(want), figsize=(TWO, 2.3))
+    fig, axs = plt.subplots(2, len(want), figsize=(TWO, 2.0))
     for j, (c, k) in enumerate(want):
         ci = CLASSES.index(c)
         i = int((Y == ci).nonzero().flatten()[k])
@@ -472,7 +498,7 @@ def fig_gradcam():
 
 if __name__ == "__main__":
     for f in (fig_motion, fig_main, fig_ablations, fig_efficiency, fig_cpu, fig_uncertainty, fig_shift_decisions,
-              fig_robustness, fig_qc, fig_repair, fig_panels, fig_gradcam):
+              fig_robustness, fig_qc, fig_repair, fig_panels, fig_gradcam, fig_scratch):
         f()
     # extra values quoted in the text
     s = J("eval/summary.json")

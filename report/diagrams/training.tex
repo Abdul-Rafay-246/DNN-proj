@@ -20,5 +20,5 @@
 \draw[arr] (lkd.east) -| (sum.north); \draw[arr] (lrec) -- (sum); \draw[arr] (lnll.east) -| (sum.south);
 \draw[arr] (sum) -- (opt);
 \draw[arr] (opt.south) -- ++(0,-12mm) -| node[lab, pos=0.25, below] {gradient update (student only)} (stu.south);
-\draw[darr, draw=bracec] (tea.south) -- node[lab, right, text width=30mm, align=left] {initialise by structured pruning:\\keep blocks 0, 2, 4 and the top\\channels by $|\beta|\cdot\|W\|_1$} (stu.north);
+\draw[darr, draw=bracec] (tea.south) -- node[lab, font=\tiny, right, text width=30mm, align=left] {initialise by structured pruning:\\keep blocks 0, 2, 4 and the top\\channels by $|\beta|\cdot\|W\|_1$} (stu.north);
 \end{tikzpicture}
