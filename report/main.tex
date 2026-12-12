@@ -30,6 +30,7 @@
 \setlength{\tabcolsep}{3.5pt}
 \renewcommand{\arraystretch}{1.05}
 \hyphenation{Mobile-Net Farne-back Vimeo IF-Block}
+\raggedbottom
 
 \begin{document}
 \title{Trustworthy Video Frame Interpolation\\Under Constraint\\[2pt] \Large A Pruned, Distilled RIFE Student with Uncertainty-Gated\\ Insertion and Bad-Frame Quality Control}
@@ -119,7 +120,7 @@ Fig.~\ref{fig:system} shows the deployed pipeline. Stage~1 classifies every inpu
 \begin{figure*}[!t]
 \centering
 \adjustbox{max width=\textwidth}{\input{diagrams/system.tex}}
-\caption{System overview. Stage 1 decides keep / auto-repair / flag for each recorded frame; Stage 2 generates the in-between frames and gates each one by its predicted error $u$ with thresholds $\tau_f, \tau_r$ chosen on validation.}
+\caption{System overview. (a) Modules: the QC classifier labels each recorded frame and the repair module keeps, repairs or flags it; the student generates each in-between frame and its error map; the decision module gates insertion. (b) The decision rule on the predicted frame error $u$, with thresholds chosen on validation (shares of validation frames in brackets).}
 \label{fig:system}
 \end{figure*}
 
@@ -137,7 +138,7 @@ Fig.~\ref{fig:blocks}b details one IFBlock. The input is resized by $1/s$ (flow 
 
 \begin{figure*}[!t]
 \centering
-\adjustbox{max width=\textwidth}{\input{diagrams/student.tex}}
+\resizebox{\textwidth}{!}{\input{diagrams/student.tex}}
 \caption{Student architecture (broad view). A shared encoder and three of the teacher's five IFBlocks estimate flow coarse-to-fine; the frames are warped and blended with a learned mask, and a new head adds an RGB correction and predicts the per-pixel error scale $b$.}
 \label{fig:student}
 \end{figure*}

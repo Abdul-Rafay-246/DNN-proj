@@ -1,6 +1,6 @@
 \begin{tikzpicture}[node distance=4mm and 5mm]
-\node[io, text width=19mm] (trip) {Vimeo triplet\\$(I_0,\ I_{gt},\ I_1)$};
-\node[blk, text width=21mm, right=of trip] (aug) {Augment: 256$^2$ crop,\\h/v flip, rot90,\\time reversal};
+\node[io, text width=16mm] (trip) {Vimeo triplet\\$(I_0,\ I_{gt},\ I_1)$};
+\node[blk, text width=19mm, right=of trip] (aug) {Augment: 256$^2$ crop,\\h/v flip, rot90,\\time reversal};
 \node[teach, text width=25mm, right=9mm of aug, yshift=11mm] (tea) {\textbf{Frozen teacher}\\RIFE v4.26, 5 IFBlocks\\(5.66M, no gradients)};
 \node[blk, text width=25mm, right=9mm of aug, yshift=-11mm] (stu) {\textbf{Student} (trainable)\\encoder + 3 IFBlocks\\+ refine/uncertainty head};
 \node[io, text width=15mm, right=6mm of tea] (tout) {$\hat I_T,\ F_T$};

@@ -1,27 +1,37 @@
-\begin{tikzpicture}[node distance=3.6mm and 6mm]
-% inputs and shared encoder (left)
-\node[io, text width=16mm] (in) {$I_0,\ I_1$\\RGB, padded\\to $\times64$};
-\node[blk, text width=17mm, right=of in] (enc) {Shared encoder\\3$\rightarrow$4 ch\\(Fig.~\ref{fig:blocks}a)};
-% coarse-to-fine column (middle)
-\node[blk, text width=24mm, right=9mm of enc, yshift=21mm] (b0) {\textbf{IFBlock 0}\\scale 1/16, $C{=}192$\\$\rightarrow F$, mask, features};
-\node[grey, text width=24mm, below=of b0] (w1) {warp $I_0,I_1,f_0,f_1$ by $F$};
-\node[blk, text width=24mm, below=of w1] (b1) {\textbf{IFBlock 1}\\scale 1/4, $C{=}96$\\$F \mathrel{+}= \Delta F$};
-\node[grey, text width=24mm, below=of b1] (w2) {warp $I_0,I_1,f_0,f_1$ by $F$};
-\node[blk, text width=24mm, below=of w2] (b2) {\textbf{IFBlock 2}\\scale 1/1, $C{=}32$\\$F \mathrel{+}= \Delta F$, mask $m$};
-% output path (right)
-\node[blk, text width=22mm, right=36mm of b2] (bl) {Warp + blend\\$J=m\,W_0+(1-m)\,W_1$};
-\node[blk, text width=20mm, above=of bl] (rh) {Refinement \&\\uncertainty head\\(17 ch, Fig.~\ref{fig:headsqc}a)};
-\node[io, text width=18mm, above=7mm of rh, xshift=-11mm] (o1) {frame\\$\hat I=J+r$};
-\node[io, text width=18mm, above=7mm of rh, xshift=11mm] (o2) {error scale $b$\\$\rightarrow$ risk $u=\overline{b}$};
+% Resolution-scaled block diagram: block HEIGHT = 3 mm x log2(working height in pixels), block WIDTH ~ channels.
+% Example shapes for a 256x448 input.
+\begin{tikzpicture}[x=1mm, y=1mm, font=\scriptsize, text=navyc]
+\tikzset{
+  fm/.style={draw=navyc, line width=0.55pt, rounded corners=1.2pt, fill=lblue},
+  fmw/.style={fm, fill=white},
+  fmo/.style={fm, fill=lgreen},
+  nm/.style={font=\scriptsize\bfseries, text=navyc, align=center, anchor=south},
+  sz/.style={font=\tiny, text=navyc, align=center, anchor=north},
+  wp/.style={draw=navyc, line width=0.55pt, circle, fill=lgrey, minimum size=5.5mm, inner sep=0pt, font=\tiny}}
+% helper: \blk{x}{w}{h}{name}{name-label}{size-label}{style}
+\newcommand{\blk}[7]{\draw[#7] (#1,-#3/2) rectangle ++(#2,#3); \coordinate (#4) at (#1+#2/2,0);
+  \coordinate (#4w) at (#1,0); \coordinate (#4e) at (#1+#2,0);
+  \node[nm] at (#1+#2/2,#3/2+0.8) {#5}; \node[sz] at (#1+#2/2,-#3/2-0.8) {#6};}
+% inputs: two frames at full resolution
+\draw[fmw] (1.5,-10.5) rectangle ++(6,24); \blk{0}{6}{24}{in}{$I_0, I_1$}{256$\times$448\\RGB}{fmw}
+\blk{14}{3}{21}{enc}{Encoder}{at 1/2 res.\\16 ch}{fm}
+\blk{25}{15}{6}{b0}{IFBlock 0}{body 4$\times$7\\(1/64), $C{=}192$}{fm}
+\node[wp] (w1) at (48,0) {warp};
+\blk{56}{10}{12}{b1}{IFBlock 1}{body 16$\times$28\\(1/16), $C{=}96$}{fm}
+\node[wp] (w2) at (74,0) {warp};
+\blk{82}{5}{18}{b2}{IFBlock 2}{body 64$\times$112\\(1/4), $C{=}32$}{fm}
+\blk{96}{6}{24}{bl}{Blend}{$J=mW_0$\\$+(1{-}m)W_1$}{fm}
+\blk{110}{5}{21}{hd}{Head}{at 1/2 res.\\32 ch}{fmo}
+\blk{124}{6}{24}{o1}{$\hat I$}{frame\\$J+r$}{fmw}
+\blk{135}{6}{24}{o2}{}{error map $b$\\$u=\overline{b}$}{fmw}
 % arrows
-\draw[arr] (in) -- (enc);
-\draw[arr] (enc.east) -- ++(3mm,0) |- node[lab, pos=0.75, above] {$I, f$} (b0.west);
-\draw[arr] (b0) -- (w1); \draw[arr] (w1) -- (b1); \draw[arr] (b1) -- (w2); \draw[arr] (w2) -- (b2);
-\draw[darr] (enc.east) -- ++(3mm,0) |- (w1.west); \draw[darr] (enc.east) -- ++(3mm,0) |- (w2.west);
-\draw[arr] (b2) -- node[lab, above] {$F,\ m$} (bl);
-\draw[arr] (bl) -- (rh);
-\draw[arr] (rh.north) -- ++(0,3mm) -| (o1.south); \draw[arr] (rh.north) -- ++(0,3mm) -| (o2.south);
-% brace for the coarse-to-fine stages
-\draw[decorate, decoration={brace, amplitude=7pt}, draw=bracec, line width=0.8pt]
-  ($(b0.north east)+(2mm,0)$) -- node[bracelab, right=4mm, text width=18mm, align=left] {coarse-to-fine\\flow estimation\\(3 of the\\teacher's 5)} ($(b1.south east)+(2mm,0)$);
+\draw[arr] (ine) -- (encw);
+\draw[arr] (ence) -- node[above, font=\tiny] {$I,f$} (b0w);
+\draw[arr] (b0e) -- node[above, font=\tiny] {$F$} (w1); \draw[arr] (w1) -- (b1w);
+\draw[arr] (b1e) -- node[above, font=\tiny] {$F{+}\Delta F$} (w2); \draw[arr] (w2) -- (b2w);
+\draw[arr] (b2e) -- node[above, font=\tiny] {$F,m$} (blw); \draw[arr] (ble) -- (hdw);
+\draw[arr] (hde) -- (o1w); \draw[arr] ($(hde)+(3,0)$) -- ++(0,18.5) -| ($(o2)+(0,12)$);
+% brace over the flow stages
+\draw[decorate, decoration={brace, amplitude=5pt}, draw=bracec, line width=0.8pt] (25,15.5) -- node[above=5pt, font=\scriptsize\bfseries, text=navyc] {coarse-to-fine flow estimation (3 of the teacher's 5 IFBlocks)} (87,15.5);
+\node[font=\tiny, text=navyc!80, anchor=west] at (0,-23) {block height $\propto \log_2$(working resolution) \quad block width $\propto$ channels \quad (shapes for a 256$\times$448 input)};
 \end{tikzpicture}
