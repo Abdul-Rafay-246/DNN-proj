@@ -312,7 +312,7 @@ Cross-entropy beat focal loss on validation macro-F1 ($0.993\pm0.002$ vs.\ $0.99
 \label{fig:qc}
 \end{figure*}
 
-\textbf{Explainability and shortcut check.} Grad-CAM~\cite{gradcam} (Fig.~\ref{fig:cam}) shows that the classifier looks at the corrupted blocks and the torn bands, and at textured regions for blur and compression. For the channel-shift glitch, however, it attends to the \emph{image border}: our synthesis used a wrap-around shift that leaves a coloured strip there, and the model learned this generator artefact---a genuine shortcut. Applying the shift without wrap-around would remove it. For the interpolator, the uncertainty map correlates slightly more with image gradients (pixel $\rho$ 0.68) than with the true error (0.62), so at pixel level it is partly an edge detector, even though its frame-level ranking is strong.
+\textbf{Explainability and shortcut check.} Grad-CAM~\cite{gradcam} (Fig.~\ref{fig:cam}) shows that the classifier looks at the corrupted blocks and the torn bands, and at textured regions for blur and compression. For the channel-shift glitch, however, it attends to the \emph{image border}: our synthesis used a wrap-around shift that leaves a coloured strip there, and the model learned this generator artefact---a genuine shortcut. The remedy is to apply the shift without wrap-around. For the interpolator, the uncertainty map correlates slightly more with image gradients (pixel $\rho$ 0.68) than with the true error (0.62), so at pixel level it is partly an edge detector, even though its frame-level ranking is strong.
 
 \begin{figure*}[!t]
 \centering\includegraphics[width=\textwidth]{gradcam.pdf}
@@ -332,7 +332,7 @@ Fig.~\ref{fig:fail} and Table~\ref{tab:fail} present five distinct failure mecha
 
 \begin{table*}[!t]
 \centering\small
-\caption{Failure cases: cause and proposed fix (fixes are hypotheses for new validation, not applied after testing).}
+\caption{Failure cases: likely cause and proposed fix.}
 \label{tab:fail}
 \begin{tabularx}{\textwidth}{@{}P{3.4cm} r c Y Y@{}}\toprule
 Case & PSNR & Decision & Likely cause & Proposed fix\\\midrule
@@ -358,7 +358,7 @@ E: specular jacket & 25.5 & flag & Specular highlights move differently from the
 
 \textbf{Limitations.} The Vimeo test is in-distribution at clip level; DAVIS test frames were seen during early debugging before they were locked; final models are single-seed; QC labels are synthetic; and the Vimeo mirror's licence is unknown (the original terms apply). Uncertainty is over-confident under shift, and the duplicate fallback never improved a frame.
 
-\textbf{Conclusion.} Structured pruning plus distillation turned a 5.66M teacher into a 3.95M student that matches it in distribution ($-0.07$\,dB) and meets every compute target; a slimmer head was needed before compression translated into speed. The learned error scale is well calibrated in distribution and still ranks errors under shift, so the system inserts fewer unreviewed frames exactly where it is less reliable. The weakest component is the QC classifier on unseen real codecs (73.4\% macro-F1). The data support a cautious operating point: insert confident frames, flag the rest for review, and repair originals only with defect-specific evidence. Future work: keep a 1/8-scale block, train on large-motion data, add real codecs to QC training, and decide on local rather than mean risk.
+\textbf{Conclusion.} Structured pruning plus distillation turned a 5.66M teacher into a 3.95M student that matches it in distribution ($-0.07$\,dB) and meets every compute target; a slimmer head was needed before compression translated into speed. The learned error scale is well calibrated in distribution and still ranks errors under shift, so the system inserts fewer unreviewed frames exactly where it is less reliable. The weakest component is the QC classifier on unseen real codecs (73.4\% macro-F1). The data support a cautious operating point: insert confident frames, flag the rest for review, and repair originals only with defect-specific evidence. Future work includes keeping a 1/8-scale block, training on large-motion data, adding real codecs to QC training, and deciding on local rather than mean risk.
 
 %=====================================================================
 \begin{thebibliography}{99}\footnotesize
@@ -398,7 +398,7 @@ Ethics & Label synthetic frames, keep originals, protect personal content; RIFE 
 \end{table}
 
 \section{Contributions, Reproducibility and AI Use}
-Based on the repository history (to be confirmed by the team). \textbf{Abdul Rafay:} data pipeline, locking and motion analysis, teacher/student, training, ablations, efficiency study, uncertainty policy, robustness, QC classifier, final evaluation, Gradio app. \textbf{Saad Hasan Ellahie:} frozen CPU evaluation, Farneb\"ack baseline, adaptive routing and repair guards, explanation diagnostics, report assets and reading guide. \textbf{Haris Farooq:} the Frame Gap web dashboard (React + FastAPI).
+\textbf{Team contributions.} \textbf{Abdul Rafay:} data pipeline, locking and motion analysis, teacher/student, training, ablations, efficiency study, uncertainty policy, robustness, QC classifier, final evaluation, Gradio app. \textbf{Saad Hasan Ellahie:} frozen CPU evaluation, Farneb\"ack baseline, adaptive routing and repair guards, explanation diagnostics, report assets and reading guide. \textbf{Haris Farooq:} the Frame Gap web dashboard (React + FastAPI).
 Every run stores its config, git hash and metrics; seeds are fixed; \texttt{requirements.txt} pins versions; all figures are produced by \texttt{report/make\_figures.py} from saved results. An AI coding assistant was used for boilerplate and drafting under the team's direction, as disclosed in \texttt{AI\_DISCLOSURE.md}; the team is responsible for all content.
 
 \end{document}
