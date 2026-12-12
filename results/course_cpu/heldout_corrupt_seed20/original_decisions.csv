@@ -1,0 +1,48 @@
+out_frame,src,qc,qc_conf,action,type,u
+0,input 0,first frame,,keep,original,
+1,between 0 and 1,,,inserted,generated,0.00513
+2,input 1,clean,0.759,keep,original,
+3,between 1 and 2,,,inserted,generated,0.00525
+4,input 2,clean,0.825,keep,original,
+5,between 2 and 3,,,inserted,generated,0.00539
+6,input 3,clean,0.779,keep,original,
+7,between 3 and 4,,,inserted,generated,0.00518
+8,input 4,frozen,0.993,"auto-repaired (frozen) by interpolation, u=0.0071",original,
+9,between 4 and 5,,,inserted,generated,0.00534
+10,input 5,clean,0.767,keep,original,
+11,between 5 and 6,,,inserted,generated,0.00525
+12,input 6,clean,0.557,"kept, FLAGGED for review (low QC confidence)",original,
+13,between 6 and 7,,,inserted,generated,0.00527
+14,input 7,compression,0.673,"kept, FLAGGED for review (compression)",original,
+15,between 7 and 8,,,inserted,generated,0.00511
+16,input 8,clean,0.545,"kept, FLAGGED for review (low QC confidence)",original,
+17,between 8 and 9,,,inserted,generated,0.00532
+18,input 9,clean,0.616,"kept, FLAGGED for review (low QC confidence)",original,
+19,between 9 and 10,,,inserted,generated,0.0059
+20,input 10,clean,0.623,"kept, FLAGGED for review (low QC confidence)",original,
+21,between 10 and 11,,,inserted,generated,0.00616
+22,input 11,clean,0.558,"kept, FLAGGED for review (low QC confidence)",original,
+23,between 11 and 12,,,inserted,generated,0.0069
+24,input 12,clean,0.927,keep,original,
+25,between 12 and 13,,,"inserted, FLAGGED for review",generated,0.0213
+26,input 13,compression,0.446,"kept, FLAGGED for review (low QC confidence)",original,
+27,between 13 and 14,,,inserted,generated,0.00906
+28,input 14,glitch,0.982,"auto-repaired (glitch) by interpolation, u=0.0141, FLAGGED (repair uncertain)",original,
+29,between 14 and 15,,,inserted,generated,0.00772
+30,input 15,compression,0.951,"kept, FLAGGED for review (compression)",original,
+31,between 15 and 16,,,inserted,generated,0.0057
+32,input 16,clean,0.609,"kept, FLAGGED for review (low QC confidence)",original,
+33,between 16 and 17,,,inserted,generated,0.00599
+34,input 17,clean,0.561,"kept, FLAGGED for review (low QC confidence)",original,
+35,between 17 and 18,,,inserted,generated,0.00647
+36,input 18,clean,0.74,keep,original,
+37,between 18 and 19,,,inserted,generated,0.006
+38,input 19,compression,0.508,"kept, FLAGGED for review (low QC confidence)",original,
+39,between 19 and 20,,,inserted,generated,0.0056
+40,input 20,clean,0.593,"kept, FLAGGED for review (low QC confidence)",original,
+41,between 20 and 21,,,inserted,generated,0.00514
+42,input 21,clean,0.807,keep,original,
+43,between 21 and 22,,,inserted,generated,0.0051
+44,input 22,frozen,0.997,"auto-repaired (frozen) by interpolation, u=0.0073",original,
+45,between 22 and 23,,,inserted,generated,0.0053
+46,input 23,compression,0.751,"kept, FLAGGED for review (compression)",original,

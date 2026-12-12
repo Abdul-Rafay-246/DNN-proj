@@ -1,0 +1,315 @@
+{
+  "scope": "CPU geometry/parameter checks on randomly initialized models, not accuracy evaluation",
+  "torch": "2.11.0+cpu",
+  "torchvision": "0.26.0+cpu",
+  "student_variants": [
+    {
+      "head": "full",
+      "width": 1.0,
+      "channels": [
+        192,
+        96,
+        32
+      ],
+      "parameters": 3945476,
+      "parts": {
+        "encode": 6116,
+        "block0": 2996212,
+        "block1": 798724,
+        "block2": 109604,
+        "refine": 34820
+      }
+    },
+    {
+      "head": "full",
+      "width": 0.75,
+      "channels": [
+        144,
+        72,
+        24
+      ],
+      "parameters": 2293732,
+      "parts": {
+        "encode": 6116,
+        "block0": 1718404,
+        "block1": 466864,
+        "block2": 67528,
+        "refine": 34820
+      }
+    },
+    {
+      "head": "full",
+      "width": 0.5,
+      "channels": [
+        96,
+        48,
+        16
+      ],
+      "parameters": 1092420,
+      "parts": {
+        "encode": 6116,
+        "block0": 793108,
+        "block1": 223132,
+        "block2": 35244,
+        "refine": 34820
+      }
+    },
+    {
+      "head": "slim",
+      "width": 1.0,
+      "channels": [
+        192,
+        96,
+        32
+      ],
+      "parameters": 3924212,
+      "parts": {
+        "encode": 6116,
+        "block0": 2996212,
+        "block1": 798724,
+        "block2": 109604,
+        "refine": 13556
+      }
+    },
+    {
+      "head": "slim",
+      "width": 0.75,
+      "channels": [
+        144,
+        72,
+        24
+      ],
+      "parameters": 2272468,
+      "parts": {
+        "encode": 6116,
+        "block0": 1718404,
+        "block1": 466864,
+        "block2": 67528,
+        "refine": 13556
+      }
+    },
+    {
+      "head": "slim",
+      "width": 0.5,
+      "channels": [
+        96,
+        48,
+        16
+      ],
+      "parameters": 1071156,
+      "parts": {
+        "encode": 6116,
+        "block0": 793108,
+        "block1": 223132,
+        "block2": 35244,
+        "refine": 13556
+      }
+    }
+  ],
+  "teacher_parameters": 5664776,
+  "qc_parameters": 1523413,
+  "zero_input_shapes": {
+    "encode": [
+      1,
+      4,
+      256,
+      448
+    ],
+    "block0.conv0": [
+      1,
+      192,
+      4,
+      7
+    ],
+    "block0.convblock": [
+      1,
+      192,
+      4,
+      7
+    ],
+    "block0.lastconv": [
+      1,
+      13,
+      16,
+      28
+    ],
+    "block1.conv0": [
+      1,
+      96,
+      16,
+      28
+    ],
+    "block2.conv0": [
+      1,
+      32,
+      64,
+      112
+    ],
+    "refine.down": [
+      1,
+      32,
+      128,
+      224
+    ],
+    "refine.body": [
+      1,
+      32,
+      128,
+      224
+    ],
+    "refine.up": [
+      1,
+      4,
+      256,
+      448
+    ]
+  },
+  "qc_inverted_residuals": [
+    {
+      "input_channels": 16,
+      "kernel": 3,
+      "expanded_channels": 16,
+      "out_channels": 16,
+      "use_se": true,
+      "use_hs": false,
+      "stride": 2,
+      "dilation": 1
+    },
+    {
+      "input_channels": 16,
+      "kernel": 3,
+      "expanded_channels": 72,
+      "out_channels": 24,
+      "use_se": false,
+      "use_hs": false,
+      "stride": 2,
+      "dilation": 1
+    },
+    {
+      "input_channels": 24,
+      "kernel": 3,
+      "expanded_channels": 88,
+      "out_channels": 24,
+      "use_se": false,
+      "use_hs": false,
+      "stride": 1,
+      "dilation": 1
+    },
+    {
+      "input_channels": 24,
+      "kernel": 5,
+      "expanded_channels": 96,
+      "out_channels": 40,
+      "use_se": true,
+      "use_hs": true,
+      "stride": 2,
+      "dilation": 1
+    },
+    {
+      "input_channels": 40,
+      "kernel": 5,
+      "expanded_channels": 240,
+      "out_channels": 40,
+      "use_se": true,
+      "use_hs": true,
+      "stride": 1,
+      "dilation": 1
+    },
+    {
+      "input_channels": 40,
+      "kernel": 5,
+      "expanded_channels": 240,
+      "out_channels": 40,
+      "use_se": true,
+      "use_hs": true,
+      "stride": 1,
+      "dilation": 1
+    },
+    {
+      "input_channels": 40,
+      "kernel": 5,
+      "expanded_channels": 120,
+      "out_channels": 48,
+      "use_se": true,
+      "use_hs": true,
+      "stride": 1,
+      "dilation": 1
+    },
+    {
+      "input_channels": 48,
+      "kernel": 5,
+      "expanded_channels": 144,
+      "out_channels": 48,
+      "use_se": true,
+      "use_hs": true,
+      "stride": 1,
+      "dilation": 1
+    },
+    {
+      "input_channels": 48,
+      "kernel": 5,
+      "expanded_channels": 288,
+      "out_channels": 96,
+      "use_se": true,
+      "use_hs": true,
+      "stride": 2,
+      "dilation": 1
+    },
+    {
+      "input_channels": 96,
+      "kernel": 5,
+      "expanded_channels": 576,
+      "out_channels": 96,
+      "use_se": true,
+      "use_hs": true,
+      "stride": 1,
+      "dilation": 1
+    },
+    {
+      "input_channels": 96,
+      "kernel": 5,
+      "expanded_channels": 576,
+      "out_channels": 96,
+      "use_se": true,
+      "use_hs": true,
+      "stride": 1,
+      "dilation": 1
+    }
+  ],
+  "qc_classifier_hidden": 1024,
+  "resolved_ablation_changes": {
+    "abl_loss_l1": {
+      "loss.census": [
+        1.0,
+        0.0
+      ],
+      "loss.recon": [
+        "charbonnier",
+        "l1"
+      ]
+    },
+    "abl_no_distill": {
+      "loss.distill": [
+        0.5,
+        0.0
+      ],
+      "loss.distill_flow": [
+        0.1,
+        0.0
+      ]
+    },
+    "abl_crop128": {
+      "data.crop": [
+        256,
+        128
+      ]
+    },
+    "abl_no_aug": {
+      "data.augment": [
+        "full",
+        "none"
+      ]
+    }
+  },
+  "core_training_minutes": 120.31987477540969
+}

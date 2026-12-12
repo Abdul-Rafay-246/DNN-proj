@@ -1,0 +1,48 @@
+out_frame,src,qc,qc_conf,action,type,u,route,reason,global_change,max_tile_change,hist_distance,neural_calls
+0,input 0,first frame,,keep,original,,,,,,,
+1,between 0 and 1,,,inserted,generated,0.00639,student,motion requires the learned model,0.021568764001131058,0.2261274755001068,0.008576398715376854,1.0
+2,input 1,clean,0.693,keep,original,,,,,,,
+3,between 1 and 2,,,inserted,generated,0.00652,student,motion requires the learned model,0.021748410537838936,0.2541325092315674,0.008663189597427845,1.0
+4,input 2,clean,0.57,"kept, FLAGGED for review (low QC confidence)",original,,,,,,,
+5,between 2 and 3,,,inserted,generated,0.00595,student,motion requires the learned model,0.021656638011336327,0.16674986481666565,0.010989587754011154,1.0
+6,input 3,clean,0.764,keep,original,,,,,,,
+7,between 3 and 4,,,inserted,generated,0.00606,student,motion requires the learned model,0.022451231256127357,0.19316399097442627,0.016493065282702446,1.0
+8,input 4,frozen,0.992,"auto-repaired (frozen) by interpolation, u=0.0115",original,,,,,,,
+9,between 4 and 5,,,inserted,generated,0.00581,student,motion requires the learned model,0.02280607633292675,0.24628937244415283,0.017934031784534454,1.0
+10,input 5,compression,0.835,"kept, FLAGGED for review (compression)",original,,,,,,,
+11,between 5 and 6,,,inserted,generated,0.00633,student,motion requires the learned model,0.024025579914450645,0.2212403416633606,0.005815980955958366,1.0
+12,input 6,compression,0.732,"kept, FLAGGED for review (compression)",original,,,,,,,
+13,between 6 and 7,,,inserted,generated,0.00798,student,motion requires the learned model,0.02146155945956707,0.2699985206127167,0.013559030368924141,1.0
+14,input 7,compression,0.542,"kept, FLAGGED for review (low QC confidence)",original,,,,,,,
+15,between 7 and 8,,,inserted,generated,0.0072,student,motion requires the learned model,0.018819695338606834,0.20577093958854675,0.01796874776482582,1.0
+16,input 8,clean,0.612,"kept, FLAGGED for review (low QC confidence)",original,,,,,,,
+17,between 8 and 9,,,inserted,generated,0.00655,student,motion requires the learned model,0.018531547859311104,0.3198871314525604,0.013385417871177197,1.0
+18,input 9,clean,0.656,"kept, FLAGGED for review (low QC confidence)",original,,,,,,,
+19,between 9 and 10,,,inserted,generated,0.01237,student,motion requires the learned model,0.023837873712182045,0.3786155581474304,0.0079514030367136,1.0
+20,input 10,clean,0.486,"kept, FLAGGED for review (low QC confidence)",original,,,,,,,
+21,between 10 and 11,,,inserted,generated,0.00954,student,motion requires the learned model,0.023986881598830223,0.3111928105354309,0.011145850643515587,1.0
+22,input 11,compression,0.512,"kept, FLAGGED for review (low QC confidence)",original,,,,,,,
+23,between 11 and 12,,,inserted,generated,0.00859,student,motion requires the learned model,0.021210331469774246,0.2778914272785187,0.010555535554885864,1.0
+24,input 12,compression,0.732,"kept, FLAGGED for review (compression)",original,,,,,,,
+25,between 12 and 13,,,"inserted, FLAGGED for review",generated,0.01932,student,motion requires the learned model,0.03813501074910164,0.2982174754142761,0.06430553644895554,1.0
+26,input 13,compression,0.667,"kept, FLAGGED for review (compression)",original,,,,,,,
+27,between 13 and 14,,,"inserted, FLAGGED for review",generated,0.0225,student,motion requires the learned model,0.04252190515398979,0.3760531544685364,0.06432290375232697,1.0
+28,input 14,glitch,0.665,"kept, FLAGGED: proposed glitch repair vetoed (repair uncertain, u=0.0313)",original,,,,,,,
+29,between 14 and 15,,,inserted,generated,0.00626,student,motion requires the learned model,0.020314769819378853,0.25341007113456726,0.007777782157063484,1.0
+30,input 15,compression,0.792,"kept, FLAGGED for review (compression)",original,,,,,,,
+31,between 15 and 16,,,inserted,generated,0.00638,student,motion requires the learned model,0.02004561573266983,0.2279500961303711,0.006579868961125612,1.0
+32,input 16,compression,0.541,"kept, FLAGGED for review (low QC confidence)",original,,,,,,,
+33,between 16 and 17,,,inserted,generated,0.00605,student,motion requires the learned model,0.020130835473537445,0.20686842501163483,0.008402770385146141,1.0
+34,input 17,clean,0.568,"kept, FLAGGED for review (low QC confidence)",original,,,,,,,
+35,between 17 and 18,,,inserted,generated,0.00594,student,motion requires the learned model,0.019433554261922836,0.2080763429403305,0.008489592000842094,1.0
+36,input 18,clean,0.729,keep,original,,,,,,,
+37,between 18 and 19,,,inserted,generated,0.00573,student,motion requires the learned model,0.019186798483133316,0.16871808469295502,0.01019097026437521,1.0
+38,input 19,clean,0.855,keep,original,,,,,,,
+39,between 19 and 20,,,inserted,generated,0.00595,student,motion requires the learned model,0.017875567078590393,0.17666073143482208,0.007204859517514706,1.0
+40,input 20,clean,0.744,keep,original,,,,,,,
+41,between 20 and 21,,,inserted,generated,0.00612,student,motion requires the learned model,0.017820624634623528,0.21170975267887115,0.006059020292013884,1.0
+42,input 21,clean,0.689,keep,original,,,,,,,
+43,between 21 and 22,,,inserted,generated,0.00654,student,motion requires the learned model,0.02017420157790184,0.24986930191516876,0.01999998837709427,1.0
+44,input 22,frozen,0.996,"auto-repaired (frozen) by interpolation, u=0.0098",original,,,,,,,
+45,between 22 and 23,,,inserted,generated,0.00589,student,motion requires the learned model,0.019597699865698814,0.1691340059041977,0.020434007048606873,1.0
+46,input 23,compression,0.787,"kept, FLAGGED for review (compression)",original,,,,,,,

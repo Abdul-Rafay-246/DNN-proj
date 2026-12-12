@@ -1,0 +1,12 @@
+method,natural_test
+duplicate,0.0
+average,0.0
+farneback,0.0
+student,1.0
+slim,1.0
+student_policy,1.0
+adaptive,1.0
+no_static,1.0
+global_only,0.9997355896351137
+no_cut,1.0
+no_uncertainty,1.0

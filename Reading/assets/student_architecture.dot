@@ -1,0 +1,17 @@
+digraph Student {
+  graph [rankdir=TB, bgcolor="white", pad=0.25, nodesep=0.35, ranksep=0.40, fontname="DejaVu Sans", fontsize=18, labelloc=t, label="Student midpoint estimator G (t = 0.5)"];
+  node [shape=box, style="rounded,filled", fillcolor="#dbeafe", color="#475569", fontname="DejaVu Sans", fontsize=12, margin="0.18,0.12"];
+  edge [color="#475569", fontname="DejaVu Sans", fontsize=10];
+  rgb [fillcolor="#edf2f7", label="Two RGB endpoints: B × 3 × H × W each\nNormalize to [0,1]; replicate-pad bottom/right to /64"];
+  encoder [label="One shared encoder, applied to both endpoints\n3→16→16→16→4 channels; 6,116 parameters\nFour full-resolution features per endpoint"];
+  s0 [label="Stage 0: retained teacher block 0\nScale 16; width 192 (full width 1.0)\n15 channels: RGB 6 + features 8 + time 1"];
+  s1 [label="Stage 1: retained teacher block 2\nWarp RGB/features with prior flow\nScale 4; width 96; 24 inputs + prior flow 4"];
+  s2 [label="Stage 2: retained teacher block 4\nWarp RGB/features with updated flow\nScale 1; width 32; 24 inputs + prior flow 4"];
+  blend [label="Backward-warp both RGB endpoints with final flow\nSigmoid mask m: J = m W_left + (1−m) W_right\nFlow corrections add; mask/latent features replace"];
+  refine [label="Refinement head: 17 input channels\nRaw endpoints 6 + warped endpoints 6 + mask 1 + flow 4\nFull: half-grid, 32 channels; slim: quarter-grid, 16"];
+  out [fillcolor="#dcfce7", label="Crop back to H × W\nRGB = clamp(J + residual, 0, 1)\nb = exp(clamp(log-scale, −10, 3)); u = mean(b)"];
+  rgb -> encoder -> s0 -> s1 -> s2 -> blend -> refine -> out;
+  rgb -> s0 [label="raw RGB + t", color="#64748b"];
+  rgb -> refine [label="raw RGB", color="#64748b"];
+  blend -> out [label="base image J", color="#64748b"];
+}

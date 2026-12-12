@@ -39,7 +39,7 @@ def batches(ds, idx, bs=8):
 
 @torch.no_grad()
 def run(model, i0, i1):
-    with torch.autocast("cuda", dtype=torch.float16):
+    with torch.autocast("cuda", dtype=torch.float16, enabled=i0.device.type == "cuda"):
         out = model(i0, i1)
     return {"pred": out["pred"].float().clamp(0, 1), "b": out["log_b"].float().exp(),
             "flow": out["flow"].float(), "mask": out["mask"].float()}

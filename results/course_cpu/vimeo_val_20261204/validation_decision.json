@@ -1,0 +1,14 @@
+{
+  "rule": "retain predeclared candidate if mean PSNR loss versus existing policy is <= budget; no threshold search",
+  "max_psnr_loss_db": 0.2,
+  "psnr_delta_db": 0.0,
+  "quality_budget_passed": true,
+  "neural_call_reduction_fraction": 0.0,
+  "measured_speedup_vs_existing_policy": 0.9677771482481854,
+  "adaptive_routes": {
+    "student": 781
+  },
+  "quality_pairs": 781,
+  "timing_pairs": 100,
+  "warning": "Passing the quality budget does not establish CPU savings, repair safety or superiority to raw interpolation."
+}

@@ -1,0 +1,496 @@
+{
+  "scope": "audit of supplied historical evidence, not a local rerun or authenticity verification",
+  "checks": {
+    "four_ablations_with_three_training_seeds": true,
+    "saved_training_configs": true,
+    "ablation_csvs_match_saved_metrics": true,
+    "baseline_comparison": true,
+    "efficiency_pareto": true,
+    "qc_gradcam": true,
+    "calibration_and_reliability": true,
+    "five_validation_failure_cases": true,
+    "failure_diagnoses": true,
+    "requirements_and_protocol": true,
+    "model_card": true,
+    "report_visualization_script": true
+  },
+  "training_ablations": {
+    "base": {
+      "n_training_seeds": 3,
+      "val_psnr_mean": 33.77445191152575,
+      "val_psnr_sample_std": 0.04783694535541291,
+      "runs": [
+        {
+          "seed": 0,
+          "val_psnr": 33.79817835164284,
+          "metrics": "results/runs/base_s0/metrics.json",
+          "original_git": "9689a09-dirty",
+          "original_device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "config_present": true,
+          "train_minutes": 3.96157869497935,
+          "validation_csv": "results/eval/student_sched1500_student_base_s0__vimeo_val.csv",
+          "validation_rows": 781,
+          "validation_matches_metrics": true,
+          "validation_means": {
+            "psnr": 33.79817835164284,
+            "ssim": 0.9523005316871076,
+            "lpips": 0.03058122601670126
+          },
+          "mismatching_canonical_candidates": [
+            {
+              "path": "results/eval/student_base_s0__vimeo_val.csv",
+              "means": {
+                "psnr": 33.95998641440261,
+                "ssim": 0.9487285162972122,
+                "lpips": 0.033134531536200364
+              }
+            }
+          ]
+        },
+        {
+          "seed": 1,
+          "val_psnr": 33.8057878276908,
+          "metrics": "results/runs/base_s1/metrics.json",
+          "original_git": "9689a09-dirty",
+          "original_device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "config_present": true,
+          "train_minutes": 3.851460337638855,
+          "validation_csv": "results/eval/student_base_s1__vimeo_val.csv",
+          "validation_rows": 781,
+          "validation_matches_metrics": true,
+          "validation_means": {
+            "psnr": 33.8057878276908,
+            "ssim": 0.9512425082593813,
+            "lpips": 0.03083876121870305
+          },
+          "mismatching_canonical_candidates": []
+        },
+        {
+          "seed": 2,
+          "val_psnr": 33.719389555243616,
+          "metrics": "results/runs/base_s2/metrics.json",
+          "original_git": "9689a09-dirty",
+          "original_device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "config_present": true,
+          "train_minutes": 3.8755873441696167,
+          "validation_csv": "results/eval/student_base_s2__vimeo_val.csv",
+          "validation_rows": 781,
+          "validation_matches_metrics": true,
+          "validation_means": {
+            "psnr": 33.719389555243616,
+            "ssim": 0.9506545424766638,
+            "lpips": 0.030417847352891818
+          },
+          "mismatching_canonical_candidates": []
+        }
+      ]
+    },
+    "abl_loss_l1": {
+      "n_training_seeds": 3,
+      "val_psnr_mean": 33.90153923881293,
+      "val_psnr_sample_std": 0.02287810387130415,
+      "runs": [
+        {
+          "seed": 0,
+          "val_psnr": 33.875121977509366,
+          "metrics": "results/runs/abl_loss_l1_s0/metrics.json",
+          "original_git": "9689a09-dirty",
+          "original_device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "config_present": true,
+          "train_minutes": 2.539556149641673,
+          "validation_csv": "results/eval/student_sched1500_abl_loss_l1_s0__vimeo_val.csv",
+          "validation_rows": 781,
+          "validation_matches_metrics": true,
+          "validation_means": {
+            "psnr": 33.875121977509366,
+            "ssim": 0.9515129238481558,
+            "lpips": 0.031609747606531145
+          },
+          "mismatching_canonical_candidates": [
+            {
+              "path": "results/eval/student_abl_loss_l1_s0__vimeo_val.csv",
+              "means": {
+                "psnr": 32.05567312790093,
+                "ssim": 0.9313236932901048,
+                "lpips": 0.035683830563222246
+              }
+            }
+          ]
+        },
+        {
+          "seed": 1,
+          "val_psnr": 33.91481004390155,
+          "metrics": "results/runs/abl_loss_l1_s1/metrics.json",
+          "original_git": "9689a09-dirty",
+          "original_device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "config_present": true,
+          "train_minutes": 2.5669326106707255,
+          "validation_csv": "results/eval/student_abl_loss_l1_s1__vimeo_val.csv",
+          "validation_rows": 781,
+          "validation_matches_metrics": true,
+          "validation_means": {
+            "psnr": 33.91481004390155,
+            "ssim": 0.9516324919103508,
+            "lpips": 0.030437164768819885
+          },
+          "mismatching_canonical_candidates": []
+        },
+        {
+          "seed": 2,
+          "val_psnr": 33.91468569502788,
+          "metrics": "results/runs/abl_loss_l1_s2/metrics.json",
+          "original_git": "9689a09-dirty",
+          "original_device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "config_present": true,
+          "train_minutes": 2.613814111550649,
+          "validation_csv": "results/eval/student_abl_loss_l1_s2__vimeo_val.csv",
+          "validation_rows": 781,
+          "validation_matches_metrics": true,
+          "validation_means": {
+            "psnr": 33.91468569502788,
+            "ssim": 0.9520840472356916,
+            "lpips": 0.029938963262743475
+          },
+          "mismatching_canonical_candidates": []
+        }
+      ]
+    },
+    "abl_no_distill": {
+      "n_training_seeds": 3,
+      "val_psnr_mean": 33.631083514921386,
+      "val_psnr_sample_std": 0.06499789731792605,
+      "runs": [
+        {
+          "seed": 0,
+          "val_psnr": 33.55620276027391,
+          "metrics": "results/runs/abl_no_distill_s0/metrics.json",
+          "original_git": "9689a09-dirty",
+          "original_device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "config_present": true,
+          "train_minutes": 3.2081500768661497,
+          "validation_csv": "results/eval/student_sched1500_abl_no_distill_s0__vimeo_val.csv",
+          "validation_rows": 781,
+          "validation_matches_metrics": true,
+          "validation_means": {
+            "psnr": 33.55620276027391,
+            "ssim": 0.9491449674631967,
+            "lpips": 0.032271973352888825
+          },
+          "mismatching_canonical_candidates": [
+            {
+              "path": "results/eval/student_abl_no_distill_s0__vimeo_val.csv",
+              "means": {
+                "psnr": 32.91752475538266,
+                "ssim": 0.9320846639583114,
+                "lpips": 0.0417396925770166
+              }
+            }
+          ]
+        },
+        {
+          "seed": 1,
+          "val_psnr": 33.66412149592948,
+          "metrics": "results/runs/abl_no_distill_s1/metrics.json",
+          "original_git": "9689a09-dirty",
+          "original_device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "config_present": true,
+          "train_minutes": 3.4167187531789143,
+          "validation_csv": "results/eval/student_abl_no_distill_s1__vimeo_val.csv",
+          "validation_rows": 781,
+          "validation_matches_metrics": true,
+          "validation_means": {
+            "psnr": 33.66412149592948,
+            "ssim": 0.950296658025661,
+            "lpips": 0.031664607432288105
+          },
+          "mismatching_canonical_candidates": []
+        },
+        {
+          "seed": 2,
+          "val_psnr": 33.672926288560774,
+          "metrics": "results/runs/abl_no_distill_s2/metrics.json",
+          "original_git": "9689a09-dirty",
+          "original_device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "config_present": true,
+          "train_minutes": 3.2550095280011493,
+          "validation_csv": "results/eval/student_abl_no_distill_s2__vimeo_val.csv",
+          "validation_rows": 781,
+          "validation_matches_metrics": true,
+          "validation_means": {
+            "psnr": 33.672926288560774,
+            "ssim": 0.9508803765386076,
+            "lpips": 0.031375381120727436
+          },
+          "mismatching_canonical_candidates": []
+        }
+      ]
+    },
+    "abl_crop128": {
+      "n_training_seeds": 3,
+      "val_psnr_mean": 33.755058641063314,
+      "val_psnr_sample_std": 0.05181035065731783,
+      "runs": [
+        {
+          "seed": 0,
+          "val_psnr": 33.696167429339106,
+          "metrics": "results/runs/abl_crop128_s0/metrics.json",
+          "original_git": "9689a09-dirty",
+          "original_device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "config_present": true,
+          "train_minutes": 1.5402510086695353,
+          "validation_csv": "results/eval/student_sched1500_abl_crop128_s0__vimeo_val.csv",
+          "validation_rows": 781,
+          "validation_matches_metrics": true,
+          "validation_means": {
+            "psnr": 33.696167429339106,
+            "ssim": 0.9512699535653166,
+            "lpips": 0.029863568859964267
+          },
+          "mismatching_canonical_candidates": [
+            {
+              "path": "results/eval/student_abl_crop128_s0__vimeo_val.csv",
+              "means": {
+                "psnr": 33.93515196591425,
+                "ssim": 0.9502644883838415,
+                "lpips": 0.03209248359676417
+              }
+            }
+          ]
+        },
+        {
+          "seed": 1,
+          "val_psnr": 33.775383867466495,
+          "metrics": "results/runs/abl_crop128_s1/metrics.json",
+          "original_git": "9689a09-dirty",
+          "original_device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "config_present": true,
+          "train_minutes": 1.9475433707237244,
+          "validation_csv": "results/eval/student_abl_crop128_s1__vimeo_val.csv",
+          "validation_rows": 781,
+          "validation_matches_metrics": true,
+          "validation_means": {
+            "psnr": 33.775383867466495,
+            "ssim": 0.9507623990275033,
+            "lpips": 0.030414889150426727
+          },
+          "mismatching_canonical_candidates": []
+        },
+        {
+          "seed": 2,
+          "val_psnr": 33.79362462638435,
+          "metrics": "results/runs/abl_crop128_s2/metrics.json",
+          "original_git": "9689a09-dirty",
+          "original_device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "config_present": true,
+          "train_minutes": 2.1034294446309407,
+          "validation_csv": "results/eval/student_abl_crop128_s2__vimeo_val.csv",
+          "validation_rows": 781,
+          "validation_matches_metrics": true,
+          "validation_means": {
+            "psnr": 33.79362462638435,
+            "ssim": 0.9515913418099455,
+            "lpips": 0.02960257684613999
+          },
+          "mismatching_canonical_candidates": []
+        }
+      ]
+    },
+    "abl_no_aug": {
+      "n_training_seeds": 3,
+      "val_psnr_mean": 33.85479507820758,
+      "val_psnr_sample_std": 0.1791933878257644,
+      "runs": [
+        {
+          "seed": 0,
+          "val_psnr": 33.6708858577909,
+          "metrics": "results/runs/abl_no_aug_s0/metrics.json",
+          "original_git": "9689a09-dirty",
+          "original_device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "config_present": true,
+          "train_minutes": 3.9107062419255576,
+          "validation_csv": "results/eval/student_sched1500_abl_no_aug_s0__vimeo_val.csv",
+          "validation_rows": 781,
+          "validation_matches_metrics": true,
+          "validation_means": {
+            "psnr": 33.6708858577909,
+            "ssim": 0.9505871667904677,
+            "lpips": 0.03058744356377234
+          },
+          "mismatching_canonical_candidates": [
+            {
+              "path": "results/eval/student_abl_no_aug_s0__vimeo_val.csv",
+              "means": {
+                "psnr": 33.85698854297438,
+                "ssim": 0.9483980243398347,
+                "lpips": 0.032924648560941336
+              }
+            }
+          ]
+        },
+        {
+          "seed": 1,
+          "val_psnr": 33.86463197275862,
+          "metrics": "results/runs/abl_no_aug_s1/metrics.json",
+          "original_git": "9689a09-dirty",
+          "original_device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "config_present": true,
+          "train_minutes": 4.092338347434998,
+          "validation_csv": "results/eval/student_abl_no_aug_s1__vimeo_val.csv",
+          "validation_rows": 781,
+          "validation_matches_metrics": true,
+          "validation_means": {
+            "psnr": 33.86463197275862,
+            "ssim": 0.9526311807076848,
+            "lpips": 0.03020440996713965
+          },
+          "mismatching_canonical_candidates": []
+        },
+        {
+          "seed": 2,
+          "val_psnr": 34.02886740407321,
+          "metrics": "results/runs/abl_no_aug_s2/metrics.json",
+          "original_git": "9689a09-dirty",
+          "original_device": "NVIDIA GeForce RTX 5060 Laptop GPU",
+          "config_present": true,
+          "train_minutes": 4.059048680464427,
+          "validation_csv": "results/eval/student_abl_no_aug_s2__vimeo_val.csv",
+          "validation_rows": 781,
+          "validation_matches_metrics": true,
+          "validation_means": {
+            "psnr": 34.02886740407321,
+            "ssim": 0.9536139559043659,
+            "lpips": 0.029806033770163828
+          },
+          "mismatching_canonical_candidates": []
+        }
+      ]
+    }
+  },
+  "recorded_training_time": {
+    "completed_core_runs": 27,
+    "total_recorded_minutes": 120.31987477540969,
+    "scope": "sum of saved per-run timers, excluding download/setup and unrecorded workflow costs",
+    "runs": [
+      {
+        "run": "base_s0",
+        "train_minutes": 3.96157869497935
+      },
+      {
+        "run": "base_s1",
+        "train_minutes": 3.851460337638855
+      },
+      {
+        "run": "base_s2",
+        "train_minutes": 3.8755873441696167
+      },
+      {
+        "run": "abl_loss_l1_s0",
+        "train_minutes": 2.539556149641673
+      },
+      {
+        "run": "abl_loss_l1_s1",
+        "train_minutes": 2.5669326106707255
+      },
+      {
+        "run": "abl_loss_l1_s2",
+        "train_minutes": 2.613814111550649
+      },
+      {
+        "run": "abl_no_distill_s0",
+        "train_minutes": 3.2081500768661497
+      },
+      {
+        "run": "abl_no_distill_s1",
+        "train_minutes": 3.4167187531789143
+      },
+      {
+        "run": "abl_no_distill_s2",
+        "train_minutes": 3.2550095280011493
+      },
+      {
+        "run": "abl_crop128_s0",
+        "train_minutes": 1.5402510086695353
+      },
+      {
+        "run": "abl_crop128_s1",
+        "train_minutes": 1.9475433707237244
+      },
+      {
+        "run": "abl_crop128_s2",
+        "train_minutes": 2.1034294446309407
+      },
+      {
+        "run": "abl_no_aug_s0",
+        "train_minutes": 3.9107062419255576
+      },
+      {
+        "run": "abl_no_aug_s1",
+        "train_minutes": 4.092338347434998
+      },
+      {
+        "run": "abl_no_aug_s2",
+        "train_minutes": 4.059048680464427
+      },
+      {
+        "run": "final_s0",
+        "train_minutes": 8.47339313030243
+      },
+      {
+        "run": "final_w075_s0",
+        "train_minutes": 8.777299205462137
+      },
+      {
+        "run": "final_w05_s0",
+        "train_minutes": 8.916609946886698
+      },
+      {
+        "run": "final_slim_w10_s0",
+        "train_minutes": 8.727348796526591
+      },
+      {
+        "run": "final_slim_w075_s0",
+        "train_minutes": 8.34278685649236
+      },
+      {
+        "run": "final_slim_w05_s0",
+        "train_minutes": 7.691661091645559
+      },
+      {
+        "run": "qc_ce_s0",
+        "train_minutes": 3.8291693806648253
+      },
+      {
+        "run": "qc_ce_s1",
+        "train_minutes": 3.7688361406326294
+      },
+      {
+        "run": "qc_ce_s2",
+        "train_minutes": 3.644918918609619
+      },
+      {
+        "run": "qc_focal_s0",
+        "train_minutes": 3.723603578408559
+      },
+      {
+        "run": "qc_focal_s1",
+        "train_minutes": 3.7854501843452453
+      },
+      {
+        "run": "qc_focal_s2",
+        "train_minutes": 3.6966728448867796
+      }
+    ]
+  },
+  "local_data": {
+    "vimeo_train": false,
+    "vimeo_val": false,
+    "vimeo_test": false
+  },
+  "historical_final_marker": "results/final/DONE.json",
+  "remaining_submission_work": [
+    "natural-video validation of the new policy",
+    "one frozen final protocol on untouched sequences",
+    "team-reviewed IEEE report PDF (maximum 12 pages)",
+    "individual contributions and viva preparation"
+  ]
+}

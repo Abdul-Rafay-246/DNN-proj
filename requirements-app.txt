@@ -1,16 +1,21 @@
 # Lightweight install: just enough to RUN the web app (app.py) and the video pipeline (src/pipeline.py).
-# CPU-only PyTorch (~250 MB instead of ~3 GB for the CUDA build). Same versions as requirements.txt.
+# CPU-only PyTorch (~250 MB instead of ~3 GB for the CUDA build).
+# Python 3.11+ uses the training versions; Python 3.10 uses compatible runtime versions.
 #   python -m pip install -r requirements-app.txt
 # Have an NVIDIA GPU and want it fast? Use requirements.txt instead (CUDA 12.8 build).
 # Training / evaluation scripts need requirements.txt (adds lpips, scipy, etc.).
 --extra-index-url https://download.pytorch.org/whl/cpu
 torch==2.11.0+cpu
 torchvision==0.26.0+cpu
-numpy==2.4.6
-pillow==13.0.0
+numpy==2.2.6; python_version < "3.11"
+numpy==2.4.6; python_version >= "3.11"
+pillow==12.0.0; python_version < "3.11"
+pillow==13.0.0; python_version >= "3.11"
 opencv-python-headless==5.1.0.95
-pandas==3.1.2
-matplotlib==3.11.2
+pandas==2.3.3; python_version < "3.11"
+pandas==3.1.2; python_version >= "3.11"
+matplotlib==3.10.8; python_version < "3.11"
+matplotlib==3.11.2; python_version >= "3.11"
 PyYAML==6.0.4
 gradio==6.32.0
 imageio-ffmpeg==0.8.2

@@ -36,6 +36,15 @@ def build_method(name: str, device):
         return lambda i0, i1: i0
     if name == "average":
         return lambda i0, i1: 0.5 * (i0 + i1)
+    if name == "farneback":
+        from .baselines import farneback_midpoint
+        def classical(i0, i1):
+            a, b = (x.detach().float().clamp(0, 1).mul(255).round().byte().permute(0, 2, 3, 1).cpu().numpy()
+                    for x in (i0, i1))
+            import numpy as np
+            pred = np.stack([farneback_midpoint(x, y) for x, y in zip(a, b)])
+            return torch.from_numpy(pred).permute(0, 3, 1, 2).to(i0.device).float() / 255
+        return classical
     if name == "teacher":
         from .models.teacher import RIFETeacher
         t = RIFETeacher().to(device)

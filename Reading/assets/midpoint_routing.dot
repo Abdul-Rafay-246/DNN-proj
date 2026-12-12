@@ -1,0 +1,21 @@
+digraph Routing {
+  graph [rankdir=TB, bgcolor="white", pad=0.25, nodesep=0.4, ranksep=0.42, fontname="DejaVu Sans", fontsize=18, labelloc=t, label="Midpoint routing: cheap signals before neural inference"];
+  node [shape=box, style="rounded,filled", fillcolor="#ffedd5", color="#475569", fontname="DejaVu Sans", fontsize=12, margin="0.18,0.12"];
+  edge [color="#475569", fontname="DejaVu Sans", fontsize=10];
+  pair [fillcolor="#edf2f7", label="Two kept RGB endpoints\nCompute global change d, max 8×8 tile change, histogram h"];
+  cut [shape=diamond, style=filled, label="Cut guard enabled?\nd ≥ 0.20 AND h ≥ 0.65"];
+  static [shape=diamond, style=filled, label="Static shortcut enabled?\nMax tile change ≤ 0.003"];
+  neural [fillcolor="#dbeafe", label="Full student once\nPredict midpoint RGB and u = mean(b)"];
+  guard [shape=diamond, style=filled, label="Risk rejection enabled?\nu > 0.0227713231"];
+  hold [fillcolor="#dcfce7", label="Duplicate preceding endpoint\nReject + review; 0 calls at cut\nu absent for cut hold"];
+  average [fillcolor="#dcfce7", label="Rounded endpoint average\nInsert; 0 calls; u absent"];
+  retain [fillcolor="#dcfce7", label="Emit neural RGB; 1 call\nIf risk rule enabled: review above 0.0127453702\nIf disabled: insert without this risk flag"];
+  pair -> cut;
+  cut -> hold [label="yes"];
+  cut -> static [label="no"];
+  static -> average [label="yes"];
+  static -> neural [label="no"];
+  neural -> guard;
+  guard -> hold [label="yes: 1 call already spent"];
+  guard -> retain [label="no"];
+}

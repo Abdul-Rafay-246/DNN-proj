@@ -6,7 +6,7 @@ Reproducibility rules (graded by the course):
       config.yaml      - the exact config used (after command-line overrides)
       run_info.json    - git hash, torch/CUDA versions, GPU name, start time
       metrics.json     - final numbers written by the training/eval script
-  * nothing in RESULTS.md is typed by hand; it is read from these files.
+  * docs/RESULTS.md summarizes measurements from these saved files.
 """
 from __future__ import annotations
 

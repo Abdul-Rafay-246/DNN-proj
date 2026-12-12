@@ -5,7 +5,7 @@ just calling torch.cuda.is_available(), because on RTX 50-series (sm_120) an
 old PyTorch build reports CUDA as available but then fails with
 "no kernel image is available for execution on the device".
 
-Writes the results to env_report.md (project root) and prints them.
+Writes the results to results/environment.md and prints them.
 """
 import platform
 import shutil
@@ -85,7 +85,9 @@ def main() -> None:
     lines.append("")
     lines.append(f"- Disk free on project drive: {du.free / 2**30:.1f} GiB")
     text = "\n".join(lines) + "\n"
-    (ROOT / "env_report.md").write_text(text, encoding="utf-8")
+    report = ROOT / "results" / "environment.md"
+    report.parent.mkdir(parents=True, exist_ok=True)
+    report.write_text(text, encoding="utf-8")
     print(text)
 
 

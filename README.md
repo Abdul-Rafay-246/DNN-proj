@@ -1,87 +1,115 @@
-# Trustworthy Video Frame Generation & Bad-Frame Repair (AI341, GIKI, Fall 2026)
+# Video Frame Improvement — AI341
 
-The system does three things:
-1. It generates intermediate frames (2× frame rate). This is video frame interpolation (VFI).
-2. It detects bad frames (frozen, blurred, compressed, glitched) and repairs them from their neighbours.
-3. It reports how unsure it is. For each frame it decides **keep / auto-repair / flag for human review**.
+Generate intermediate video frames, detect frozen/glitched inputs, and record repair
+and review decisions. The included full/slim VFI and QC weights run on CPU.
 
-## For collaborators: run the web app (no GPU needed)
-The trained model files (31 MB) are included in this repository, so you only need Python and the packages.
-```powershell
-git clone https://github.com/Abdul-Rafay-246/DNN-proj.git
-cd DNN-proj
-py -3.11 -m venv .venv                                   # Python 3.11 (3.10–3.12 should also work)
-.venv\Scripts\python.exe -m pip install -r requirements-app.txt   # ~250 MB CPU-only PyTorch + Gradio
-.venv\Scripts\python.exe app.py                          # then open http://127.0.0.1:7860
-```
-- **Frame tab:** upload two consecutive frames → generated middle frame, uncertainty heatmap, decision.
-- **Video tab:** upload a short clip (first 10 s, ≤ 720p) → 2× frame-rate video and a per-frame decision log.
-- **Speed:** on a CPU about 0.5–1 s per 720p frame, so the 10 s video tab takes a few minutes. On an NVIDIA GPU, install
-  `requirements.txt` instead (CUDA build, ~3 GB) for ~15 ms per frame.
-- **Faster model:** `$env:VFI_CKPT = "checkpoints/final_slim_w075_s0/best.pt"` before `python app.py` (−0.6 dB, ~1.3× faster).
-- **Any longer video, from the command line:** `.venv\Scripts\python.exe -m src.pipeline in.mp4 out_2x.mp4 --csv log.csv`
-- **Included weights:** `checkpoints/final_s0/best.pt` (final student), `checkpoints/final_slim_w075_s0/best.pt` (slim),
-  `checkpoints/qc_ce_s0/best.pt` (bad-frame classifier). Everything else (datasets, the RIFE teacher, training checkpoints)
-  is only needed to retrain; see "Reproduce everything" below.
+**Start with [NEW_RUN.md](NEW_RUN.md)** for the recommended fast path: reuse the existing
+three-seed training results, run the new frozen-model comparisons, and export report figures.
+No GPU retraining is needed for that path.
 
-## Quick start (full development setup, NVIDIA GPU)
-```powershell
-py -3.11 -m venv .venv
-.venv\Scripts\python.exe -m pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cu128
-.venv\Scripts\python.exe scripts\check_env.py        # writes env_report.md
-```
-**Results and verdict: see `RESULTS.md`.** Design decisions in plain language: `NOTES_FOR_VIVA.md`.
+## Run a video
 
-### Use the trained system
-```powershell
-.venv\Scripts\python.exe app.py                                              # Gradio demo (frame tab + video tab)
-.venv\Scripts\python.exe -m src.pipeline in.mp4 out_2x.mp4 --csv log.csv       # any video: QC + repair + 2x FPS + decision log
+From the repository root on Linux:
+
+```bash
+source venv/bin/activate
+python -m pip install -r requirements-app.txt
+python -m src.pipeline videos/test.mp4 videos/test_improved.mp4 \
+  --device cpu --threads 4 --max_side 640 --csv videos/test_decisions.csv
 ```
 
-### Reproduce everything (order matters; each step writes its results files)
-| Step | Command | Output |
-|---|---|---|
-| Data | `scripts/check_vimeo.py data/raw/vimeo/archive.zip`, `scripts/prepare_vimeo.py data/raw/vimeo/archive.zip`, `scripts/download_data.py`, `scripts/fetch_snufilm_ranges.py`, `scripts/prepare_davis.py`, `scripts/build_skip_set.py`, `scripts/lock_shift.py` | `data/processed/`, `data/LOCKED_SHIFT.txt` |
-| Data analysis | `scripts/analyze_data.py` | `results/motion_table.md`, `results/figures/motion_hist.png` |
-| Baselines + teacher (val) | `python -m src.evaluate --splits vimeo_val vimeo_test` | `results/eval/` |
-| Schedule check | `scripts/check_short_schedule.py` | `results/schedule_check.md` |
-| Ablations (5 configs × 3 seeds) | `scripts/run_all.py ablations`, then `scripts/summarize_ablations.py 1500` | `results/ablations.md` |
-| Final student, widths, slim head | `scripts/run_all.py final`, `... widths`, `... slim` | `checkpoints/final*`, `results/runs/` |
-| Efficiency (incl. magnitude pruning) | `scripts/efficiency.py` (calls `prune_finetune.py` and `plot_pareto.py`) | `results/efficiency.md`, `results/figures/pareto.png` |
-| Uncertainty + decision thresholds (val) | `python -m src.uncertainty_eval` | `results/uncertainty/`, `results/uncertainty_tau.json` |
-| Robustness / OOD (val) | `python -m src.robustness` | `results/robustness_vimeo_val.json` |
-| Explainability + failure cases (val) | `python -m src.explain` | `results/explain/`, `results/failure_cases/` |
-| QC classifier | `scripts/run_all.py qc`, then `python -m src.qc_eval` | `results/qc/` |
-| **Final evaluation (ONCE)** | `scripts/final_eval.py` | everything above on test_id + locked sets, `results/final/DONE.json` |
+For a new environment, first run `python3 -m venv venv`. Replace `videos/test.mp4`
+with your input. The CLI prints the absolute output location. It emits `2*N-1` frames
+at twice the input FPS, buffers the full clip, and does not preserve audio.
 
-## Layout
-See the project plan. `configs/` holds the configs (one YAML per experiment). `src/` holds the code.
-Each run writes to `results/runs/<name>/`, which holds `config.yaml`, `run_info.json` (git hash and versions)
-and `metrics.json`. Figures go in `results/figures/`, and every figure is regenerated by a script.
+Launch the interactive frame/video demo with `python app.py`.
 
-## Sources, citations and licences
-Status: *to verify* means the licence or terms are checked when the item is downloaded, and this table is then updated.
+## Web dashboard
 
-| Item | Used for | Citation | Licence / terms |
-|---|---|---|---|
-| Practical-RIFE / RIFE (hzwer) | frozen teacher + reference | Huang et al., *Real-Time Intermediate Flow Estimation for Video Frame Interpolation*, ECCV 2022 | MIT (to verify for the chosen weights) |
-| IFRNet | design inspiration for the student | Kong et al., *IFRNet: Intermediate Feature Refine Network for Efficient Frame Interpolation*, CVPR 2022 | MIT (to verify) |
-| Vimeo-90K (triplet) | train / val / test_id | Xue et al., *Video Enhancement with Task-Oriented Flow* (TOFlow), IJCV 2019 | research use (original dataset terms apply); see the mirror note below |
-| SNU-FILM | locked shifted test set | Choi et al., *Channel Attention Is All You Need for Video Frame Interpolation* (CAIN), AAAI 2020 | research use, to verify |
-| DAVIS 2017 (fallback) | train data if Vimeo fails | Pont-Tuset et al., *The 2017 DAVIS Challenge on Video Object Segmentation*, arXiv 2017 | to verify |
-| torchvision ImageNet weights | QC classifier backbone | Howard et al., *Searching for MobileNetV3*, ICCV 2019 | code BSD-3; weights per torchvision docs |
-| imageio-ffmpeg 0.8.2 (bundles an FFmpeg build with libx264 / libx265) | real H.264/H.265 re-encodes for the QC shift test; video I/O in the app | imageio-ffmpeg (Klein et al.), FFmpeg project | wrapper BSD-2-Clause; the bundled FFmpeg binary includes GPL components (x264/x265). Used as a separate tool, not redistributed with our code |
-| RAFT (torchvision `raft_large`, C_T_SKHT_V2) | motion statistics only (independent of our models) | Teed & Deng, *RAFT: Recurrent All-Pairs Field Transforms for Optical Flow*, ECCV 2020 | BSD-3 (torchvision) |
-| LPIPS | perceptual metric | Zhang et al., *The Unreasonable Effectiveness of Deep Features as a Perceptual Metric*, CVPR 2018 | BSD-2-Clause |
-| Laplace NLL / AUSE | uncertainty | Ilg et al., *Uncertainty Estimates and Multi-Hypotheses Networks for Optical Flow*, ECCV 2018 | paper |
+```bash
+python dashboard/server.py        # then open http://127.0.0.1:8000
+```
 
-**Vimeo-90K mirror.** The official server (data.csail.mit.edu) returned HTTP 403 to us, so the dataset was taken from
-a third-party Kaggle re-upload of the full official triplet set:
-https://www.kaggle.com/datasets/chenshu123/vimeo-triplet (version 1, `archive.zip`, 34.69 GB).
-Kaggle lists its licence as "Unknown". The data is the original Vimeo-90K by Xue et al. (TOFlow, IJCV 2019), used under
-the original research-use terms. We used the mirror only after it passed our integrity check
-(`scripts/check_vimeo.py` → `results/data_checks/vimeo_integrity.txt`: official list lengths, all images 448×256,
-no test ID in the train list). Training uses 15,000 train triplets sampled with `random.Random(0)` (the IDs are in
-`results/data_checks/vimeo_train_subset_ids.txt`).
+Upload a clip in the browser and get the 2×-FPS video back, shown side by side with the
+input on a synced loop, with the per-frame decision log and the training/testing data stats.
+No Node.js is needed to run it; see [dashboard/README.md](dashboard/README.md) to edit and rebuild the frontend.
 
-An AI coding assistant was used. See `AI_DISCLOSURE.md`.
+## Generate a controlled demo
+
+```bash
+python scripts/generate_demo_video.py --output videos/demo.mp4 \
+  --fps 12 --seconds 6 --width 640 --height 360
+```
+
+This also writes a clean `videos/demo_reference_2x.mp4` and settings/defect manifest
+`videos/demo.json`. Add `--defects mixed` with a new output name to test repair.
+
+## Compare and explain
+
+```bash
+# Experimental guards are opt-in.
+python -m src.pipeline videos/demo.mp4 videos/demo_guarded.mp4 \
+  --device cpu --threads 4 --max_side 640 \
+  --policy configs/adaptive_cpu.json --csv videos/demo_guarded.csv
+
+# Frozen-model synthetic comparison; choose a new output directory.
+python -m src.course_experiment --threads 4 \
+  --output results/course_cpu/my_comparison
+
+# Explain a pair without natural datasets or a GPU.
+python -m src.explain_pair --video videos/demo.mp4 --index 12 \
+  --max_side 320 --output results/my_explanation
+
+# Export PNG/PDF report figures and CSV source tables.
+python scripts/visualize_new_run.py \
+  --routing results/course_cpu/my_comparison \
+  --output results/report_figures/my_comparison
+
+# Verify saved evidence and implementation behavior.
+python scripts/audit_course_project.py
+python -m unittest discover -s tests
+```
+
+The added classical reference is Farnebäck optical flow. The adaptive policy and its
+four ablations use frozen neural weights. Its guards trade source preservation for
+missed repairs; natural-video validation remains necessary before claiming generalization.
+See [measured findings](results/course_cpu/CONCLUSIONS.md).
+
+## Repository layout
+
+| Location | Purpose |
+|---|---|
+| `app.py` | Gradio demo. |
+| `dashboard/` | Web dashboard: FastAPI server plus the React frontend (built copy in `web/dist`). |
+| `src/` | Models, training, evaluation, video processing and explanations. |
+| `configs/` | Training recipes and adaptive-policy settings. |
+| `scripts/` | Data preparation, experiment orchestration, audit and figure export. |
+| `tests/` | Routing, classical-baseline and report-aggregation checks. |
+| `checkpoints/` | Three deployment checkpoints. |
+| `data/` | Dataset lock; place prepared validation/training caches here. |
+| `results/` | Saved experiments, calibration, final evaluation and report figures. |
+| `docs/` | Pipeline guide, course specification, results narrative and model card. |
+| `videos/` | Local inputs/outputs; excluded from version control. |
+
+Optional notebooks, retired helpers, earlier development runs and chronological notes
+are preserved in one [development archive](results/archive/development_history.zip).
+They are not needed by the active workflow. The 27 core training records, final
+metrics, deployed weights and calibration remain at their original paths.
+
+## Reference documents
+
+- [Complete pipeline guide (PDF)](docs/pipeline_guide.pdf) and [LaTeX source](docs/pipeline_guide.tex).
+- [Course protocol and requirements](docs/COURSE_PROJECT.md).
+- [Original results and limitations](docs/RESULTS.md).
+- [Model card, data provenance and software sources](docs/MODEL_CARD.md).
+- [Original course brief](<docs/AI341_DNN_Project F26.pdf>).
+
+Rebuild the guide with `bash scripts/build_pipeline_guide.sh`.
+
+For independent GPU training reproduction, use Python 3.11+, the CUDA dependencies in
+`requirements.txt`, prepared data and teacher weights. The full commands and the
+fresh-run/archived-run distinction are in [NEW_RUN.md](NEW_RUN.md). Preserve the
+existing final-evaluation marker and dataset locks.
+
+The VFI student derives from [Practical-RIFE](https://github.com/hzwer/Practical-RIFE)
+and is fine-tuned with pruning/distillation. See the model card for citations and terms.

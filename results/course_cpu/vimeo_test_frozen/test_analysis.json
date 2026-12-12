@@ -1,0 +1,250 @@
+{
+  "scope": "frozen-policy official Vimeo test follow-up; midpoint reconstruction only",
+  "quality_triplets": 3782,
+  "methods": [
+    "duplicate",
+    "average",
+    "farneback",
+    "student",
+    "slim",
+    "student_policy",
+    "adaptive",
+    "no_static",
+    "global_only",
+    "no_cut",
+    "no_uncertainty"
+  ],
+  "quality_records": 41602,
+  "timed_pairs_per_method": 100,
+  "timing_repeats": 3,
+  "elapsed_seconds": 1675.576032,
+  "quality_seconds": 1409.1259200350014,
+  "timing_seconds": 212.75869800400142,
+  "means": {
+    "adaptive": {
+      "psnr": 33.16426308453871,
+      "ssim": 0.9389225294264866,
+      "mae": 0.012015533654833705,
+      "latency_ms": 85.71115052000096,
+      "neural_calls": 1.0
+    },
+    "average": {
+      "psnr": 25.6067825339573,
+      "ssim": 0.7544928413201646,
+      "mae": 0.029682365651994735,
+      "latency_ms": 0.39374220999889076,
+      "neural_calls": 0.0
+    },
+    "duplicate": {
+      "psnr": 22.789361587344874,
+      "ssim": 0.7149051829024022,
+      "mae": 0.03882550074935746,
+      "latency_ms": 0.018743189993983785,
+      "neural_calls": 0.0
+    },
+    "farneback": {
+      "psnr": 32.11373140470241,
+      "ssim": 0.9298372932018772,
+      "mae": 0.012730332852440405,
+      "latency_ms": 44.252240269997856,
+      "neural_calls": 0.0
+    },
+    "global_only": {
+      "psnr": 33.16387906394769,
+      "ssim": 0.9389220958665242,
+      "mae": 0.012015579221877286,
+      "latency_ms": 85.15830031996302,
+      "neural_calls": 0.9997355896351137
+    },
+    "no_cut": {
+      "psnr": 33.16426308453871,
+      "ssim": 0.9389225294264866,
+      "mae": 0.012015533654833705,
+      "latency_ms": 85.41244461997849,
+      "neural_calls": 1.0
+    },
+    "no_static": {
+      "psnr": 33.16426308453871,
+      "ssim": 0.9389225294264866,
+      "mae": 0.012015533654833705,
+      "latency_ms": 85.30118084992864,
+      "neural_calls": 1.0
+    },
+    "no_uncertainty": {
+      "psnr": 33.37710592672347,
+      "ssim": 0.950382455166908,
+      "mae": 0.010530690469132116,
+      "latency_ms": 84.7198794500764,
+      "neural_calls": 1.0
+    },
+    "slim": {
+      "psnr": 32.83139479570071,
+      "ssim": 0.9442846737861129,
+      "mae": 0.011313508153239211,
+      "latency_ms": 62.106641749924165,
+      "neural_calls": 1.0
+    },
+    "student": {
+      "psnr": 33.37710592672347,
+      "ssim": 0.950382455166908,
+      "mae": 0.010530690469132116,
+      "latency_ms": 83.25555562001682,
+      "neural_calls": 1.0
+    },
+    "student_policy": {
+      "psnr": 33.16426308453871,
+      "ssim": 0.9389225294264866,
+      "mae": 0.012015533654833705,
+      "latency_ms": 82.107158980034,
+      "neural_calls": 1.0
+    }
+  },
+  "adaptive_routes": {
+    "student": 3782
+  },
+  "existing_policy_decisions": {
+    "insert": 2869,
+    "flag": 822,
+    "reject": 91
+  },
+  "adaptive_vs_existing_psnr_delta_db": 0.0,
+  "adaptive_changed_outputs_vs_existing": 0,
+  "adaptive_neural_calls_avoided": 0,
+  "adaptive_latency_change_percent": 4.3893755242990995,
+  "slim_latency_reduction_percent_vs_raw_full": 25.402405536295415,
+  "slim_psnr_delta_db_vs_raw_full": -0.5457111310227631,
+  "farneback_latency_reduction_percent_vs_raw_full": 46.84770290649715,
+  "farneback_psnr_delta_db_vs_raw_full": -1.26337452202106,
+  "existing_policy_vs_raw_full_psnr_delta_db": -0.2128428421847597,
+  "rejected_pairs": 91,
+  "rejected_pairs_improved_vs_raw": 0,
+  "rejected_pairs_worsened_vs_raw": 91,
+  "rejected_mean_psnr_delta_vs_raw": -8.845842078491883,
+  "predicted_scale_vs_mae_pearson": 0.9035629319631612,
+  "predicted_scale_vs_mae_spearman": 0.9181165798666824,
+  "input_audit": {
+    "split": "vimeo_test",
+    "triplets": 3782,
+    "native_resolution": [
+      448,
+      256
+    ],
+    "test_source_groups": 78,
+    "validation_source_groups": 4,
+    "validation_test_exact_id_overlap": 0,
+    "validation_test_source_group_overlap": [
+      "00012",
+      "00030",
+      "00076",
+      "00077"
+    ],
+    "checks": "RGB uint8 frame header, contiguous triplet indices, bounds, unique IDs and metadata counts passed",
+    "interpretation": "official in-distribution Vimeo test; not a newly source-disjoint or shifted benchmark",
+    "frozen_policy_sha256": "0670eac8010aca67cc8676385c3ffa2408f406416baf16a5b45891cbac60b52b",
+    "test_ids_sha256": "9c73adc46150a0b085c3e0b81cab73c6bc3ab044e6f1da042d3d2e112128bf2a",
+    "validation_ids_sha256": "914df56fc3d8db61fd0f2f1811e68105386a5317756bb15ed584c78af88e4d99",
+    "saved_train_pool_ids": 15000,
+    "inferred_train_ids": 14219,
+    "saved_train_pool_test_exact_overlap": 0,
+    "inferred_train_test_source_group_overlap": 73,
+    "saved_train_pool_sha256": "6e11b2f52f3b102bafb29bcf84f28488d9681c311e45999555ad123d9b4fd8ba"
+  },
+  "figure_pairs": 26,
+  "paired_comparisons": [
+    {
+      "candidate": "farneback",
+      "reference": "student",
+      "n": 3782,
+      "mean_delta_db": -1.263374522021055,
+      "median_delta_db": -0.9039144515991228,
+      "worst_delta_db": -17.787025451660163,
+      "best_delta_db": 5.151731491088867,
+      "wins": 438,
+      "ties": 0,
+      "losses": 3344
+    },
+    {
+      "candidate": "slim",
+      "reference": "student",
+      "n": 3782,
+      "mean_delta_db": -0.5457111310227595,
+      "median_delta_db": -0.4609384536743146,
+      "worst_delta_db": -8.309055328369144,
+      "best_delta_db": 6.16893196105957,
+      "wins": 496,
+      "ties": 0,
+      "losses": 3286
+    },
+    {
+      "candidate": "adaptive",
+      "reference": "student_policy",
+      "n": 3782,
+      "mean_delta_db": 0.0,
+      "median_delta_db": 0.0,
+      "worst_delta_db": 0.0,
+      "best_delta_db": 0.0,
+      "wins": 0,
+      "ties": 3782,
+      "losses": 0
+    },
+    {
+      "candidate": "student_policy",
+      "reference": "student",
+      "n": 3782,
+      "mean_delta_db": -0.2128428421847597,
+      "median_delta_db": 0.0,
+      "worst_delta_db": -15.817733764648438,
+      "best_delta_db": 0.0,
+      "wins": 0,
+      "ties": 3691,
+      "losses": 91
+    }
+  ],
+  "group_bootstrap": [
+    {
+      "candidate": "farneback",
+      "reference": "student",
+      "mean_delta_db": -1.263374522021055,
+      "lower_95": -1.317482107926533,
+      "upper_95": -1.2136410492035596,
+      "groups": 78,
+      "pairs": 3782
+    },
+    {
+      "candidate": "slim",
+      "reference": "student",
+      "mean_delta_db": -0.5457111310227595,
+      "lower_95": -0.5708784555524395,
+      "upper_95": -0.5232600282337515,
+      "groups": 78,
+      "pairs": 3782
+    },
+    {
+      "candidate": "adaptive",
+      "reference": "student_policy",
+      "mean_delta_db": 0.0,
+      "lower_95": 0.0,
+      "upper_95": 0.0,
+      "groups": 78,
+      "pairs": 3782
+    },
+    {
+      "candidate": "student_policy",
+      "reference": "student",
+      "mean_delta_db": -0.2128428421847597,
+      "lower_95": -0.2682457845298985,
+      "upper_95": -0.1614014003681037,
+      "groups": 78,
+      "pairs": 3782
+    }
+  ],
+  "global_only_changes_vs_adaptive": [
+    {
+      "case": "vimeo_test_s0_idx2611",
+      "global_only_psnr": 48.75571823120117,
+      "adaptive_psnr": 50.20808410644531,
+      "global_change": 0.0023441943340003,
+      "max_tile_change": 0.0107624297961592
+    }
+  ]
+}
